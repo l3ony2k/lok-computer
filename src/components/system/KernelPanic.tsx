@@ -178,7 +178,7 @@ const PalmFatal = () => (
 const RestartNotice = () => {
   useAnyKey(true);
   return (
-    <main className="panic-screen panic-glass" aria-label="Restart required" onClick={retry}>
+    <main className="panic-screen panic-glass" aria-label="Restart required">
       <div className="panic-glass-notice" role="alert">
         <svg className="panic-glass-power" viewBox="0 0 48 48" aria-hidden="true">
           <path d="M24 6v17" />

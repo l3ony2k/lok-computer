@@ -35,6 +35,13 @@ html[data-theme="glass"][data-layout]:not(#_) {
     --g-glass-thick: rgba(250, 250, 252, 0.8);
     --g-glass-blur: blur(28px) saturate(1.6);
     --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.7);
+    /* Window frames and the menu bar are neutral: opaque enough that the wallpaper tints nothing. */
+    --g-chrome: rgba(246, 246, 248, 0.94);
+    --g-chrome-blur: blur(28px);
+    --g-bar: rgba(255, 255, 255, 0.8);
+    --g-bar-blur: blur(24px) saturate(1.2);
+    --g-thumb: #ffffff;
+    --g-thumb-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14);
     --g-surface: #ffffff;
     --g-grouped: #f4f4f6;
     --g-control: #ffffff;
@@ -161,7 +168,7 @@ html[data-theme="glass"][data-layout]:not(#_) {
     --c-btn-fg-disabled: var(--g-label);
     --c-btn-text-shadow-disabled: none;
     --c-joined-gap: 6px;
-    --c-toast-width: 360px;
+    --c-toast-width: 320px;
     --c-toast-title-weight: 600;
     --c-toast-padding: 12px 14px;
 
@@ -193,7 +200,7 @@ html[data-theme="glass"][data-layout]:not(#_) {
     --c-thumb-width: 22px;
     --c-thumb-height: 16px;
 
-    --c-window-bg: var(--g-glass-thick);
+    --c-window-bg: var(--g-chrome);
     --c-window-border: 0;
     --c-window-radius: 16px;
     --c-window-padding: 0;
@@ -276,7 +283,7 @@ html[data-theme="glass"][data-layout]:not(#_) {
 
     --c-scrollbar-thumb: rgba(0, 0, 0, 0.28);
     --c-scrollbar-track: transparent;
-    --c-desktop-label-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 6px rgba(0, 0, 0, 0.25);
+    --c-desktop-label-shadow: 0 0 2px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
     --c-desktop-label-selected-bg: var(--g-accent);
     --c-desktop-label-selected-border: 0;
     --c-desktop-icon-selected-filter: brightness(0.82);
@@ -290,7 +297,7 @@ html[data-theme="glass"][data-layout]:not(#_) {
 
 html[data-theme="glass"][data-layout].dark:not(#_) {
     --g-accent: #0a84ff;
-    --g-accent-soft: rgba(10, 132, 255, 0.24);
+    --g-accent-soft: rgba(10, 132, 255, 0.3);
     --g-label: #f5f5f7;
     --g-label-2: rgba(245, 245, 247, 0.62);
     --g-label-3: rgba(245, 245, 247, 0.36);
@@ -302,6 +309,10 @@ html[data-theme="glass"][data-layout].dark:not(#_) {
     --g-glass: rgba(40, 40, 40, 0.6);
     --g-glass-thick: rgba(38, 38, 40, 0.82);
     --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+    --g-chrome: rgba(40, 40, 42, 0.95);
+    --g-bar: rgba(30, 30, 32, 0.68);
+    --g-thumb: #636366;
+    --g-thumb-shadow: inset 0 0.5px rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.35);
     --g-surface: #1e1e20;
     --g-grouped: #161618;
     --g-control: #3a3a3c;
@@ -346,6 +357,7 @@ html[data-theme="glass"][data-layout].dark:not(#_) {
     --selection-bg: rgba(10, 132, 255, 0.4);
     --desktop-bg: #0e2240;
 
+    --c-btn-fg-on: #5eaeff;
     --c-btn-bg-hover: color-mix(in srgb, var(--g-control) 88%, #ffffff);
     --c-btn-bg-active: color-mix(in srgb, var(--g-control) 76%, #ffffff);
     --c-btn-shadow-default: inset 0 0.5px rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -373,10 +385,6 @@ html[data-theme="glass"][data-layout]:not(#_) body {
 html[data-theme="glass"][data-layout]:not(#_) :where(h1, h2, .text-lg, .text-xl, .text-2xl) {
     font-weight: 700;
     letter-spacing: -0.01em;
-}
-
-html[data-theme="glass"][data-layout]:not(#_) a {
-    color: var(--link-color);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) :where(button, a, [tabindex]):focus-visible {
@@ -419,9 +427,9 @@ html[data-theme="glass"][data-layout]:not(#_) .app-header::before {
     position: absolute;
     inset: calc(-1 * var(--safe-top)) 0 0;
     z-index: -1;
-    background: var(--g-glass);
-    -webkit-backdrop-filter: var(--g-glass-blur);
-    backdrop-filter: var(--g-glass-blur);
+    background: var(--g-bar);
+    -webkit-backdrop-filter: var(--g-bar-blur);
+    backdrop-filter: var(--g-bar-blur);
     box-shadow: inset 0 -0.5px var(--g-hairline);
     pointer-events: none;
 }
@@ -433,8 +441,9 @@ html[data-theme="glass"][data-layout]:not(#_) .app-header-active {
     border-radius: 6px;
 }
 
+/* The system item stays lighter than the frontmost app's name, as the Apple menu is a glyph. */
 html[data-theme="glass"][data-layout]:not(#_) .system-menu-button {
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.01em;
 }
 
@@ -459,8 +468,8 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel[data-placement="to
 /* ---------- Windows ---------- */
 
 html[data-theme="glass"][data-layout]:not(#_) .window-surface {
-    -webkit-backdrop-filter: var(--g-glass-blur);
-    backdrop-filter: var(--g-glass-blur);
+    -webkit-backdrop-filter: var(--g-chrome-blur);
+    backdrop-filter: var(--g-chrome-blur);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .window-surface[data-window-surface-id]:not([data-active]) {
@@ -566,15 +575,18 @@ html[data-theme="glass"][data-layout]:not(#_) .window-surface > .window-content-
     box-shadow: inset 0 0.5px var(--g-hairline);
 }
 
+/* The minimize ghost resizes every frame: a flat fill, never a blur to recompute. */
 html[data-theme="glass"][data-layout]:not(#_) .window-transition-ghost {
-    -webkit-backdrop-filter: var(--g-glass-blur);
-    backdrop-filter: var(--g-glass-blur);
+    background: var(--g-chrome);
 }
 
 /* ---------- Buttons ---------- */
 
-html[data-theme="glass"][data-layout]:not(#_) :where(.retro-button, button.arena-toolbar-control) {
+html[data-theme="glass"][data-layout]:not(#_) :where(.retro-button, button.arena-toolbar-control):not(.p-0, .p-1, .chance-add, .window-control) {
     padding: 0 12px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.retro-button, button.arena-toolbar-control) {
     font-weight: 500;
     transition: background-color 120ms ease, box-shadow 120ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -695,6 +707,25 @@ html[data-theme="glass"][data-layout]:not(#_) ::-webkit-scrollbar-button {
  */
 html[data-theme="glass"][data-layout]:not(#_) .menu-surface {
     isolation: isolate;
+    overflow-x: hidden;
+}
+
+/*
+ * A surface with no submenu inside (long submenus that scroll, the dropdown
+ * list) holds its glass itself: a ::before would scroll away with the items.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .menu-surface:not(:has(.has-submenu)) {
+    background: var(--g-glass-thick);
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-glass-blur);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .menu-surface:not(:has(.has-submenu))::before {
+    content: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .menu-surface::-webkit-scrollbar {
+    width: 9px;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .menu-surface::before {
@@ -711,8 +742,13 @@ html[data-theme="glass"][data-layout]:not(#_) .menu-surface::before {
 
 html[data-theme="glass"][data-layout]:not(#_) .menu-item-button {
     min-height: 24px;
-    padding: 2px 22px 2px 10px;
+    padding: 2px 14px 2px 8px;
     font-size: 13px;
+}
+
+/* A menu with no icons keeps no icon column. */
+html[data-theme="glass"][data-layout]:not(#_) .menu-surface:not(:has(.menu-item-button > img, .menu-item-check)) .menu-item-button > span.flex-none:first-child {
+    display: none;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .menu-item-button:is(:hover:not(:where([data-follow-pointer] *)), [data-highlighted]):not(:disabled, [aria-disabled="true"]) svg,
@@ -732,6 +768,36 @@ html[data-theme="glass"][data-layout]:not(#_) .launcher-panel {
     border-radius: 18px;
 }
 
+html[data-theme="glass"][data-layout]:not(#_) .launcher-shortcut {
+    padding: 1px 6px;
+    color: var(--g-label-2);
+    background: var(--g-fill);
+    border: 0;
+    border-radius: 5px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-results {
+    padding-bottom: 6px;
+}
+
+/* Snapping previews the tile as a pane of glass, rounded like the window it will hold. */
+html[data-theme="glass"][data-layout]:not(#_) .window-snap-preview {
+    border: 0;
+    border-radius: var(--c-window-radius);
+    background: color-mix(in srgb, var(--g-glass) 70%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: var(--g-glass-rim), 0 0 0 0.5px var(--g-hairline-strong), 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Today is a filled circle; the panel's other text stays quiet. */
+html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
+    border-radius: 50%;
+    font-weight: 600;
+}
+
 /* ---------- Dock ---------- */
 
 /* The task strip becomes a floating Dock: a glass shelf of app icons, centred. */
@@ -740,6 +806,11 @@ html[data-theme="glass"][data-layout]:not(#_) .taskbar {
     padding: 0 12px var(--safe-bottom);
     background: transparent;
     border-top: 0;
+}
+
+/* The Dock's glass casts its shadow past the screen's edge; that must not make the page scroll. */
+html[data-theme="glass"][data-layout]:not(#_) .desktop-root {
+    overflow: clip;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .taskbar-tasks {
@@ -759,11 +830,6 @@ html[data-theme="glass"][data-layout]:not(#_) .taskbar-tasks {
     mask-image: none;
 }
 
-/* An empty desktop keeps no empty shelf. */
-html[data-theme="glass"][data-layout]:not(#_) .taskbar-tasks:not(:has(.taskbar-button)) {
-    visibility: hidden;
-}
-
 html[data-theme="glass"][data-layout]:not(#_) .taskbar-button,
 html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:hover,
 html[data-theme="glass"][data-layout]:not(#_) .taskbar-button[aria-pressed="true"] {
@@ -777,32 +843,56 @@ html[data-theme="glass"][data-layout]:not(#_) .taskbar-button[aria-pressed="true
     border: 0;
     border-radius: 12px;
     box-shadow: none;
-    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:hover {
-    transform: translateY(-3px) scale(1.08);
-}
-
-html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:active {
-    transform: scale(0.94);
-    transition-duration: 90ms;
-}
-
+/* The icon rises, not the button: the light under it and the label above stay put. */
 html[data-theme="glass"][data-layout]:not(#_) .taskbar-button > :is(img, svg) {
     width: 40px;
     height: 40px;
     margin: 0;
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:hover > :is(img, svg) {
+        transform: translateY(-3px) scale(1.08);
+    }
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:active > :is(img, svg) {
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22)) brightness(0.8);
+    transition-duration: 90ms;
+}
+
+/* The name floats above the icon on hover or keyboard focus, as a small glass label. */
 html[data-theme="glass"][data-layout]:not(#_) .taskbar-button > span {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    max-width: 220px;
+    padding: 3px 10px;
     overflow: hidden;
-    clip-path: inset(50%);
+    color: var(--g-label);
+    background: var(--g-glass-thick);
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-glass-blur);
+    border-radius: 7px;
+    box-shadow: var(--g-menu-shadow);
+    font-size: 12px;
+    font-weight: 500;
+    text-overflow: ellipsis;
     white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, 2px);
+    transition: opacity 100ms ease 60ms, transform 100ms ease 60ms;
+    pointer-events: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:is(:hover, :focus-visible) > span {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0ms;
 }
 
 /* Every open window has a light under it; the frontmost one is brighter. */
@@ -822,10 +912,45 @@ html[data-theme="glass"][data-layout]:not(#_) .taskbar-button[aria-pressed="true
     background: var(--g-label);
 }
 
+/* Apps, the Dock's first item: a tile with a grid, a divider after it, no light. */
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button.dock-apps {
+    margin-right: 9px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button.dock-apps > svg {
+    padding: 9px;
+    color: #ffffff;
+    background: linear-gradient(160deg, #6cb6ff, #2f6fe0);
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.35);
+    stroke-width: 2.2;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button.dock-apps::after {
+    top: 10px;
+    bottom: 10px;
+    left: auto;
+    right: -7px;
+    width: 1px;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    background: var(--g-hairline-strong);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-tasks:not(:has(.taskbar-button:not(.dock-apps))) .dock-apps {
+    margin-right: 0;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-tasks:not(:has(.taskbar-button:not(.dock-apps))) .dock-apps::after {
+    display: none;
+}
+
 /* ---------- Desktop ---------- */
 
 html[data-theme="glass"][data-layout]:not(#_) .desktop-icon-label {
     margin-top: 3px;
+    text-shadow: var(--c-desktop-label-shadow);
     padding: 1px 5px;
     color: #ffffff;
     border-radius: 4px;
@@ -833,33 +958,82 @@ html[data-theme="glass"][data-layout]:not(#_) .desktop-icon-label {
     font-weight: 500;
 }
 
-/* ---------- Tabs: a segmented strip ---------- */
+/* ---------- Choice rows and tabs: a recessed track with a raised thumb ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) .app-segmented {
+    gap: 2px;
+    padding: 2px;
+    background: var(--g-fill);
+    border-radius: 9px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-segmented > .retro-button,
+html[data-theme="glass"][data-layout]:not(#_) .app-segmented > .retro-button:hover:not(:disabled, [data-active="true"], [aria-pressed="true"]),
+html[data-theme="glass"][data-layout]:not(#_) .app-segmented > .retro-button:active:not(:disabled) {
+    height: 22px;
+    min-height: 22px;
+    margin: 0;
+    padding: 0 12px;
+    color: var(--g-label);
+    background: transparent;
+    border-radius: 7px;
+    box-shadow: none;
+    transform: none;
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-segmented > .retro-button:hover:not(:disabled, [aria-checked="true"]) {
+    background: var(--g-fill);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-segmented > .retro-button[aria-checked="true"] {
+    color: var(--g-label);
+    background: var(--g-thumb);
+    box-shadow: var(--g-thumb-shadow);
+}
 
 html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar {
-    gap: 2px;
-    padding: 6px 8px;
+    padding: 8px;
     background: var(--g-surface);
+}
+
+/* One row of tabs sits centred like a segmented control; wrapped rows keep their order. */
+html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar[data-rows="1"] {
+    align-items: center;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar[data-rows="1"] > .app-tab-row {
+    flex: 0 1 auto;
+    width: max-content;
+    max-width: 100%;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-tab-row {
+    gap: 2px;
+    padding: 2px;
+    background: var(--g-fill);
+    border-radius: 9px;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar .retro-button,
 html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar .retro-button[data-active="true"] {
-    height: 24px;
-    min-height: 24px;
+    height: 22px;
+    min-height: 22px;
     margin: 0;
-    padding: 0 11px;
-    color: var(--g-label-2);
+    padding: 0 12px;
+    color: var(--g-label);
+    border-radius: 7px;
     font-weight: 500;
+    transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar .retro-button:hover:not(:disabled, [data-active="true"]) {
-    color: var(--g-label);
     background: var(--g-fill);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar .retro-button[data-active="true"] {
-    color: var(--g-label);
-    background: var(--g-fill-press);
-    box-shadow: none;
+    background: var(--g-thumb);
+    box-shadow: var(--g-thumb-shadow);
 }
 
 /* Theme tiles are cards, not capsules. */
@@ -882,7 +1056,11 @@ html[data-theme="glass"][data-layout]:not(#_) .theme-picker-option:is([data-acti
     color: var(--g-label);
     background: var(--g-accent-soft);
     border-radius: 12px;
-    box-shadow: inset 0 0 0 2px var(--g-accent);
+    box-shadow: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .config-sidebar .config-category-button:focus-visible {
+    outline-offset: -2px;
 }
 
 /* ---------- Config: a settings sidebar and grouped cards ---------- */
@@ -943,7 +1121,8 @@ html[data-theme="glass"][data-layout]:not(#_) .config-section-body {
 }
 
 html[data-theme="glass"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) > div {
-    background: var(--g-grouped);
+    background: var(--g-fill);
+    border-radius: 8px;
     box-shadow: none;
 }
 
@@ -956,6 +1135,44 @@ html[data-theme="glass"][data-layout]:not(#_) :where(.config-wallpaper-preview, 
 html[data-theme="glass"][data-layout]:not(#_) .arena-file-table th {
     font-size: 11px;
     font-weight: 600;
+}
+
+/* Finder's list: no column rules, one rounded selection across the whole row. */
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table :is(td, th) {
+    border-left: 0;
+    border-right: 0;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] > td {
+    color: var(--c-hl-fg);
+    background: var(--c-hl-bg);
+}
+
+/* A window that is not in front shows its selection grey, as macOS does. */
+html[data-theme="glass"][data-layout]:not(#_) .window-surface:not([data-active]) .arena-file-table tbody tr[data-selected="true"] > td,
+html[data-theme="glass"][data-layout]:not(#_) .window-surface:not([data-active]) .arena-file-card[data-selected="true"] .arena-file-card-text {
+    color: var(--g-label);
+    background: var(--g-fill-press);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .notepad-list-item {
+    border-radius: 7px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .notepad-list-item[aria-selected="true"] {
+    color: var(--g-accent-fg);
+    background: var(--g-accent);
+    border-color: transparent;
+    box-shadow: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .notepad-list-item[aria-selected="true"] * {
+    color: inherit;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-surface:not([data-active]) .notepad-list-item[aria-selected="true"] {
+    color: var(--g-label);
+    background: var(--g-fill-press);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] td:first-child {
@@ -976,6 +1193,64 @@ html[data-theme="glass"][data-layout]:not(#_) .media-player-track[data-selected]
     outline: 0;
 }
 
+html[data-theme="glass"][data-layout]:not(#_) .media-player-track-kind {
+    border-radius: 4px;
+}
+
+/* ---------- Footers: one bar edge to edge under a hairline ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) .window-footer {
+    padding: 0;
+    background: var(--g-surface);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-footer-row {
+    padding: 4px 10px;
+}
+
+/* ---------- Component leftovers ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) .chance-chip {
+    height: 24px;
+    padding: 0 11px;
+    color: var(--g-label);
+    background: var(--g-fill);
+    border: 0;
+    border-radius: 999px;
+    font-weight: 500;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .chance-chip:hover {
+    background: var(--g-fill-hover);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .chance-chip[aria-pressed="true"] {
+    color: var(--c-btn-fg-on);
+    background: var(--g-accent-soft);
+    box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--g-accent) 40%, transparent);
+    font-weight: 600;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .retro-button.chance-add {
+    padding: 0;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.chance-wheel-option, .chance-history-entry) {
+    border-radius: 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .chance-history-entry[data-latest] {
+    background: var(--g-fill);
+    border-color: transparent;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) #guestbooks___guestbook-messages-container > div {
+    overflow: hidden;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 0 0 0.5px var(--g-hairline);
+}
+
 /* ---------- Toasts and dialogs ---------- */
 
 html[data-theme="glass"][data-layout]:not(#_) [data-sonner-toast] {
@@ -994,7 +1269,25 @@ html[data-theme="glass"][data-layout]:not(#_) [data-sonner-toast] [data-button] 
 
 html[data-theme="glass"][data-layout]:not(#_) :where(.system-dialog, .oobe-window) {
     overflow: hidden;
+    background: var(--g-surface);
     border-radius: 16px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.system-dialog, .oobe-window) > .window-titlebar {
+    justify-content: center;
+    background: transparent;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.system-dialog, .oobe-window) > .window-titlebar > img {
+    display: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .system-dialog > .window-titlebar > span {
+    flex: 0 1 auto;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.system-dialog-body, .system-dialog-actions) {
+    background: var(--g-surface);
 }
 
 /* ---------- Content ---------- */
@@ -1005,14 +1298,51 @@ html[data-theme="glass"][data-layout]:not(#_) :is(pre, code, kbd, samp) {
 
 html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
     color: var(--g-accent-fg);
+    background: var(--g-accent);
 }
 
 /* ---------- Reduced transparency ---------- */
 
 @media (prefers-reduced-transparency: reduce) {
-    html[data-theme="glass"][data-layout]:not(#_) {
+    /* :is() lifts this to the dark rule's weight; coming later, it wins in both schemes. */
+    html[data-theme="glass"][data-layout]:is(.dark, :not(.dark)):not(#_) {
         --g-glass: var(--g-surface);
         --g-glass-thick: var(--g-surface);
+        --g-chrome: var(--g-surface);
+        --g-bar: var(--g-surface);
         --g-glass-blur: none;
+        --g-chrome-blur: none;
+        --g-bar-blur: none;
+    }
+}
+
+/* ---------- Touch: the lights keep their size, their targets grow ---------- */
+
+@media (pointer: coarse) {
+    html[data-theme="glass"][data-layout]:not(#_) {
+        --c-title-height: 44px;
+        --c-controls-gap: 0px;
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .window-titlebar .window-controls {
+        width: 84px;
+        margin-left: -8px;
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .window-control,
+    html[data-theme="glass"][data-layout]:not(#_) .window-control:hover:not(:disabled),
+    html[data-theme="glass"][data-layout]:not(#_) .window-control:active:not(:disabled) {
+        width: 28px;
+        height: 28px;
+        min-height: 28px;
+        padding: 8px;
+        background-clip: content-box;
+        background-origin: content-box;
+        box-shadow: none;
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .window-menu-button {
+        width: 84px;
+        height: 36px;
     }
 }

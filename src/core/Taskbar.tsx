@@ -10,6 +10,8 @@ import { useWindowTransitions } from '@/hooks/useWindowTransitions';
 import type { DesktopLayout } from '@/lib/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { OfflineReadout, SearchButton, SystemClock, SystemMenuButton } from './SystemMenu';
+import { LayoutGrid } from 'lucide-react';
+import { openLauncher } from '@/lib/launcher';
 
 /** The glass theme's Dock is WebGL liquid glass; only that theme downloads the engine. */
 const DockGlass = lazy(() => import('@/themes/glass/DockGlass'));
@@ -95,6 +97,13 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
       >
         {/* The glass layer must be the host's first child. */}
         {isGlass && <Suspense fallback={null}><DockGlass /></Suspense>}
+        {/* A Mac's Dock is never empty: its first item finds and opens apps. */}
+        {isGlass && (
+          <button type="button" className="taskbar-button dock-apps flex items-center" onClick={() => openLauncher()} aria-label="Apps">
+            <LayoutGrid aria-hidden="true" />
+            <span>Apps</span>
+          </button>
+        )}
         {windows.map((window, index) => (
           <button
             key={window.id}
@@ -106,7 +115,8 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
               setTaskMenu({ id: window.id, x: event.clientX, y: event.clientY });
             }}
             aria-pressed={activeWindow === window.id}
-            title={index < 9 ? `${window.title} (Alt+${index + 1})` : window.title}
+            // The glass Dock shows the name as a label above the icon instead.
+            title={isGlass ? undefined : index < 9 ? `${window.title} (Alt+${index + 1})` : window.title}
           >
             <CustomIcon iconType={window.iconType} className="mr-1 flex-shrink-0 w-4 h-4" />
             <span className="truncate max-w-[150px]">{window.title}</span>
