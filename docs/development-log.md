@@ -4,6 +4,16 @@ Session-by-session engineering notes, newest first. The short, user-facing relea
 
 Add an entry here for every version bump.
 
+### Session: 3.5.0 — Glass (2026-12-08)
+
+A new theme, `glass`: a desktop in the manner of macOS 27 and its Liquid Glass, in light and dark, on the lok layout with classic chrome.
+
+*   **Liquid Glass UI** (`src/themes/glass/liquid-glass/`): the kit's components need React 19 and Tailwind 4, so only its WebGL2 engine is vendored (`engine.ts`, `dom-snapshot.ts`, `glass-layer.tsx`, MIT, upstream commit 6dedc5d), verbatim but for `GlassStyles`, which injects the sheet once instead of React 19's hoisted `<style precedence>`. ESLint and the shared-helper scans skip the folder.
+*   **Dock** (`src/themes/glass/DockGlass.tsx`, `src/core/Taskbar.tsx`): under glass the task strip is the host of a clear `GlassLayer` (bezel bend, rim shine), lazily loaded so other themes never download the engine (39 KB gzip). The tint follows the colour scheme, not the wallpaper's luminance the layer would pick; the glass turns off under `prefers-reduced-transparency`. An Apps item (opens the launcher) keeps the Dock from being an empty strip; names show as glass labels above the icons, which rise on hover only with hover-capable pointers and no reduced motion. `.desktop-root` clips so the canvas's shadow margin cannot make the page scroll.
+*   **Skin** (`src/themes/glass/theme.css`): tokens for both schemes; the wallpaper is fixed to the viewport so it runs under the menu bar and the Dock; neutral window frames (plain blur) and a white-tinted menu bar; traffic lights with hover glyphs and 28 px hit areas on coarse pointers; glass menus whose tint is the surface's own background (a backdrop-filter on a panel would trap its fixed submenus); `Segmented` and `TabStrip` as a recessed track with a raised thumb; Finder-like list selection, grey in inactive windows; System Settings-like Config; rounded snap tile; one-sheet dialogs.
+*   **Elsewhere**: registry entry, pre-paint maps (glass is dark-capable), swatch, a restart-notice kernel panic, NOTICE/README/AGENTS, and an original wallpaper (`wallpaper.webp`, 2560×1600).
+*   **Review**: three reviewer agents (system chrome, app content, edges) went over it in ego-lite for three rounds with the unslop and kubai-design-tips lenses. Deferred, as shared code: windows sliding under the Dock, filled slider tracks, toast position, context-menu edge clamping.
+
 ### Session: 3.4.0 — one of everything (DRY pass) (2026-11-25)
 
 Two audits found patterns written more than once, several of which had drifted into bugs. Each now has one home and, where it fits, a guard test that fails when a new copy appears.

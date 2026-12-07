@@ -14,6 +14,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.5.0',
+    date: '2026-12-08',
+    title: 'Glass',
+    notes: [
+      'A new theme, Glass: a modern Mac in light and dark, with a translucent menu bar, traffic-light windows, capsule controls and glass menus.',
+      'Its Dock is real liquid glass, drawn in WebGL by Liquid Glass UI: it bends and frosts the wallpaper behind it. Point at an icon for its name; the first item opens every app.',
+      'Choice rows and tabs become segmented controls, lists select like Finder, and Glass honours reduced transparency and reduced motion.',
+      'A new wallpaper made for Glass, and its own screen for when you type rm -rf /.',
+    ],
+  },
+  {
     version: '3.4.0',
     date: '2026-11-25',
     title: 'One of everything',
