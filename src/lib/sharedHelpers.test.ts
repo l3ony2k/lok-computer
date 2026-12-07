@@ -3,12 +3,14 @@ import { Glob } from 'bun';
 import { createId } from './id';
 
 const SELF = 'src/lib/sharedHelpers.test.ts';
+/** Third-party code kept verbatim (Liquid Glass UI's engine); its own conventions stand. */
+const VENDORED = ['src/themes/glass/liquid-glass/'];
 
 /** Lines in src/**\/*.{ts,tsx} matching `pattern`, outside the files allowed to have it. */
 const offenders = async (pattern: RegExp, allowed: readonly string[]) => {
   const found: string[] = [];
   for await (const file of new Glob('src/**/*.{ts,tsx}').scan({ cwd: process.cwd() })) {
-    if (file === SELF || allowed.includes(file)) continue;
+    if (file === SELF || allowed.includes(file) || VENDORED.some((dir) => file.startsWith(dir))) continue;
     const lines = (await Bun.file(file).text()).split('\n');
     lines.forEach((line, index) => {
       if (pattern.test(line)) found.push(`${file}:${index + 1}: ${line.trim()}`);

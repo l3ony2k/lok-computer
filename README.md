@@ -6,7 +6,7 @@
 
 A small operating system in your browser, for curiosity and creation.
 
-**[lok.computer](https://lok.computer)** is my personal site, built as a retro desktop: draggable windows, a taskbar or menu bar, desktop icons, and a dozen small apps, most of them windows onto things I collect and write elsewhere ([Are.na](https://www.are.na/lok), the fediverse, NeoDB). It wears ten skins, from a flat monochrome default to Windows 98, Mac System 6 and BeOS.
+**[lok.computer](https://lok.computer)** is my personal site, built as a retro desktop: draggable windows, a taskbar or menu bar, desktop icons, and a dozen small apps, most of them windows onto things I collect and write elsewhere ([Are.na](https://www.are.na/lok), the fediverse, NeoDB). It wears eleven skins, from a flat monochrome default to Windows 98, Mac System 6, BeOS and a liquid-glass modern Mac.
 
 ![lok.computer in its default theme: Are.na, Weather, About and Media windows on a dotted desktop](docs/screenshots/lok.webp)
 
@@ -107,7 +107,7 @@ A small operating system in your browser, for curiosity and creation.
 | **Console** | A command line for the desktop (`help`, `apps open`, `theme`, `play`) |
 | **Web**, **Links**, **Guestbook**, **About**, **Config** | The rest of the furniture |
 
-**Themes:** lok (light and dark), 98, XP, 7, System, TUI, 386, CS 1.6, BeOS and Palm. Each skin is a lazily loaded stylesheet over shared tokens, so every app recolours with it. Most build on an open-source CSS library; see [Credits](#credits).
+**Themes:** lok (light and dark), 98, XP, 7, System, TUI, 386, CS 1.6, BeOS, Palm and Glass (light and dark). Each skin is a lazily loaded stylesheet over shared tokens, so every app recolours with it. Most build on an open-source CSS library; see [Credits](#credits).
 
 **For machines:** an [OpenAPI document](https://lok.computer/openapi.json), [`llms.txt`](https://lok.computer/llms.txt) and Markdown versions of the main pages for AI agents.
 
@@ -202,7 +202,7 @@ Bug reports and small fixes are welcome; please open an issue before anything la
 
 ## Credits
 
-The theme skins are built on [98.css](https://github.com/jdan/98.css), [XP.css](https://github.com/botoxparty/XP.css), [7.css](https://github.com/khang-nd/7.css), [system.css](https://github.com/sakofchit/system.css), [TuiCss](https://github.com/vinibiavatti1/TuiCss), [BOOTSTRA.386](https://github.com/kristopolous/BOOTSTRA.386), [cs16.css](https://github.com/ekmas/cs16.css) and beos-css. [NOTICE.md](NOTICE.md) lists every third-party library, font, image and trademark in the repository with its owner and licence.
+The theme skins are built on [98.css](https://github.com/jdan/98.css), [XP.css](https://github.com/botoxparty/XP.css), [7.css](https://github.com/khang-nd/7.css), [system.css](https://github.com/sakofchit/system.css), [TuiCss](https://github.com/vinibiavatti1/TuiCss), [BOOTSTRA.386](https://github.com/kristopolous/BOOTSTRA.386), [cs16.css](https://github.com/ekmas/cs16.css) and beos-css; Glass draws its Dock with [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)'s WebGL engine. [NOTICE.md](NOTICE.md) lists every third-party library, font, image and trademark in the repository with its owner and licence.
 
 ## License
 

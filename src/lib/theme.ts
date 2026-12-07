@@ -12,7 +12,7 @@
  * ids in sync with that script; `theme.test.ts` enforces it.
  */
 
-export type ThemeId = 'lok' | '98' | 'xp' | '7' | 'system' | 'tui' | '386' | 'cs16' | 'beos' | 'palm';
+export type ThemeId = 'lok' | '98' | 'xp' | '7' | 'system' | 'tui' | '386' | 'cs16' | 'beos' | 'palm' | 'glass';
 export type Appearance = 'light' | 'dark' | 'system';
 export type ColorScheme = 'light' | 'dark';
 
@@ -202,6 +202,20 @@ export const THEMES: Readonly<Record<ThemeId, ThemeDefinition>> = {
     loadStyles: () => Promise.all([import('@/themes/classic.css'), import('@/themes/palm/theme.css')]),
     fonts: ['11px "Pixelated MS Sans Serif"', 'bold 11px "Pixelated MS Sans Serif"'],
   },
+  glass: {
+    id: 'glass',
+    name: 'Glass',
+    tagline: 'Liquid glass, light and dark',
+    description: 'A modern Mac: translucent glass chrome, a menu bar and a liquid-glass Dock, capsule controls, and traffic-light windows, in light and dark.',
+    layout: 'lok',
+    chrome: 'classic',
+    schemes: ['light', 'dark'],
+    themeColor: { light: '#1d4f86', dark: '#0e2240' },
+    menuLabel: 'lok',
+    credit: { label: 'Liquid Glass UI by Bilal Gürşen', url: 'https://github.com/bilalgursen/liquid-glass', license: 'MIT' },
+    loadStyles: () => Promise.all([import('@/themes/classic.css'), import('@/themes/glass/theme.css')]),
+    wallpaper: new URL('../themes/glass/wallpaper.webp', import.meta.url).href,
+  },
 };
 
 /**
@@ -211,7 +225,7 @@ export const THEMES: Readonly<Record<ThemeId, ThemeDefinition>> = {
 export const PALM_FRAME_QUERY = '(min-width: 600px) and (min-height: 600px)';
 
 /** Display order. Not derived from THEMES: integer-like keys ('7', '98') would sort first. */
-export const THEME_IDS: readonly ThemeId[] = ['lok', '98', 'xp', '7', 'system', 'tui', '386', 'cs16', 'beos', 'palm'];
+export const THEME_IDS: readonly ThemeId[] = ['lok', '98', 'xp', '7', 'system', 'tui', '386', 'cs16', 'beos', 'palm', 'glass'];
 export const APPEARANCES: readonly Appearance[] = ['light', 'dark', 'system'];
 
 export const isThemeId = (value: unknown): value is ThemeId => (

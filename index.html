@@ -9,9 +9,9 @@
     <script>
       (function () {
         try {
-          var layouts = { "lok": "lok", "98": "classic", "xp": "classic", "7": "classic", "system": "lok", "tui": "lok", "386": "lok", "cs16": "classic", "beos": "lok", "palm": "palm" };
-          var chromes = { "lok": "lok", "98": "classic", "xp": "classic", "7": "classic", "system": "classic", "tui": "classic", "386": "classic", "cs16": "classic", "beos": "classic", "palm": "classic" };
-          var darkCapable = { "lok": true };
+          var layouts = { "lok": "lok", "98": "classic", "xp": "classic", "7": "classic", "system": "lok", "tui": "lok", "386": "lok", "cs16": "classic", "beos": "lok", "palm": "palm", "glass": "lok" };
+          var chromes = { "lok": "lok", "98": "classic", "xp": "classic", "7": "classic", "system": "classic", "tui": "classic", "386": "classic", "cs16": "classic", "beos": "classic", "palm": "classic", "glass": "classic" };
+          var darkCapable = { "lok": true, "glass": true };
           var root = document.documentElement;
           var stored = {};
           try { stored = JSON.parse(localStorage.getItem("lok.theme") || "{}") || {}; } catch (error) {}

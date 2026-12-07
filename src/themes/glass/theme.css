@@ -1,0 +1,1018 @@
+/*
+ * Glass theme: a desktop in the manner of macOS 27 and its Liquid Glass.
+ * Translucent chrome over a vivid wallpaper, a menu bar along the top, a
+ * Dock at the bottom, capsule controls and traffic-light windows. Light and
+ * dark schemes.
+ *
+ * The Dock is real liquid glass: the WebGL2 engine of Liquid Glass UI
+ * (https://github.com/bilalgursen/liquid-glass, MIT, see ./liquid-glass/LICENSE)
+ * draws it through src/themes/glass/DockGlass.tsx. Every other surface is
+ * that kit's own CSS look before its glass draws (a blurred, saturated
+ * backdrop under a white or graphite tint), which is also what the Dock
+ * shows without WebGL2.
+ *
+ * Layout: the lok layout. Its top bar becomes the menu bar, its task strip
+ * the Dock; the wallpaper runs under both.
+ *
+ * Scope: html[data-theme="glass"][data-layout]:not(#_) outranks classic.css;
+ * `.dark` on the root selects the dark scheme.
+ */
+
+html[data-theme="glass"][data-layout]:not(#_) {
+    /* Glass recipe (Liquid Glass UI's card fallback: tint, blur, 150% saturation) */
+    --g-accent: #0a7aff;
+    --g-accent-fg: #ffffff;
+    --g-accent-soft: rgba(10, 122, 255, 0.14);
+    --g-label: #1d1d1f;
+    --g-label-2: rgba(29, 29, 31, 0.62);
+    --g-label-3: rgba(29, 29, 31, 0.36);
+    --g-hairline: rgba(0, 0, 0, 0.1);
+    --g-hairline-strong: rgba(0, 0, 0, 0.16);
+    --g-fill: rgba(0, 0, 0, 0.05);
+    --g-fill-hover: rgba(0, 0, 0, 0.08);
+    --g-fill-press: rgba(0, 0, 0, 0.13);
+    --g-glass: rgba(255, 255, 255, 0.62);
+    --g-glass-thick: rgba(250, 250, 252, 0.8);
+    --g-glass-blur: blur(28px) saturate(1.6);
+    --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.7);
+    --g-surface: #ffffff;
+    --g-grouped: #f4f4f6;
+    --g-control: #ffffff;
+    --g-control-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.08);
+    --g-window-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.22);
+    --g-window-shadow: var(--g-window-ring), 0 10px 24px rgba(0, 0, 0, 0.12), 0 28px 64px rgba(0, 0, 0, 0.22);
+    --g-window-shadow-inactive: var(--g-window-ring), 0 6px 18px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(0, 0, 0, 0.12);
+    --g-menu-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 8px 28px rgba(0, 0, 0, 0.2);
+    --g-tl-close: #ff5f57;
+    --g-tl-min: #febc2e;
+    --g-tl-zoom: #28c840;
+    --g-tl-edge: rgba(0, 0, 0, 0.12);
+    --g-tl-off: #d4d4d6;
+    --g-chevrons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4.5' fill='%230a7aff'/%3E%3Cpath d='M5.2 6.6 8 4l2.8 2.6M5.2 9.4 8 12l2.8-2.6' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --g-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m3.6 7.3 2.3 2.3 4.6-5.2' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --g-dock-height: 70px;
+
+    /* lok tokens */
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --font-small: var(--font-ui);
+    --font-code: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", Consolas, monospace;
+    --retro-window: 0 0% 100%;
+    --retro-window-titlebar: 240 9% 96%;
+    --background: 0 0% 100%;
+    --foreground: 240 3% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 3% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 3% 12%;
+    --primary: 212 100% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 9% 96%;
+    --secondary-foreground: 240 3% 12%;
+    --muted: 240 9% 96%;
+    --muted-foreground: 240 3% 42%;
+    --accent: 212 100% 52%;
+    --accent-foreground: 0 0% 100%;
+    --border: 240 4% 88%;
+    --input: 240 4% 84%;
+    --ring: 212 100% 52%;
+    --header-bg: transparent;
+    --header-border: var(--g-hairline);
+    --internal-border: var(--g-hairline);
+    --internal-border-hover: var(--g-hairline-strong);
+    --scrollbar-thumb: rgba(0, 0, 0, 0.26);
+    --scrollbar-thumb-hover: rgba(0, 0, 0, 0.42);
+    --block-bg: var(--g-surface);
+    --block-border: var(--g-hairline);
+    --button-bg: var(--g-control);
+    --button-hover: #f6f6f7;
+    --text-color: var(--g-label);
+    --link-color: var(--g-accent);
+    --detail-bg: var(--g-surface);
+    --detail-border: var(--g-hairline);
+    --detail-header-bg: var(--g-grouped);
+    --detail-meta-bg: var(--g-grouped);
+    --icon-color: var(--g-label-2);
+    --focus-color: var(--g-accent);
+    --vis-public-color: #1f9d55;
+    --vis-private-color: #d14343;
+    --loading-bg: var(--g-fill);
+    --loading-bar: var(--g-accent);
+    --log-bg: var(--g-surface);
+    --log-text: var(--g-label);
+    --log-muted: var(--g-label-2);
+    --log-error: #d70015;
+    --log-warn: #b25000;
+    --log-info: var(--g-accent);
+    --log-prefix-default: var(--g-label-2);
+    --log-prefix-cache: #8944ab;
+    --log-prefix-api: #0a7aff;
+    --log-prefix-app: #248a3d;
+    --log-prefix-session: #b25000;
+    --log-prefix-registry: #c93400;
+    --selection-bg: rgba(10, 122, 255, 0.26);
+    --selection-fg: inherit;
+    --desktop-bg: #1d4f86;
+    --desktop-pattern: radial-gradient(120% 90% at 18% 12%, #57b3e8 0, transparent 55%), radial-gradient(90% 80% at 86% 88%, #ff8a5c 0, transparent 50%), linear-gradient(160deg, #1d63b0, #12365f);
+    --desktop-pattern-size: 100% 100%;
+    --desktop-pattern-repeat: no-repeat;
+    --desktop-label-color: #ffffff;
+    --desktop-label-edge: transparent;
+    --desktop-icon-drop-shadow: rgba(0, 0, 0, 0.35);
+    --taskbar-height: var(--g-dock-height);
+    --media-stage-bg: #000000;
+    --media-stage-fg: #ffffff;
+    --media-accent: var(--g-accent);
+    --ask-ai-bar: var(--g-accent);
+
+    /* Component tokens */
+    --c-face: var(--g-grouped);
+    --c-font-size: 13px;
+    --c-text-small: 11px;
+    --c-text-body: 13px;
+    --c-text-heading: 22px;
+    --c-font-small: var(--font-ui);
+    --c-font-heading: var(--font-ui);
+    --c-title-font: var(--font-ui);
+    --c-title-size: 13px;
+    --c-title-weight: 600;
+    --c-placeholder: var(--g-label-3);
+    --c-focus-outline: 3px solid color-mix(in srgb, var(--g-accent) 55%, transparent);
+    --c-focus-offset: 1px;
+    --c-control-height: 26px;
+    --c-btn-disabled-opacity: 0.45;
+
+    --c-btn-fg: var(--g-label);
+    --c-btn-bg: var(--g-control);
+    --c-btn-border: 0;
+    --c-btn-radius: 999px;
+    --c-btn-shadow: var(--g-control-ring);
+    --c-btn-bg-hover: color-mix(in srgb, var(--g-control) 94%, #000000);
+    --c-btn-border-hover: 0;
+    --c-btn-shadow-hover: var(--g-control-ring);
+    --c-btn-bg-active: color-mix(in srgb, var(--g-control) 86%, #000000);
+    --c-btn-border-active: 0;
+    --c-btn-shadow-active: var(--g-control-ring);
+    --c-btn-bg-on: var(--g-accent-soft);
+    --c-btn-fg-on: var(--g-accent);
+    --c-btn-border-on: 0;
+    --c-btn-shadow-on: inset 0 0 0 0.5px color-mix(in srgb, var(--g-accent) 40%, transparent);
+    --c-btn-border-default: 0;
+    --c-btn-shadow-default: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(10, 80, 200, 0.3);
+    --c-btn-fg-disabled: var(--g-label);
+    --c-btn-text-shadow-disabled: none;
+    --c-joined-gap: 6px;
+    --c-toast-width: 360px;
+    --c-toast-title-weight: 600;
+    --c-toast-padding: 12px 14px;
+
+    --c-field-fg: var(--g-label);
+    --c-field-bg: var(--g-surface);
+    --c-field-border: 0;
+    --c-field-radius: 7px;
+    --c-field-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.2), inset 0 0.5px 1px rgba(0, 0, 0, 0.06);
+    --c-field-height: 26px;
+    --c-field-bg-disabled: var(--g-fill);
+    --c-select-arrow: var(--g-chevrons);
+    --c-select-arrow-position: right 5px center;
+    --c-select-arrow-size: 16px 16px;
+    --c-select-padding: 28px;
+    --c-readout-bg: var(--g-fill);
+    --c-readout-border: 0;
+    --c-readout-shadow: none;
+
+    --c-check-bg: var(--g-surface);
+    --c-check-border: 0;
+    --c-check-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.26), inset 0 0.5px 1px rgba(0, 0, 0, 0.08);
+    --c-check-mark: var(--g-check);
+    --c-radio-dot: radial-gradient(circle, #ffffff 0 2.6px, transparent 3px);
+    --c-track-bg: rgba(0, 0, 0, 0.12);
+    --c-track-height: 4px;
+    --c-track-radius: 999px;
+    --c-track-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.08);
+    --c-thumb-image: none;
+    --c-thumb-width: 22px;
+    --c-thumb-height: 16px;
+
+    --c-window-bg: var(--g-glass-thick);
+    --c-window-border: 0;
+    --c-window-radius: 16px;
+    --c-window-padding: 0;
+    --c-window-shadow: var(--g-window-shadow);
+    --c-client-gap: 0;
+    --c-client-bg: var(--g-surface);
+    --c-client-border: 0;
+    --c-title-height: 38px;
+    --c-title-padding: 0 12px 0 14px;
+    --c-title-radius: 0;
+    --c-title-fg: var(--g-label);
+    --c-title-bg: transparent;
+    --c-title-fg-inactive: var(--g-label-3);
+    --c-title-bg-inactive: transparent;
+    --c-controls-gap: 8px;
+
+    --c-menu-bg: transparent;
+    --c-menu-border: 0;
+    --c-menu-radius: 12px;
+    --c-menu-padding: 5px;
+    --c-menu-shadow: var(--g-menu-shadow);
+    --c-menu-divider: 1px solid var(--g-hairline);
+    --c-menu-divider-light: 0;
+    --c-hl-bg: var(--g-accent);
+    --c-hl-fg: var(--g-accent-fg);
+    --c-hl-border: 1px solid transparent;
+    --c-hl-radius: 6px;
+    --c-hover-bg: var(--g-fill);
+    --c-hover-border: 1px solid transparent;
+
+    --c-menubar-height: 28px;
+    --c-menubar-bg: transparent;
+    --c-menubar-fg: var(--g-label);
+    --c-menubar-border: 0;
+    --c-menubar-font: var(--font-ui);
+    --c-menubar-size: 13px;
+    --c-menubar-item-padding: 0 9px;
+    --c-menubar-hl-bg: var(--g-fill-press);
+    --c-menubar-hl-fg: var(--g-label);
+    --c-menubar-active-weight: 700;
+    --c-menubar-padding: 0 8px;
+    --c-menubar-menu-left: 8px;
+
+    --c-toolbar-bg: var(--g-surface);
+    --c-toolbar-border: 1px solid var(--g-hairline);
+    --c-toolbar-shadow: none;
+    --c-status-bg: var(--g-surface);
+    --c-status-shadow: inset 0 1px var(--g-hairline);
+    --c-status-padding: 4px 10px;
+    --c-tab-bg: transparent;
+    --c-tab-bg-on: var(--g-surface);
+    --c-tab-border: 0;
+    --c-tab-border-top-on: 0;
+    --c-tab-radius: 7px;
+    --c-tab-shadow: none;
+    --c-tab-shadow-on: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.1);
+    --c-tab-panel-border: 1px solid var(--g-hairline);
+    --c-tab-panel-shadow: none;
+    --c-group-border: 0;
+    --c-group-radius: 10px;
+    --c-group-shadow: 0 0 0 0.5px var(--g-hairline);
+    --c-group-title-fg: var(--g-label);
+    --c-list-bg: transparent;
+    --c-list-shadow: none;
+    --c-header-height: 26px;
+    --c-header-fg: var(--g-label-2);
+    --c-header-bg: var(--g-surface);
+    --c-header-bg-hover: var(--g-grouped);
+    --c-header-border: 0;
+    --c-header-shadow: inset 0 -1px var(--g-hairline);
+    --c-header-shadow-active: inset 0 -1px var(--g-hairline);
+    --c-splitter-border: var(--g-hairline);
+    --c-splitter-shadow: inset 1px 0 var(--g-hairline);
+
+    --c-taskbar-bg: transparent;
+    --c-taskbar-fg: var(--g-label);
+    --c-taskbar-border-top: 0;
+    --c-taskbar-shadow: none;
+    --c-taskbar-padding: 0;
+
+    --c-scrollbar-thumb: rgba(0, 0, 0, 0.28);
+    --c-scrollbar-track: transparent;
+    --c-desktop-label-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 6px rgba(0, 0, 0, 0.25);
+    --c-desktop-label-selected-bg: var(--g-accent);
+    --c-desktop-label-selected-border: 0;
+    --c-desktop-icon-selected-filter: brightness(0.82);
+    --c-modal-backdrop: rgba(0, 0, 0, 0.22);
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- Dark scheme ---------- */
+
+html[data-theme="glass"][data-layout].dark:not(#_) {
+    --g-accent: #0a84ff;
+    --g-accent-soft: rgba(10, 132, 255, 0.24);
+    --g-label: #f5f5f7;
+    --g-label-2: rgba(245, 245, 247, 0.62);
+    --g-label-3: rgba(245, 245, 247, 0.36);
+    --g-hairline: rgba(255, 255, 255, 0.1);
+    --g-hairline-strong: rgba(255, 255, 255, 0.18);
+    --g-fill: rgba(255, 255, 255, 0.07);
+    --g-fill-hover: rgba(255, 255, 255, 0.11);
+    --g-fill-press: rgba(255, 255, 255, 0.17);
+    --g-glass: rgba(40, 40, 40, 0.6);
+    --g-glass-thick: rgba(38, 38, 40, 0.82);
+    --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+    --g-surface: #1e1e20;
+    --g-grouped: #161618;
+    --g-control: #3a3a3c;
+    --g-control-ring: inset 0 0.5px rgba(255, 255, 255, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --g-window-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.7), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+    --g-window-shadow: var(--g-window-ring), 0 10px 24px rgba(0, 0, 0, 0.3), 0 28px 64px rgba(0, 0, 0, 0.45);
+    --g-window-shadow-inactive: var(--g-window-ring), 0 6px 18px rgba(0, 0, 0, 0.24), 0 16px 40px rgba(0, 0, 0, 0.3);
+    --g-menu-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 8px 28px rgba(0, 0, 0, 0.45);
+    --g-tl-edge: rgba(0, 0, 0, 0.3);
+    --g-tl-off: #4a4a4d;
+    --g-chevrons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4.5' fill='%230a84ff'/%3E%3Cpath d='M5.2 6.6 8 4l2.8 2.6M5.2 9.4 8 12l2.8-2.6' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+    --retro-window: 240 3% 12%;
+    --retro-window-titlebar: 240 3% 15%;
+    --background: 240 3% 12%;
+    --foreground: 240 11% 96%;
+    --card: 240 3% 12%;
+    --card-foreground: 240 11% 96%;
+    --popover: 240 3% 15%;
+    --popover-foreground: 240 11% 96%;
+    --primary: 210 100% 52%;
+    --secondary: 240 3% 18%;
+    --secondary-foreground: 240 11% 96%;
+    --muted: 240 3% 18%;
+    --muted-foreground: 240 4% 64%;
+    --accent: 210 100% 52%;
+    --border: 240 3% 24%;
+    --input: 240 3% 28%;
+    --ring: 210 100% 52%;
+    --scrollbar-thumb: rgba(255, 255, 255, 0.26);
+    --scrollbar-thumb-hover: rgba(255, 255, 255, 0.42);
+    --button-hover: #48484a;
+    --log-error: #ff6961;
+    --log-warn: #ffb340;
+    --log-prefix-cache: #da8fff;
+    --log-prefix-api: #409cff;
+    --log-prefix-app: #30d158;
+    --log-prefix-session: #ffb340;
+    --log-prefix-registry: #ff9f0a;
+    --vis-public-color: #30d158;
+    --vis-private-color: #ff6961;
+    --selection-bg: rgba(10, 132, 255, 0.4);
+    --desktop-bg: #0e2240;
+
+    --c-btn-bg-hover: color-mix(in srgb, var(--g-control) 88%, #ffffff);
+    --c-btn-bg-active: color-mix(in srgb, var(--g-control) 76%, #ffffff);
+    --c-btn-shadow-default: inset 0 0.5px rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.4);
+    --c-field-bg: rgba(255, 255, 255, 0.06);
+    --c-field-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16), inset 0 0.5px 1px rgba(0, 0, 0, 0.2);
+    --c-check-bg: rgba(255, 255, 255, 0.1);
+    --c-check-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.22), inset 0 0.5px 1px rgba(0, 0, 0, 0.2);
+    --c-track-bg: rgba(255, 255, 255, 0.16);
+    --c-track-shadow: none;
+    --c-tab-bg-on: #48484a;
+    --c-tab-shadow-on: inset 0 0.5px rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --c-header-bg: var(--g-surface);
+    --c-scrollbar-thumb: rgba(255, 255, 255, 0.28);
+    --c-desktop-icon-selected-filter: brightness(0.75);
+    --c-modal-backdrop: rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Type ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) body {
+    line-height: 1.38;
+    letter-spacing: -0.003em;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(h1, h2, .text-lg, .text-xl, .text-2xl) {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) a {
+    color: var(--link-color);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(button, a, [tabindex]):focus-visible {
+    outline: var(--c-focus-outline);
+    outline-offset: var(--c-focus-offset);
+}
+
+/* ---------- Wallpaper under the whole screen ---------- */
+
+/*
+ * The picture runs under the menu bar and the Dock, as on a Mac. It is fixed to
+ * the viewport, which the desktop's overflow clip does not hold back; the two
+ * bars stack above it.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .desktop-root {
+    background-color: var(--desktop-bg);
+    background-image: var(--desktop-pattern);
+    background-size: 100% 100%;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .desktop-container {
+    background: transparent;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .desktop-wallpaper {
+    position: fixed;
+}
+
+/* ---------- Menu bar ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) .app-header {
+    position: relative;
+    z-index: var(--z-taskbar);
+    text-shadow: none;
+}
+
+/* The bar is a strip of glass, so its labels stay legible on any picture. */
+html[data-theme="glass"][data-layout]:not(#_) .app-header::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--safe-top)) 0 0;
+    z-index: -1;
+    background: var(--g-glass);
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-glass-blur);
+    box-shadow: inset 0 -0.5px var(--g-hairline);
+    pointer-events: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-header-button,
+html[data-theme="glass"][data-layout]:not(#_) .app-header-active {
+    height: 22px;
+    margin: 0 1px;
+    border-radius: 6px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .system-menu-button {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-header-active {
+    padding: 0 9px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-header-button svg {
+    color: currentColor;
+}
+
+/* Pull-down menus hang just below the bar, inset from its edge. */
+html[data-theme="glass"][data-layout]:not(#_) .app-menu-panel[data-placement="top"],
+html[data-theme="glass"][data-layout]:not(#_) .calendar-panel[data-placement="top"] {
+    top: calc(var(--c-menubar-height) + var(--safe-top) + 3px);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calendar-panel[data-placement="top"] {
+    right: 8px;
+}
+
+/* ---------- Windows ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) .window-surface {
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-glass-blur);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-surface[data-window-surface-id]:not([data-active]) {
+    box-shadow: var(--g-window-shadow-inactive);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-maximized .window-surface {
+    box-shadow: none;
+}
+
+/* Traffic lights on the left, the title in the middle, the window menu on the right. */
+html[data-theme="glass"][data-layout]:not(#_) .window-titlebar {
+    gap: 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-titlebar .window-controls {
+    order: -1;
+    flex: 0 0 auto;
+    width: 60px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-title {
+    order: 0;
+    text-align: center;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-menu-button,
+html[data-theme="glass"][data-layout]:not(#_) .window-menu-button:hover,
+html[data-theme="glass"][data-layout]:not(#_) .window-menu-button[aria-expanded="true"] {
+    order: 1;
+    width: 60px;
+    height: 24px;
+    justify-content: flex-end;
+    border-radius: 6px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-menu-button img,
+html[data-theme="glass"][data-layout]:not(#_) .window-menu-button svg {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-surface[data-window-surface-id]:not([data-active]) .window-menu-button {
+    opacity: 0.55;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-control,
+html[data-theme="glass"][data-layout]:not(#_) .window-control:hover:not(:disabled),
+html[data-theme="glass"][data-layout]:not(#_) .window-control:active:not(:disabled) {
+    width: 12px;
+    height: 12px;
+    min-height: 12px;
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--g-tl);
+    background-image: none;
+    background-size: 12px 12px;
+    box-shadow: inset 0 0 0 0.5px var(--g-tl-edge);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-control[data-window-control="close"] {
+    --g-tl: var(--g-tl-close);
+    --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m3.8 3.8 4.4 4.4m0-4.4-4.4 4.4' stroke='%23700800' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    order: 0;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-control[data-window-control="minimize"] {
+    --g-tl: var(--g-tl-min);
+    --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.2 6h5.6' stroke='%238a4c00' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+    order: 1;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-control:is([data-window-control="maximize"], [data-window-control="restore"]) {
+    --g-tl: var(--g-tl-zoom);
+    --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.6 3.6h3.4L3.6 7zM8.4 8.4H5L8.4 5z' fill='%23005c12'/%3E%3C/svg%3E");
+    order: 2;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-control[data-window-control="restore"] {
+    --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6.4 2.6v3h3zM5.6 9.4v-3h-3z' fill='%23005c12'/%3E%3C/svg%3E");
+}
+
+/* Pointing at the lights shows what each one does. */
+html[data-theme="glass"][data-layout]:not(#_) .window-controls:hover .window-control,
+html[data-theme="glass"][data-layout]:not(#_) .window-controls:focus-within .window-control {
+    background-image: var(--g-tl-glyph);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-control:active:not(:disabled) {
+    filter: brightness(0.82);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-surface[data-window-surface-id]:not([data-active]) .window-controls:not(:hover) .window-control {
+    --g-tl: var(--g-tl-off);
+    box-shadow: inset 0 0 0 0.5px var(--g-tl-edge);
+}
+
+/* The client area sits flush under the title bar; the window's corners clip it. */
+html[data-theme="glass"][data-layout]:not(#_) .window-surface > .window-content-area {
+    box-shadow: inset 0 0.5px var(--g-hairline);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-transition-ghost {
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-glass-blur);
+}
+
+/* ---------- Buttons ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.retro-button, button.arena-toolbar-control) {
+    padding: 0 12px;
+    font-weight: 500;
+    transition: background-color 120ms ease, box-shadow 120ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.retro-button, button.arena-toolbar-control):active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.retro-button[data-variant="primary"], .arena-detail-action-primary) {
+    color: var(--g-accent-fg);
+    background: var(--g-accent);
+    font-weight: 600;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.retro-button[data-variant="primary"], .arena-detail-action-primary):hover:not(:disabled) {
+    color: var(--g-accent-fg);
+    background: color-mix(in srgb, var(--g-accent) 88%, #000000);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.retro-button, button.arena-toolbar-control) svg {
+    color: currentColor;
+}
+
+/* The window's own caption buttons keep the lights above. */
+html[data-theme="glass"][data-layout]:not(#_) .window-control:active:not(:disabled) {
+    transform: none;
+}
+
+/* ---------- Fields ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.search-input, input.arena-toolbar-control, select.arena-toolbar-control, textarea.search-input) {
+    padding-left: 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) select {
+    background-color: var(--g-control);
+    box-shadow: var(--g-control-ring);
+    border-radius: 7px;
+}
+
+/* Checkboxes and radios: rounded boxes that fill with the accent when on. */
+html[data-theme="glass"][data-layout]:not(#_) input[type="checkbox"],
+html[data-theme="glass"][data-layout]:not(#_) input[type="radio"] {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background-size: 14px 14px;
+    transition: background-color 120ms ease;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) input[type="radio"] {
+    border-radius: 50%;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) input[type="checkbox"]:checked,
+html[data-theme="glass"][data-layout]:not(#_) input[type="radio"]:checked {
+    background-color: var(--g-accent);
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) input[type="radio"]:checked {
+    background-size: 100% 100%;
+}
+
+/* Sliders: a hairline track and a white capsule knob. */
+html[data-theme="glass"][data-layout]:not(#_) input[type="range"]::-webkit-slider-thumb {
+    background: #ffffff;
+    border-radius: 999px;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.22);
+    transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.18);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) input[type="range"]::-moz-range-thumb {
+    background: #ffffff;
+    border-radius: 999px;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+/* ---------- Scrollbars: thin overlay bars ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+    background: transparent;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) ::-webkit-scrollbar-track,
+html[data-theme="glass"][data-layout]:not(#_) ::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) ::-webkit-scrollbar-thumb {
+    min-height: 28px;
+    background: var(--c-scrollbar-thumb) padding-box;
+    border: 3px solid transparent;
+    border-radius: 999px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+    border-width: 2px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) ::-webkit-scrollbar-button {
+    display: none;
+}
+
+/* ---------- Menus: glass panels ---------- */
+
+/*
+ * The glass is a layer under the items, not a filter on the panel: a
+ * backdrop-filter would make the panel the containing block for the fixed
+ * submenus inside it.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .menu-surface {
+    isolation: isolate;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .menu-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--g-glass-thick);
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-glass-blur);
+    pointer-events: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .menu-item-button {
+    min-height: 24px;
+    padding: 2px 22px 2px 10px;
+    font-size: 13px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .menu-item-button:is(:hover:not(:where([data-follow-pointer] *)), [data-highlighted]):not(:disabled, [aria-disabled="true"]) svg,
+html[data-theme="glass"][data-layout]:not(#_) .menu-item-shell.has-submenu:hover > .menu-item-button svg {
+    color: currentColor;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .menu-item-button:disabled {
+    color: var(--g-label-3);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .menu-surface > .border-t {
+    margin: 5px 10px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel {
+    border-radius: 18px;
+}
+
+/* ---------- Dock ---------- */
+
+/* The task strip becomes a floating Dock: a glass shelf of app icons, centred. */
+html[data-theme="glass"][data-layout]:not(#_) .taskbar {
+    justify-content: center;
+    padding: 0 12px var(--safe-bottom);
+    background: transparent;
+    border-top: 0;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-tasks {
+    --g-tile: 50px;
+    flex: 0 1 auto;
+    max-width: 100%;
+    height: calc(var(--g-tile) + 12px);
+    gap: 4px;
+    padding: 0 6px;
+    overflow: visible;
+    border-radius: 22px;
+    background: var(--g-glass);
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-glass-blur);
+    box-shadow: var(--g-glass-rim), 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 10px 30px rgba(0, 0, 0, 0.18);
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+/* An empty desktop keeps no empty shelf. */
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-tasks:not(:has(.taskbar-button)) {
+    visibility: hidden;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button,
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:hover,
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button[aria-pressed="true"] {
+    position: relative;
+    width: var(--g-tile);
+    height: var(--g-tile);
+    justify-content: center;
+    padding: 0;
+    color: var(--g-label);
+    background: transparent;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: none;
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:hover {
+    transform: translateY(-3px) scale(1.08);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:active {
+    transform: scale(0.94);
+    transition-duration: 90ms;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button > :is(img, svg) {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Every open window has a light under it; the frontmost one is brighter. */
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--g-label-2);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button[aria-pressed="true"]::after {
+    background: var(--g-label);
+}
+
+/* ---------- Desktop ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) .desktop-icon-label {
+    margin-top: 3px;
+    padding: 1px 5px;
+    color: #ffffff;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* ---------- Tabs: a segmented strip ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar {
+    gap: 2px;
+    padding: 6px 8px;
+    background: var(--g-surface);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar .retro-button,
+html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar .retro-button[data-active="true"] {
+    height: 24px;
+    min-height: 24px;
+    margin: 0;
+    padding: 0 11px;
+    color: var(--g-label-2);
+    font-weight: 500;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar .retro-button:hover:not(:disabled, [data-active="true"]) {
+    color: var(--g-label);
+    background: var(--g-fill);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-tab-bar .retro-button[data-active="true"] {
+    color: var(--g-label);
+    background: var(--g-fill-press);
+    box-shadow: none;
+}
+
+/* Theme tiles are cards, not capsules. */
+html[data-theme="glass"][data-layout]:not(#_) .theme-picker-option,
+html[data-theme="glass"][data-layout]:not(#_) .theme-picker-option:hover:not(:disabled, [data-active="true"], [aria-pressed="true"]),
+html[data-theme="glass"][data-layout]:not(#_) .theme-picker-option:active:not(:disabled) {
+    height: auto;
+    padding: 6px;
+    background: transparent;
+    border-radius: 12px;
+    box-shadow: none;
+    transform: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .theme-picker-option:hover:not(:disabled, [data-active="true"], [aria-pressed="true"]) {
+    background: var(--g-fill);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .theme-picker-option:is([data-active="true"], [aria-pressed="true"]) {
+    color: var(--g-label);
+    background: var(--g-accent-soft);
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 2px var(--g-accent);
+}
+
+/* ---------- Config: a settings sidebar and grouped cards ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) .config-layout {
+    grid-template-columns: 168px minmax(0, 1fr);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .config-sidebar {
+    gap: 2px;
+    margin: 0;
+    padding: 10px 8px;
+    background: var(--g-grouped);
+    border-radius: 0;
+    box-shadow: inset -1px 0 var(--g-hairline);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .config-sidebar .config-category-button,
+html[data-theme="glass"][data-layout]:not(#_) .config-sidebar .config-category-button:hover:not(:disabled, [data-active="true"]),
+html[data-theme="glass"][data-layout]:not(#_) .config-sidebar .config-category-button:active:not(:disabled) {
+    height: 28px;
+    min-height: 28px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-weight: 500;
+    justify-content: flex-start;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .config-sidebar .config-category-button[data-active="true"] {
+    color: var(--g-accent-fg);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .config-sidebar .config-category-button[data-active="true"] svg {
+    color: currentColor;
+}
+
+/* Group titles sit above their card, as in System Settings. */
+html[data-theme="glass"][data-layout]:not(#_) .config-section {
+    margin: 30px 0 12px;
+    padding-top: 0;
+    background: var(--g-surface);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .config-section:first-child {
+    margin-top: 24px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .config-section-title {
+    top: -22px;
+    left: 4px;
+    padding: 0;
+    background: transparent;
+    font-weight: 600;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .config-section-body {
+    padding: 12px 14px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) > div {
+    background: var(--g-grouped);
+    box-shadow: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.config-wallpaper-preview, .config-wallpaper-option, .theme-swatch) {
+    border-radius: 8px;
+}
+
+/* ---------- Lists and tables ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table th {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] td:first-child {
+    border-radius: 6px 0 0 6px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] td:last-child {
+    border-radius: 0 6px 6px 0;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-card[data-selected="true"] {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 1px;
+    border-radius: 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .media-player-track[data-selected] {
+    outline: 0;
+}
+
+/* ---------- Toasts and dialogs ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) [data-sonner-toast] {
+    background: var(--g-glass-thick) !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    box-shadow: var(--g-menu-shadow) !important;
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-glass-blur);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) [data-sonner-toast] [data-button] {
+    padding: 0 12px !important;
+    font-weight: 500;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.system-dialog, .oobe-window) {
+    overflow: hidden;
+    border-radius: 16px;
+}
+
+/* ---------- Content ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) :is(pre, code, kbd, samp) {
+    font-family: var(--font-code);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
+    color: var(--g-accent-fg);
+}
+
+/* ---------- Reduced transparency ---------- */
+
+@media (prefers-reduced-transparency: reduce) {
+    html[data-theme="glass"][data-layout]:not(#_) {
+        --g-glass: var(--g-surface);
+        --g-glass-thick: var(--g-surface);
+        --g-glass-blur: none;
+    }
+}

@@ -174,6 +174,26 @@ const PalmFatal = () => (
   </main>
 );
 
+/** Glass: the multilingual restart notice that drops over a Mac in a panic. */
+const RestartNotice = () => {
+  useAnyKey(true);
+  return (
+    <main className="panic-screen panic-glass" aria-label="Restart required" onClick={retry}>
+      <div className="panic-glass-notice" role="alert">
+        <svg className="panic-glass-power" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 6v17" />
+          <path d="M14.5 11.8a16 16 0 1 0 19 0" />
+        </svg>
+        <p lang="en">You need to restart your computer. Hold down the power button for several seconds or press the Restart button.</p>
+        <p lang="fr">Veuillez redémarrer votre ordinateur. Maintenez la touche de démarrage enfoncée pendant plusieurs secondes ou bien appuyez sur le bouton de réinitialisation.</p>
+        <p lang="de">Sie müssen Ihren Computer neu starten. Halten Sie dazu die Einschalttaste einige Sekunden gedrückt oder drücken Sie die Neustart-Taste.</p>
+        <p lang="ja">コンピュータを再起動する必要があります。パワーボタンを数秒間押し続けるか、リセットボタンを押してください。</p>
+        <button type="button" className="panic-glass-button" onClick={retry}>Restart</button>
+      </div>
+    </main>
+  );
+};
+
 const SCREENS: Record<ThemeId, () => JSX.Element> = {
   lok: LinuxPanic,
   "98": BlueScreen98,
@@ -185,6 +205,7 @@ const SCREENS: Record<ThemeId, () => JSX.Element> = {
   cs16: HostError,
   beos: KernelDebuggingLand,
   palm: PalmFatal,
+  glass: RestartNotice,
 };
 
 /** The screen after `rm -rf /`, in the style of the running theme; every way out plays the song. */

@@ -30,6 +30,7 @@ The skins in `src/themes/` adapt styles, glyphs and values from these projects. 
 | 386 | [BOOTSTRA.386](https://github.com/kristopolous/BOOTSTRA.386) by Chris McKenzie | Apache-2.0 | `src/themes/386/LICENSE` |
 | CS 1.6 | [cs16.css](https://github.com/ekmas/cs16.css) by Samuel Breznjak | MIT | `src/themes/cs16/LICENSE` |
 | BeOS | [beos-css](https://beta.mtechnic.me/) by mtechnic | not stated | — |
+| Glass | [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) by Bilal Abdullah Gürşen: its WebGL2 engine (`engine.ts`, `dom-snapshot.ts`, `glass-layer.tsx`) is vendored in `src/themes/glass/liquid-glass/` as published, except that `GlassStyles` injects its sheet once for React 18; the Dock is drawn with it and the CSS glass follows its fallback look | MIT | `src/themes/glass/liquid-glass/LICENSE` |
 
 ### Fonts
 
@@ -51,6 +52,7 @@ The skins in `src/themes/` adapt styles, glyphs and values from these projects. 
 | `src/themes/7/harmony.webp`, `public/theme-previews/harmony.webp` | Harmony, the Windows 7 wallpaper | Microsoft |
 | `src/themes/cs16/background.webp`, `public/theme-previews/cs16.webp` | Counter-Strike 1.6 menu background | Valve |
 | `src/themes/cs16/icons/steam.svg` | Steam logo | Valve |
+| `src/themes/glass/wallpaper.webp` | The Glass theme's abstract wallpaper, made for lok.computer with an image model | Leon Wong; all rights reserved like the rest of the site's own artwork |
 | `src/assets/oneko.gif`, `src/assets/oneko-dark.gif` | Neko sprite sheet | From [oneko.js](https://github.com/adryd325/oneko.js) by adryd (MIT); the original Neko is by Masayuki Koba |
 | `src/assets/buttons/*` (except the site's own, listed above) | 88×31 buttons for other sites and services | Their respective sites and makers |
 | `src/assets/tarot/*.webp` | The 78 cards and the Roses & Lilies back of the Rider–Waite–Smith tarot (art by Pamela Colman Smith, devised by A. E. Waite, published by William Rider & Son, 1909), cropped and converted by `scripts/tarot-cards.mjs` | Public domain; scans of a 1909 first printing by Saskia Jansen, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)) |
@@ -58,7 +60,7 @@ The skins in `src/themes/` adapt styles, glyphs and values from these projects. 
 | `src/assets/coin/kangxi-tongbao/*.webp` | Both sides of a Kangxi Tongbao 康熙通寶 cash coin, Qing dynasty (1662–1722), Board of Revenue mint, cut out (rim and square hole) and converted by `scripts/coin-images.mjs` | Public domain (a 17th–18th century coin; the photographs are released into the public domain by Murberget, Länsmuseet Västernorrland), from Wikimedia Commons: [obverse](https://commons.wikimedia.org/wiki/File:Coin._Qing_Dynasty._Kangxi_Tongbao._Bao_Quan._obv.jpg), [reverse](https://commons.wikimedia.org/wiki/File:Coin._Qing_Dynasty._Kangxi_Tongbao._Bao_Quan._rev.jpg) |
 | `src/assets/coin/una-and-the-lion-1839/*.webp`, `src/assets/coin/india-mohurs-1835/*.webp` | Both sides of the 1839 £5 “Una and the Lion” (William Wyon) and the 1835 British India two mohurs (William Wyon), cut out and converted by `scripts/coin-images.mjs` | Public domain (designs by William Wyon, died 1851); photographs by Jaclyn Nash, National Numismatic Collection, National Museum of American History, public domain as Smithsonian works (PD-USGov-SI), from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Coins_(NNC)) |
 
-The Windows, XP, 7, Mac, BeOS, Palm, Counter-Strike and Steam names and looks belong to their owners; the themes are homages, not affiliated with or endorsed by them.
+The Windows, XP, 7, Mac, macOS, BeOS, Palm, Counter-Strike and Steam names and looks belong to their owners; the themes are homages, not affiliated with or endorsed by them.
 
 ### Brand marks
 

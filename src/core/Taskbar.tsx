@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react';
+import { lazy, Suspense, useRef, useEffect, useState } from 'react';
 import { scrollIntoViewWithin } from '@/lib/utils';
 import { useWindowActions, useWindowState } from '@/hooks/useWindowManager';
 import { CustomIcon } from '@/components/window/CustomIcon';
@@ -8,7 +8,11 @@ import { ContextMenu } from '@/components/menu/ContextMenu';
 import { buildWindowMenu } from '@/components/window/windowMenu';
 import { useWindowTransitions } from '@/hooks/useWindowTransitions';
 import type { DesktopLayout } from '@/lib/theme';
+import { useTheme } from '@/hooks/useTheme';
 import { OfflineReadout, SearchButton, SystemClock, SystemMenuButton } from './SystemMenu';
+
+/** The glass theme's Dock is WebGL liquid glass; only that theme downloads the engine. */
+const DockGlass = lazy(() => import('@/themes/glass/DockGlass'));
 
 export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
   const { windows, activeWindow } = useWindowState();
@@ -19,6 +23,7 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
   useWheelScroll(tasksRef);
   const [taskMenu, setTaskMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const isClassic = layout === 'classic';
+  const isGlass = useTheme().definition.id === 'glass';
 
   // The strip scrolls rather than squeezing titles, so keep the active task in view.
   useEffect(() => {
@@ -86,7 +91,10 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
         ref={tasksRef}
         className="taskbar-tasks flex items-center gap-1 whitespace-nowrap h-full overflow-x-auto overflow-y-hidden [&::-webkit-scrollbar]:hidden"
         style={{ scrollbarWidth: 'none' }}
+        data-glass-host={isGlass ? '' : undefined}
       >
+        {/* The glass layer must be the host's first child. */}
+        {isGlass && <Suspense fallback={null}><DockGlass /></Suspense>}
         {windows.map((window, index) => (
           <button
             key={window.id}

@@ -3161,6 +3161,79 @@ a:hover .animate-marquee-if-overflow {
     box-shadow: inset 0 1px #ffffff, 0 -1px #606060;
 }
 
+/* Glass */
+.theme-swatch[data-swatch="glass"] {
+    --swatch-desktop: #1d4f86;
+    background-image: radial-gradient(120% 90% at 18% 12%, #57b3e8 0, transparent 55%), radial-gradient(90% 80% at 86% 88%, #ff8a5c 0, transparent 50%), linear-gradient(160deg, #1d63b0, #12365f);
+}
+
+.theme-swatch[data-swatch="glass"] .theme-swatch-window {
+    top: 16%;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 4px;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25), 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+.theme-swatch[data-swatch="glass"] .theme-swatch-titlebar {
+    justify-content: center;
+    gap: 1.5px;
+}
+
+.theme-swatch[data-swatch="glass"] .theme-swatch-titlebar > span {
+    order: 1;
+    max-width: 26%;
+    height: 2px;
+    margin: 0 auto;
+    background: #6e6e73;
+}
+
+.theme-swatch[data-swatch="glass"] .theme-swatch-titlebar > i {
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: #ff5f57;
+}
+
+.theme-swatch[data-swatch="glass"] .theme-swatch-titlebar > i:nth-child(3) {
+    background: #febc2e;
+}
+
+.theme-swatch[data-swatch="glass"] .theme-swatch-titlebar > i:nth-child(4) {
+    background: #28c840;
+}
+
+.theme-swatch[data-swatch="glass"] .theme-swatch-line {
+    background: #c7c7cc;
+    border-radius: 1px;
+}
+
+.theme-swatch[data-swatch="glass"] .theme-swatch-button {
+    width: 24%;
+    height: 6px;
+    border-radius: 3px;
+    background: #0a7aff;
+}
+
+.theme-swatch[data-swatch="glass"] .theme-swatch-taskbar {
+    left: 32%;
+    right: 32%;
+    bottom: 3%;
+    height: 9%;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.38);
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.7);
+}
+
+.theme-swatch[data-swatch="glass"] .theme-swatch-taskbar > span {
+    width: auto;
+    height: 64%;
+    aspect-ratio: 1;
+    border-radius: 1.5px;
+    background: #ffffff;
+}
+
 /* Palm */
 .theme-swatch[data-swatch="palm"] {
     --swatch-desktop: #c5cfbd;
