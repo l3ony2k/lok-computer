@@ -12,7 +12,7 @@ import { generateShareUrl } from '@/config/routes';
 import { copyText } from '@/lib/clipboard';
 import { useWindowTransitions } from '@/hooks/useWindowTransitions';
 import { useTheme } from '@/hooks/useTheme';
-import { pointerFromDragEvent, resolveSnapZone, snapZoneRect, type SnapRect, type SnapZone } from '@/lib/windowSnap';
+import { pointerFromDragEvent, resolveSnapZone, snapZoneRect, tileAreaOf, type SnapRect, type SnapZone } from '@/lib/windowSnap';
 import { buildWindowMenu } from './windowMenu';
 import { forgetTabWidth, parseStackMembers, reportTabWidth, useStackTabOffset } from '@/lib/windowStacks';
 
@@ -198,7 +198,7 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
       }
     }
     const layerRect = layer.getBoundingClientRect();
-    const area = { width: layer.clientWidth, height: layer.clientHeight };
+    const area = tileAreaOf(layer);
     const modifier = 'altKey' in e && Boolean((e as { altKey?: boolean }).altKey);
     const zone = resolveSnapZone({ x: pointer.clientX - layerRect.left, y: pointer.clientY - layerRect.top }, area, modifier);
     if (zone === snapZoneRef.current) return;
@@ -239,7 +239,7 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
       // The siblings followed through inline transforms; the state update places the whole stack for real.
       group.nodes.forEach((node, index) => { node.style.transform = group.transforms[index]; });
       const bounds = zone
-        ? adjustWindowToViewport({ ...snapZoneRect(zone, viewport), minWidth, minHeight }, viewport)
+        ? adjustWindowToViewport({ ...snapZoneRect(zone, tileAreaOf(parentElement)), minWidth, minHeight }, viewport)
         : adjustWindowToViewport({ x: data.x, y: data.y, width, height, minWidth, minHeight }, viewport);
       updateStackBounds(windowProps.stack, zone
         ? { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }
@@ -255,7 +255,7 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
     }
 
     if (zone) {
-      const target = snapZoneRect(zone, viewport);
+      const target = snapZoneRect(zone, tileAreaOf(parentElement));
       const adjusted = adjustWindowToViewport({ ...target, minWidth, minHeight }, viewport);
       updateWindowBounds(windowProps.id, { x: adjusted.x, y: adjusted.y, width: adjusted.width, height: adjusted.height });
       return;
@@ -271,7 +271,10 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
       minHeight: shaded ? 0 : minHeight,
     };
     const adjusted = adjustWindowToViewport(currentWindowData, viewport);
-    updateWindowPosition(windowProps.id, adjusted.x, adjusted.y);
+    // The title bar stays where a tile may go, so a window that passes under a Dock can still be grabbed.
+    const titleHeight = data.node.querySelector<HTMLElement>('.window-titlebar')?.offsetHeight ?? 0;
+    const lowestTop = Math.max(0, tileAreaOf(parentElement).height - titleHeight);
+    updateWindowPosition(windowProps.id, adjusted.x, Math.min(adjusted.y, lowestTop));
   }, [
     windowProps.id, windowProps.maximized, windowProps.width, windowProps.height, windowProps.minWidth, windowProps.minHeight, windowProps.stack,
     shaded, updateWindowPosition, updateWindowBounds, updateStackBounds, stackWindow, unstackWindow,

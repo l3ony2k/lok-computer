@@ -94,10 +94,12 @@ export const Desktop = () => {
 
     const fitWindowsToViewport = useCallback(() => {
         if (!desktopContainerRef.current) return;
+        // The window layer, as drag and resize measure it (under glass it runs on beneath the Dock).
+        const area = desktopContainerRef.current.querySelector<HTMLElement>('.window-layer') ?? desktopContainerRef.current;
 
         const viewport: ViewportDimensions = {
-            width: desktopContainerRef.current.clientWidth,
-            height: desktopContainerRef.current.clientHeight,
+            width: area.clientWidth,
+            height: area.clientHeight,
         };
 
         windowsRef.current.forEach((window) => {
@@ -127,10 +129,11 @@ export const Desktop = () => {
         return () => window.removeEventListener('resize', fitWindowsToViewport);
     }, [fitWindowsToViewport]);
 
-    // The desktop area changes size when a theme moves the top bar into the taskbar.
+    // The desktop area changes size when a theme moves the top bar into the taskbar,
+    // and when glass lets windows under its Dock (or stops doing so on the way out).
     useEffect(() => {
         fitWindowsToViewport();
-    }, [fitWindowsToViewport, windowIdentity, definition.layout]);
+    }, [fitWindowsToViewport, windowIdentity, definition.layout, definition.id]);
 
     // Right-click on the desktop itself; windows and icons bring their own menus.
     const handleContextMenu = (event: React.MouseEvent) => {

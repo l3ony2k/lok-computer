@@ -13,8 +13,8 @@ import { OfflineReadout, SearchButton, SystemClock, SystemMenuButton } from './S
 import { LayoutGrid } from 'lucide-react';
 import { openLauncher } from '@/lib/launcher';
 
-/** The glass theme's Dock is WebGL liquid glass; only that theme downloads the engine. */
-const DockGlass = lazy(() => import('@/themes/glass/DockGlass'));
+/** The glass theme's refraction (and the Dock's WebGL fallback); only that theme downloads it. */
+const GlassEffects = lazy(() => import('@/themes/glass/GlassEffects'));
 
 export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
   const { windows, activeWindow } = useWindowState();
@@ -95,8 +95,8 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
         style={{ scrollbarWidth: 'none' }}
         data-glass-host={isGlass ? '' : undefined}
       >
-        {/* The glass layer must be the host's first child. */}
-        {isGlass && <Suspense fallback={null}><DockGlass /></Suspense>}
+        {/* The Dock's WebGL glass, where it draws, must be the host's first child. */}
+        {isGlass && <Suspense fallback={null}><GlassEffects /></Suspense>}
         {/* A Mac's Dock is never empty: its first item finds and opens apps. */}
         {isGlass && (
           <button type="button" className="taskbar-button dock-apps flex items-center" onClick={() => openLauncher()} aria-label="Apps">

@@ -68,6 +68,17 @@ export const snapZoneRect = (zone: SnapZone, area: SnapArea): SnapRect => {
   return { x, y, width: halfWidth, height: halfHeight };
 };
 
+/**
+ * The part of the window layer a tile may fill: the layer as far as the desktop
+ * shows it. A theme whose Dock floats over the desktop (glass) lets the layer run
+ * on under the Dock, so windows can pass beneath it, while tiles stop above it.
+ */
+export const tileAreaOf = (layer: HTMLElement): SnapArea => {
+  const container = layer.parentElement;
+  const shown = container ? container.clientHeight - layer.offsetTop : layer.clientHeight;
+  return { width: layer.clientWidth, height: Math.max(0, Math.min(layer.clientHeight, shown)) };
+};
+
 /** Reads the pointer out of the mouse or touch event react-draggable hands over. */
 export const pointerFromDragEvent = (event: Event): { clientX: number; clientY: number } | null => {
   if ('clientX' in event && typeof (event as MouseEvent).clientX === 'number') {

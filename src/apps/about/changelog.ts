@@ -19,7 +19,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'Glass',
     notes: [
       'A new theme, Glass: a modern Mac in light and dark, with a translucent menu bar, traffic-light windows, capsule controls and glass menus.',
-      'Its Dock is real liquid glass, drawn in WebGL by Liquid Glass UI: it bends and frosts the wallpaper behind it. Point at an icon for its name; the first item opens every app.',
+      'Its glass refracts: the menu bar, the Dock, menus, the launcher, alerts and toasts bend and light whatever lies beneath their rims, as real glass does. Windows pass under the Dock, which bends them too.',
+      'Point at a Dock icon for its name; the first item opens every app. Where the browser cannot refract the page, the Dock is drawn in WebGL by Liquid Glass UI instead.',
       'Choice rows and tabs become segmented controls, lists select like Finder, and Glass honours reduced transparency and reduced motion.',
       'A new wallpaper made for Glass, and its own screen for when you type rm -rf /.',
     ],

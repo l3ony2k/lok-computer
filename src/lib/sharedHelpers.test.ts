@@ -61,6 +61,8 @@ describe('shared helpers', () => {
       'src/apps/weather/WeatherApp.tsx',
       'src/apps/arena/components/ArenaFileView.tsx',
       'src/apps/media/SpectrumAnalyzer.tsx',
+      // Watches surfaces it finds in the page (menus, toasts, the Dock), not React refs.
+      'src/themes/glass/lens.ts',
     ])).toEqual([]);
   });
 });

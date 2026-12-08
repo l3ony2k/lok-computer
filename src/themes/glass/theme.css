@@ -4,12 +4,15 @@
  * Dock at the bottom, capsule controls and traffic-light windows. Light and
  * dark schemes.
  *
- * The Dock is real liquid glass: the WebGL2 engine of Liquid Glass UI
- * (https://github.com/bilalgursen/liquid-glass, MIT, see ./liquid-glass/LICENSE)
- * draws it through src/themes/glass/DockGlass.tsx. Every other surface is
- * that kit's own CSS look before its glass draws (a blurred, saturated
- * backdrop under a white or graphite tint), which is also what the Dock
- * shows without WebGL2.
+ * The floating layer (menu bar, Dock, menus, launcher, toasts, alerts, the
+ * snap preview) is real refracting glass where the browser can draw it:
+ * src/themes/glass/lens.ts gives each surface an SVG backdrop filter
+ * (--g-lens) that bends what lies under its rim, splits its colours and lights
+ * its edge, and html[data-glass-lens] thins the tints to match. Elsewhere the
+ * surfaces keep Liquid Glass UI's CSS look (a blurred, saturated backdrop
+ * under a white or graphite tint) and the Dock draws with that kit's WebGL2
+ * engine (https://github.com/bilalgursen/liquid-glass, MIT, see
+ * ./liquid-glass/LICENSE) through src/themes/glass/DockGlass.tsx.
  *
  * Layout: the lok layout. Its top bar becomes the menu bar, its task strip
  * the Dock; the wallpaper runs under both.
@@ -431,7 +434,7 @@ html[data-theme="glass"][data-layout]:not(#_) .app-header::before {
     z-index: -1;
     background: var(--g-bar);
     -webkit-backdrop-filter: var(--g-bar-blur);
-    backdrop-filter: var(--g-bar-blur);
+    backdrop-filter: var(--g-lens, var(--g-bar-blur));
     box-shadow: inset 0 -0.5px var(--g-hairline);
     pointer-events: none;
 }
@@ -718,6 +721,9 @@ html[data-theme="glass"][data-layout]:not(#_) .menu-surface {
    blur layer scrolls away with the rows: a denser tint keeps the rows below it legible. */
 html[data-theme="glass"][data-layout]:not(#_) .menu-surface:has(.has-submenu) {
     background: color-mix(in srgb, var(--g-surface) 90%, transparent);
+    /* A Mac menu scrolls without a scrollbar; a gutter would also stop the glass layer short of the edge. */
+    scrollbar-width: none;
+    scroll-padding-bottom: 6px;
 }
 
 /*
@@ -727,7 +733,7 @@ html[data-theme="glass"][data-layout]:not(#_) .menu-surface:has(.has-submenu) {
 html[data-theme="glass"][data-layout]:not(#_) .menu-surface:not(:has(.has-submenu)) {
     background: var(--g-glass-thick);
     -webkit-backdrop-filter: var(--g-glass-blur);
-    backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-lens, var(--g-glass-blur));
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .menu-surface:not(:has(.has-submenu))::before {
@@ -745,7 +751,7 @@ html[data-theme="glass"][data-layout]:not(#_) .menu-surface::before {
     z-index: -1;
     border-radius: inherit;
     -webkit-backdrop-filter: var(--g-glass-blur);
-    backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-lens, var(--g-glass-blur));
     pointer-events: none;
 }
 
@@ -793,13 +799,18 @@ html[data-theme="glass"][data-layout]:not(#_) .launcher-results {
     mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
 }
 
+/* The window being dragged stays above the tile preview, as on a Mac, so the glass never blurs it. */
+html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-interacting {
+    z-index: calc(var(--z-snap-preview) + 1) !important;
+}
+
 /* Snapping previews the tile as a pane of glass, rounded like the window it will hold. */
 html[data-theme="glass"][data-layout]:not(#_) .window-snap-preview {
     border: 0;
     border-radius: var(--c-window-radius);
     background: var(--g-snap);
     -webkit-backdrop-filter: blur(12px) saturate(1.3);
-    backdrop-filter: blur(12px) saturate(1.3);
+    backdrop-filter: var(--g-lens, blur(12px) saturate(1.3));
     box-shadow: var(--g-glass-rim), 0 0 0 0.5px var(--g-hairline-strong), 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
@@ -819,10 +830,34 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
 
 /* The task strip becomes a floating Dock: a glass shelf of app icons, centred. */
 html[data-theme="glass"][data-layout]:not(#_) .taskbar {
+    position: relative;
+    z-index: var(--z-taskbar);
+    /* Windows lie under the band beside the Dock: only the shelf takes the pointer. */
+    pointer-events: none;
     justify-content: center;
     padding: 0 12px var(--safe-bottom);
     background: transparent;
     border-top: 0;
+}
+
+/*
+ * Where the lens runs, windows pass under the Dock, as on a Mac, so its glass
+ * has something to bend: the window layer runs on below the desktop into the
+ * Dock's band (the desktop lets it show; the page itself still clips). A zoomed
+ * window, like a tile (tileAreaOf in windowSnap.ts), stops above the Dock. The
+ * WebGL Dock cannot show a window beneath it, so without the lens windows stop
+ * above the Dock as before.
+ */
+html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) .desktop-container {
+    overflow: visible;
+}
+
+html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) .window-layer {
+    height: calc(100% + var(--taskbar-height) + var(--safe-bottom));
+}
+
+html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) .draggable-window.is-maximized {
+    height: calc(100% - var(--taskbar-height) - var(--safe-bottom)) !important;
 }
 
 /* The Dock's glass casts its shadow past the screen's edge; that must not make the page scroll. */
@@ -832,6 +867,7 @@ html[data-theme="glass"][data-layout]:not(#_) .desktop-root {
 
 html[data-theme="glass"][data-layout]:not(#_) .taskbar-tasks {
     --g-tile: 50px;
+    pointer-events: auto;
     flex: 0 1 auto;
     max-width: 100%;
     height: calc(var(--g-tile) + 12px);
@@ -841,7 +877,7 @@ html[data-theme="glass"][data-layout]:not(#_) .taskbar-tasks {
     border-radius: 22px;
     background: var(--g-glass);
     -webkit-backdrop-filter: var(--g-glass-blur);
-    backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-lens, var(--g-glass-blur));
     box-shadow: var(--g-glass-rim), 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 10px 30px rgba(0, 0, 0, 0.18);
     -webkit-mask-image: none;
     mask-image: none;
@@ -877,9 +913,22 @@ html[data-theme="glass"][data-layout]:not(#_) .taskbar-button > :is(img, svg) {
     }
 }
 
+/* Pressed: a shade under the icon on light glass; dark glass lights up from within. */
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:active {
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.04) 70%, transparent);
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .taskbar-button:active {
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08) 70%, transparent);
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .taskbar-button:active > :is(img, svg) {
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22)) brightness(0.8);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22)) brightness(0.88);
     transition-duration: 90ms;
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .taskbar-button:active > :is(img, svg) {
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22)) brightness(1.15);
 }
 
 /* The name floats above the icon on hover or keyboard focus, as a small glass label. */
@@ -893,7 +942,7 @@ html[data-theme="glass"][data-layout]:not(#_) .taskbar-button > span {
     color: var(--g-label);
     background: var(--g-glass-thick);
     -webkit-backdrop-filter: var(--g-glass-blur);
-    backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-lens, var(--g-glass-blur));
     border-radius: 7px;
     box-shadow: var(--g-menu-shadow);
     font-size: 12px;
@@ -1293,7 +1342,7 @@ html[data-theme="glass"][data-layout]:not(#_) [data-sonner-toast] {
     border-radius: 16px !important;
     box-shadow: var(--g-menu-shadow) !important;
     -webkit-backdrop-filter: var(--g-glass-blur);
-    backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-lens, var(--g-glass-blur));
 }
 
 html[data-theme="glass"][data-layout]:not(#_) [data-sonner-toast] [data-button] {
@@ -1335,6 +1384,74 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
     background: var(--g-accent);
 }
 
+/* ---------- Lens: refraction where the browser can draw it ---------- */
+
+/*
+ * With html[data-glass-lens] set, lens.ts gives each glass surface an SVG
+ * filter (--g-lens) that bends what lies under its rim, splits its colours
+ * and lights its edge. The bend is the glass now, so the tints thin out:
+ * enough to hold the labels, little enough that the picture shows through.
+ */
+html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) {
+    --g-glass: rgba(255, 255, 255, 0.16);
+    --g-glass-thick: rgba(252, 252, 254, 0.56);
+    --g-bar: rgba(255, 255, 255, 0.1);
+    --g-snap: rgba(255, 255, 255, 0.06);
+    --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme="glass"][data-layout][data-glass-lens].dark:not(#_) {
+    --g-glass: rgba(30, 30, 32, 0.22);
+    --g-glass-thick: rgba(34, 34, 36, 0.68);
+    --g-bar: rgba(20, 20, 22, 0.18);
+    --g-snap: rgba(255, 255, 255, 0.04);
+    --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+}
+
+/* A menu that holds submenus draws its lens on a layer that scrolls with the rows: a denser tint below it. */
+html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) .menu-surface:has(.has-submenu) {
+    background: color-mix(in srgb, var(--g-surface) 70%, transparent);
+}
+
+/*
+ * The menu bar is clear glass whose ink follows the picture under it, as on a
+ * Mac: lens.ts reads the wallpaper's top strip and sets data-glass-bar.
+ */
+html[data-theme="glass"][data-layout][data-glass-lens][data-glass-bar="dark"]:not(#_) .app-header,
+html[data-theme="glass"][data-layout][data-glass-lens][data-glass-bar="dark"]:not(#_) .app-header :is(.app-header-button, .app-header-active) {
+    --text-color: #ffffff;
+    color: #ffffff;
+    --button-hover: rgba(255, 255, 255, 0.2);
+    --header-border: transparent;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="glass"][data-layout][data-glass-lens][data-glass-bar="light"]:not(#_) .app-header,
+html[data-theme="glass"][data-layout][data-glass-lens][data-glass-bar="light"]:not(#_) .app-header :is(.app-header-button, .app-header-active) {
+    --text-color: #1d1d1f;
+    color: #1d1d1f;
+    --button-hover: rgba(0, 0, 0, 0.1);
+    --header-border: transparent;
+    text-shadow: 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+/* Over white, clear glass keeps its edge through its own shade: a soft body shadow and a darker lower rim. */
+html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) .taskbar-tasks {
+    box-shadow: var(--g-glass-rim), inset 0 -1px 1px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Alerts float as glass sheets over the desktop. */
+html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) .system-dialog {
+    background: var(--g-glass-thick);
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-lens, var(--g-glass-blur));
+    box-shadow: var(--g-glass-rim), var(--g-menu-shadow);
+}
+
+html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) .system-dialog :where(.system-dialog-body, .system-dialog-actions) {
+    background: transparent;
+}
+
 /* ---------- Reduced transparency ---------- */
 
 @media (prefers-reduced-transparency: reduce) {
@@ -1347,6 +1464,16 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
         --g-glass-blur: none;
         --g-chrome-blur: none;
         --g-bar-blur: none;
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .menu-surface:has(.has-submenu) {
+        background: var(--g-surface);
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .window-snap-preview {
+        background: color-mix(in srgb, var(--g-surface) 85%, transparent);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 }
 
