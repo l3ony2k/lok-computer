@@ -46,7 +46,8 @@ type Surface = {
 };
 
 /** Regular glass: neutral colour, a readable bend at the rim, no colour split (it turns text under the rim into fringes). */
-const PANEL: Optics = { bezel: 18, depth: 20, frost: 14, rimBlur: 1, saturate: 1.35, dispersion: false, specular: 0.9 };
+// Its edge is an even hairline drawn in CSS, as a Mac menu's is: no directional rim light, which overlit the corners.
+const PANEL: Optics = { bezel: 18, depth: 16, frost: 18, rimBlur: 3, saturate: 1.1, dispersion: false, specular: 0 };
 
 /** Larger glass is thicker: a deeper bezel and a stronger bend, as Apple describes. */
 const SURFACES: Surface[] = [

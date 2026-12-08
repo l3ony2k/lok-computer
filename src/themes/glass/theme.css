@@ -325,7 +325,7 @@ html[data-theme="glass"][data-layout].dark:not(#_) {
     --g-window-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.7), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
     --g-window-shadow: var(--g-window-ring), 0 10px 24px rgba(0, 0, 0, 0.3), 0 28px 64px rgba(0, 0, 0, 0.45);
     --g-window-shadow-inactive: var(--g-window-ring), 0 6px 18px rgba(0, 0, 0, 0.24), 0 16px 40px rgba(0, 0, 0, 0.3);
-    --g-menu-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 8px 28px rgba(0, 0, 0, 0.45);
+    --g-menu-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 8px 28px rgba(0, 0, 0, 0.45);
     --g-tl-edge: rgba(0, 0, 0, 0.3);
     --g-tl-off: #4a4a4d;
     --g-chevrons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4.5' fill='%230a84ff'/%3E%3Cpath d='M5.2 6.6 8 4l2.8 2.6M5.2 9.4 8 12l2.8-2.6' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -757,13 +757,29 @@ html[data-theme="glass"][data-layout]:not(#_) .menu-surface::before {
 
 html[data-theme="glass"][data-layout]:not(#_) .menu-item-button {
     min-height: 24px;
-    padding: 2px 14px 2px 8px;
+    /* With the surface's 5px, labels and separators sit 16px in, as a Mac menu's do. */
+    padding: 2px 13px 2px 10px;
     font-size: 13px;
 }
 
-/* A menu with no icons keeps no icon column. */
-html[data-theme="glass"][data-layout]:not(#_) .menu-surface:not(:has(.menu-item-button > img, .menu-item-check)) .menu-item-button > span.flex-none:first-child {
+/*
+ * As in a Mac menu, only a row with an icon indents its label; plain rows start
+ * at the edge's inset. A menu with checkmarks among its own rows (an open
+ * submenu is nested inside its parent) keeps the column for all of them, so
+ * the labels line up past the marks.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .menu-surface:not(:has(> .menu-item-shell > .menu-item-button > .menu-item-check, > .menu-item-button > .menu-item-check)) > .menu-item-shell > .menu-item-button > span.flex-none:first-child:empty,
+html[data-theme="glass"][data-layout]:not(#_) .menu-surface:not(:has(> .menu-item-shell > .menu-item-button > .menu-item-check, > .menu-item-button > .menu-item-check)) > .menu-item-button > span.flex-none:first-child:empty {
     display: none;
+}
+
+/* The row's flex gap alone spaces icon and label, 6px as on a Mac (the icon's own margin doubled it). */
+html[data-theme="glass"][data-layout]:not(#_) .menu-item-button {
+    gap: 6px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .menu-item-button > :is(img, span.flex-none, .menu-item-check):first-child {
+    margin-right: 0;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .menu-item-button:is(:hover:not(:where([data-follow-pointer] *)), [data-highlighted]):not(:disabled, [aria-disabled="true"]) svg,
@@ -1405,6 +1421,8 @@ html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) {
     --g-bar: rgba(255, 255, 255, 0.55);
     --g-snap: rgba(255, 255, 255, 0.06);
     --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.55);
+    /* Menus are Regular glass: a neutral frost dense enough to read like a Mac's. */
+    --g-menu: rgba(246, 246, 248, 0.74);
 }
 
 html[data-theme="glass"][data-layout][data-glass-lens].dark:not(#_) {
@@ -1413,11 +1431,12 @@ html[data-theme="glass"][data-layout][data-glass-lens].dark:not(#_) {
     --g-bar: rgba(20, 20, 22, 0.5);
     --g-snap: rgba(255, 255, 255, 0.04);
     --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+    --g-menu: rgba(62, 62, 64, 0.7);
 }
 
-/* A menu that holds submenus draws its lens on a layer that scrolls with the rows: a denser tint below it. */
+html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) .menu-surface,
 html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) .menu-surface:has(.has-submenu) {
-    background: color-mix(in srgb, var(--g-surface) 70%, transparent);
+    background: var(--g-menu);
 }
 
 /*
