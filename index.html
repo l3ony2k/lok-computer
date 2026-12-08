@@ -24,6 +24,8 @@
           root.setAttribute("data-chrome", chromes[theme]);
           if (dark) root.classList.add("dark");
           root.style.colorScheme = dark ? "dark" : "light";
+          // Glass refracts where it can (src/themes/glass/lens.ts, same test): marked before windows are fitted, so one resting under the Dock keeps its place.
+          if (theme === "glass" && /\bChrome\/\d/.test(navigator.userAgent) && !matchMedia("(prefers-reduced-transparency: reduce)").matches) root.setAttribute("data-glass-lens", "");
         } catch (error) {}
       })();
     </script>

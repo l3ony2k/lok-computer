@@ -814,6 +814,12 @@ html[data-theme="glass"][data-layout]:not(#_) .window-snap-preview {
     box-shadow: var(--g-glass-rim), 0 0 0 0.5px var(--g-hairline-strong), 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
+/* Over a coloured frost the dark scheme's quiet grey falls to 3:1: a lighter secondary ink. */
+html[data-theme="glass"][data-layout].dark:not(#_) .calendar-panel .font-bold:not(.bg-accent) {
+    color: rgba(235, 235, 245, 0.72);
+    font-weight: 500;
+}
+
 /* Today is a filled circle; the weekday initials stay quiet. */
 html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .font-bold:not(.bg-accent) {
     color: var(--g-label-2);
@@ -1395,7 +1401,8 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
 html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) {
     --g-glass: rgba(255, 255, 255, 0.16);
     --g-glass-thick: rgba(252, 252, 254, 0.56);
-    --g-bar: rgba(255, 255, 255, 0.1);
+    /* Frosted until the bar knows what lies under it (data-glass-bar, below); then clear. */
+    --g-bar: rgba(255, 255, 255, 0.55);
     --g-snap: rgba(255, 255, 255, 0.06);
     --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.55);
 }
@@ -1403,7 +1410,7 @@ html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) {
 html[data-theme="glass"][data-layout][data-glass-lens].dark:not(#_) {
     --g-glass: rgba(30, 30, 32, 0.22);
     --g-glass-thick: rgba(34, 34, 36, 0.68);
-    --g-bar: rgba(20, 20, 22, 0.18);
+    --g-bar: rgba(20, 20, 22, 0.5);
     --g-snap: rgba(255, 255, 255, 0.04);
     --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
 }
@@ -1415,8 +1422,17 @@ html[data-theme="glass"][data-layout][data-glass-lens]:not(#_) .menu-surface:has
 
 /*
  * The menu bar is clear glass whose ink follows the picture under it, as on a
- * Mac: lens.ts reads the wallpaper's top strip and sets data-glass-bar.
+ * Mac: lens.ts reads the wallpaper's top strip and sets data-glass-bar. A
+ * picture it cannot read leaves the bar frosted, with the scheme's ink.
  */
+html[data-theme="glass"][data-layout][data-glass-lens][data-glass-bar]:not(#_) {
+    --g-bar: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="glass"][data-layout][data-glass-lens][data-glass-bar].dark:not(#_) {
+    --g-bar: rgba(20, 20, 22, 0.18);
+}
+
 html[data-theme="glass"][data-layout][data-glass-lens][data-glass-bar="dark"]:not(#_) .app-header,
 html[data-theme="glass"][data-layout][data-glass-lens][data-glass-bar="dark"]:not(#_) .app-header :is(.app-header-button, .app-header-active) {
     --text-color: #ffffff;

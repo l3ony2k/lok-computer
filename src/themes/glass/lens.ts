@@ -50,7 +50,7 @@ const PANEL: Optics = { bezel: 18, depth: 20, frost: 14, rimBlur: 1, saturate: 1
 
 /** Larger glass is thicker: a deeper bezel and a stronger bend, as Apple describes. */
 const SURFACES: Surface[] = [
-  { selector: '.app-header', pseudo: '::before', edges: 'bottom', optics: { bezel: 9, depth: 9, frost: 7, rimBlur: 0.4, saturate: 1.8, dispersion: false, specular: 0.6 } },
+  { selector: '.app-header', pseudo: '::before', edges: 'bottom', optics: { bezel: 9, depth: 9, frost: 7, rimBlur: 0.4, saturate: 1.15, dispersion: false, specular: 0.4 } },
   { selector: '.taskbar-tasks', optics: { bezel: 24, depth: 22, frost: 2.5, rimBlur: 1, saturate: 1.6, dispersion: true, specular: 1 } },
   { selector: '.launcher-panel', optics: { ...PANEL, bezel: 24, depth: 24, frost: 16, saturate: 1.3 } },
   { selector: '.menu-surface', optics: PANEL },
@@ -67,9 +67,8 @@ const PROPERTY = '--g-lens';
 /** True where an SVG filter works as a backdrop-filter. */
 export const lensSupported = () => {
   if (typeof navigator === 'undefined' || typeof document === 'undefined') return false;
-  // userAgentData exists only in secure contexts; a page on a LAN address still has the UA string.
-  const brands = (navigator as Navigator & { userAgentData?: { brands?: { brand: string }[] } }).userAgentData?.brands;
-  return brands ? brands.some(({ brand }) => brand === 'Chromium') : /\bChrome\/\d/.test(navigator.userAgent);
+  // The UA string, not userAgentData (secure contexts only); index.html's pre-paint script runs the same test.
+  return /\bChrome\/\d/.test(navigator.userAgent);
 };
 
 // ── Maps ─────────────────────────────────────────────────────────────────────
@@ -244,6 +243,29 @@ function buildFilter(id: string, shape: Shape, optics: Optics) {
  * `data-glass-bar="dark" | "light"`. A picture from another origin cannot be read;
  * the bar then keeps the scheme's own ink.
  */
+const pictures = new Map<string, Promise<HTMLImageElement | null>>();
+
+/**
+ * A copy of the wallpaper a canvas may read: requested with CORS, which the
+ * built-in pictures' hosts allow (the page's own <img> is not, so it would taint
+ * the canvas). Resolves to null when the server refuses.
+ */
+function readablePicture(src: string) {
+  let picture = pictures.get(src);
+  if (!picture) {
+    picture = new Promise((resolve) => {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      image.decoding = 'async';
+      image.onload = () => resolve(image);
+      image.onerror = () => resolve(null);
+      image.src = src;
+    });
+    pictures.set(src, picture);
+  }
+  return picture;
+}
+
 function barToneOf(image: HTMLImageElement, barHeight: number): 'dark' | 'light' | null {
   const viewW = window.innerWidth;
   const viewH = window.innerHeight;
@@ -337,17 +359,26 @@ export function startLens(): () => void {
   }
 
   let barKey = '';
+  let stopped = false;
+  const setTone = (tone: 'dark' | 'light' | null) => {
+    if (stopped) return;
+    if (tone) document.documentElement.dataset.glassBar = tone;
+    else delete document.documentElement.dataset.glassBar;
+  };
   function updateBarTone() {
     const image = document.querySelector<HTMLImageElement>('.desktop-wallpaper');
     const bar = document.querySelector<HTMLElement>('.app-header');
-    const key = image && bar ? `${image.currentSrc}|${window.innerWidth}x${window.innerHeight}|${bar.offsetHeight}|${image.complete}` : '';
+    const src = image?.currentSrc || image?.src || '';
+    const key = bar && src ? `${src}|${window.innerWidth}x${window.innerHeight}|${bar.offsetHeight}` : '';
     if (key === barKey) return;
     barKey = key;
-    const tone = image && bar ? barToneOf(image, bar.offsetHeight) : null;
-    if (tone) document.documentElement.dataset.glassBar = tone;
-    else delete document.documentElement.dataset.glassBar;
-    // The picture may still be loading: look again once it has.
-    if (image && !image.complete) image.addEventListener('load', schedule, { once: true });
+    if (!bar || !src) {
+      setTone(null);
+      return;
+    }
+    void readablePicture(src).then((picture) => {
+      if (barKey === key) setTone(picture ? barToneOf(picture, bar.offsetHeight) : null);
+    });
   }
 
   function flush() {
@@ -387,8 +418,11 @@ export function startLens(): () => void {
   window.addEventListener('resize', schedule);
   document.documentElement.dataset.glassLens = '';
   schedule();
+  // Windows may now pass under the Dock: let the desktop fit them to the taller layer.
+  window.dispatchEvent(new Event('resize'));
 
   return () => {
+    stopped = true;
     cancelAnimationFrame(frame);
     mutations.disconnect();
     resize.disconnect();
@@ -397,5 +431,7 @@ export function startLens(): () => void {
     delete document.documentElement.dataset.glassLens;
     delete document.documentElement.dataset.glassBar;
     svg.remove();
+    // The layer stops above the Dock again: bring any window resting under it back up.
+    window.dispatchEvent(new Event('resize'));
   };
 }
