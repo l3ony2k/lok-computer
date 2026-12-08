@@ -283,17 +283,24 @@ function barToneOf(image: HTMLImageElement, barHeight: number): 'dark' | 'light'
   try {
     ctx.drawImage(image, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
     const rows = Math.max(1, Math.ceil((barHeight / viewH) * height));
-    const { data } = ctx.getImageData(0, 0, width, rows);
-    let sum = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      const [r, g, b] = [data[i], data[i + 1], data[i + 2]].map((v) => {
-        const c = v / 255;
-        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      });
-      sum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    }
     // Against white and black ink, a luminance of 0.18 is where both contrasts match.
-    return sum / (data.length / 4) < 0.18 ? 'dark' : 'light';
+    const toneOf = (x: number, w: number) => {
+      const { data } = ctx.getImageData(x, 0, w, rows);
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b] = [data[i], data[i + 1], data[i + 2]].map((v) => {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        sum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+      return sum / (data.length / 4) < 0.18 ? 'dark' : 'light';
+    };
+    // The labels sit at the two ends: the menus on the left, the status items on the right.
+    // When the picture is dark under one and light under the other, no one ink fits: stay frosted.
+    const third = Math.round(width / 3);
+    const left = toneOf(0, third);
+    return left === toneOf(width - third, third) ? left : null;
   } catch {
     return null;
   }
