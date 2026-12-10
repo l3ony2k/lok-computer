@@ -7,7 +7,7 @@ import {
   ArenaItem,
   ArenaPagedResult,
 } from "@/types/arena";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { FEATURED_CHANNELS } from "@/config/channels";
 import { APP_CONFIG } from "@/config/constants";
 import { CACHE_TTL } from "@/lib/storage";

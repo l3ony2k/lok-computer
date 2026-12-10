@@ -5,8 +5,10 @@ import { useGlassKit } from '@/lib/glassKit';
 
 export interface SegmentedOption<T extends string> {
   id: T;
-  /** The button's content; text, or an icon and text. */
+  /** The button's content: text, usually. */
   label: ReactNode;
+  /** An icon before the label (Glass hands it to its segmented control as the item's icon). */
+  icon?: ReactNode;
   title?: string;
   disabled?: boolean;
 }
@@ -78,7 +80,7 @@ export const Segmented = <T extends string>({
   };
 
   // Glass: Liquid Glass UI's segmented control, its selection a travelling lens.
-  if (kit) return <kit.KitTabs label={label} value={value} options={options} onChange={onChange} className={className} />;
+  if (kit) return <kit.KitTabs label={label} value={value} options={options} onChange={onChange} className={joined ? className : undefined} />;
 
   return (
     <div
@@ -104,6 +106,8 @@ export const Segmented = <T extends string>({
             tabIndex={index === focusIndex ? 0 : -1}
             onClick={() => choose(index)}
           >
+            {option.icon}
+            {option.icon ? ' ' : null}
             {option.label}
           </RetroButton>
         );

@@ -42,7 +42,7 @@ import { WindowLayout } from "@/components/window/WindowLayout";
 import { RetroButton } from "@/components/ui/RetroButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { RangeInput } from "@/components/ui/RangeInput";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { copyText } from "@/lib/clipboard";
 import {
   clearCache,

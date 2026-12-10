@@ -10,14 +10,19 @@
  * are compiled into kit.css: run `bun run glass:css` after changing them.
  */
 import './kit.css';
-import { forwardRef, type ComponentProps, type ReactNode, type Ref } from 'react';
+import { forwardRef, useEffect, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { GlassButton } from './liquid-glass/glass-button';
 import { GlassTabs } from './liquid-glass/glass-tabs';
-import { GlassButtonGroup, GlassButtonGroupItem } from './liquid-glass/glass-button-group';
+import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from './liquid-glass/glass-button-group';
 import { Checkbox } from './liquid-glass/controls/Checkbox';
 import { Switch } from './liquid-glass/controls/Switch';
 import { RangeSlider } from './liquid-glass/controls/RangeSlider';
 import { useTheme } from '@/hooks/useTheme';
+import { LayoutGrid } from 'lucide-react';
+import { CustomIcon } from '@/components/window/CustomIcon';
+import { openLauncher } from '@/lib/launcher';
+import { GlassToaster, toast as kitToast } from './liquid-glass/glass-toast';
+import { setToastBackend, type ToastBackend, type ToastButton } from '@/lib/toast';
 
 export function KitRoot({ children, className }: { children: ReactNode; className?: string }) {
   const { colorScheme } = useTheme();
@@ -30,7 +35,6 @@ export function KitRoot({ children, className }: { children: ReactNode; classNam
 
 export { GlassButton } from './liquid-glass/glass-button';
 export { GlassTabs } from './liquid-glass/glass-tabs';
-export { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from './liquid-glass/glass-button-group';
 export { GlassCard } from './liquid-glass/glass-card';
 export { Checkbox as GlassCheckbox } from './liquid-glass/controls/Checkbox';
 export { Switch as GlassSwitch } from './liquid-glass/controls/Switch';
@@ -80,6 +84,7 @@ export const KitButton = forwardRef(function KitButton(
 interface ChoiceOption<T extends string> {
   id: T;
   label: ReactNode;
+  icon?: ReactNode;
   title?: string;
   disabled?: boolean;
 }
@@ -101,6 +106,7 @@ export function KitTabs<T extends string>({ label, value, options, onChange, cla
         options={options.map((option) => ({
           value: option.id,
           label: option.label,
+          icon: option.icon,
           'aria-label': option.title ?? (typeof option.label === 'string' ? option.label : undefined),
         }))}
         onValueChange={(next) => { if (!options.find((option) => option.id === next)?.disabled) onChange(next); }}
@@ -182,6 +188,83 @@ export function KitRange({ value, onChange, min, max, step, disabled, className,
       <span className={`glass-range ${className ?? ''}`} inert={disabled || undefined} data-disabled={disabled || undefined} aria-label={label}>
         <RangeSlider value={value} onChange={onChange} min={min} max={max} step={step} label="" showValue={false} size="sm" color="#0088ff" theme={colorScheme} />
       </span>
+    </KitRoot>
+  );
+}
+
+/**
+ * The Dock: one GlassButtonGroup (48 px, the kit's `lg`) floating over the wallpaper, white-tinted
+ * (clear in dark mode, bending it). A Mac's Dock is never empty, so its first item opens the launcher; then a
+ * hairline, then one item per window. An item is its app's icon; the kit's `reveal` brings the
+ * window's name in beside it under the pointer or the keyboard's focus. A dot under an item
+ * says its window is open, the front window's dot is stronger.
+ */
+export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
+  windows: readonly { id: string; title: string; iconType?: string; minimized?: boolean }[];
+  activeWindow: string | null;
+  onSelect: (id: string) => void;
+  onMenu: (id: string, x: number, y: number) => void;
+}) {
+  // macOS's Dock is light frost in light mode and smoked glass in dark: the kit's white tinted
+  // glass, and its clear glass, which takes a dark tone on a dark page.
+  const { colorScheme } = useTheme();
+  return (
+    <KitRoot>
+      <GlassButtonGroup size="lg" material={colorScheme === 'dark' ? 'clear' : 'tinted'} aria-label="Dock" className="glass-dock text-neutral-900 dark:text-white">
+        <GlassButtonGroupItem reveal="Apps" onClick={() => openLauncher()} className="glass-dock-item" data-dock-apps="">
+          <LayoutGrid aria-hidden="true" />
+        </GlassButtonGroupItem>
+        {windows.length > 0 && <GlassButtonGroupSeparator />}
+        {windows.map((window, index) => (
+          <GlassButtonGroupItem
+            key={window.id}
+            reveal={window.title}
+            className="glass-dock-item"
+            data-taskbar-window-id={window.id}
+            data-minimized={window.minimized || undefined}
+            aria-pressed={activeWindow === window.id}
+            aria-keyshortcuts={index < 9 ? `Alt+${index + 1}` : undefined}
+            onClick={() => onSelect(window.id)}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              onMenu(window.id, event.clientX, event.clientY);
+            }}
+          >
+            <CustomIcon iconType={window.iconType} className="glass-dock-icon" />
+          </GlassButtonGroupItem>
+        ))}
+      </GlassButtonGroup>
+    </KitRoot>
+  );
+}
+
+const action = (button?: ToastButton) => button && { label: button.label, onAction: () => { button.onClick(); } };
+const cancel = (button?: ToastButton) => button && { label: button.label, onCancel: () => { button.onClick(); } };
+
+/** lok's toasts (src/lib/toast.ts) drawn as the kit's glass toasts while this is mounted. */
+const kitBackend: ToastBackend = {
+  show: (kind, title, options = {}) => {
+    const shown = kind === 'default' ? kitToast : kitToast[kind];
+    return shown(title, {
+      id: options.id === undefined ? undefined : String(options.id),
+      description: options.description,
+      duration: options.duration,
+      action: action(options.action),
+      cancel: cancel(options.cancel),
+    });
+  },
+  dismiss: (id) => { kitToast.dismiss(id === undefined ? undefined : String(id)); },
+};
+
+/** Glass's toaster: the kit's stack at the top right, under the menu bar, like macOS notifications. */
+export function KitToaster() {
+  useEffect(() => {
+    setToastBackend(kitBackend);
+    return () => setToastBackend(null);
+  }, []);
+  return (
+    <KitRoot>
+      <GlassToaster side="top" align="end" title="Notifications" className="glass-toaster w-[min(22.5rem,calc(100vw-2rem))]" />
     </KitRoot>
   );
 }

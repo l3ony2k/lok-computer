@@ -173,4 +173,17 @@ describe('form controls', () => {
     }
     expect(offenders).toEqual([]);
   });
+  /** Toasts go through src/lib/toast.ts, so Glass can draw them with the kit's toaster. */
+  it('raises every toast through lib/toast', async () => {
+    const allowed = new Set(['src/lib/toast.ts', 'src/components/ui/sonner.tsx']);
+    const offenders: string[] = [];
+    for await (const file of new Glob('src/**/*.{ts,tsx}').scan({ cwd: process.cwd() })) {
+      if (isVendored(file) || allowed.has(file)) continue;
+      const lines = (await Bun.file(file).text()).split('\n');
+      lines.forEach((line, index) => {
+        if (/from ["']sonner["']/.test(line)) offenders.push(`${file}:${index + 1}: ${line.trim()}`);
+      });
+    }
+    expect(offenders).toEqual([]);
+  });
 });

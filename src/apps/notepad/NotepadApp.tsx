@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createId } from '@/lib/id';
 import { plural } from '@/lib/plural';
 import { Bold, Download, Eraser, Eye, Heading1, Heading2, Italic, List, ListOrdered, Plus, Strikethrough, Trash2, Underline } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { WindowLayout } from '@/components/window/WindowLayout';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { RetroButton } from '@/components/ui/RetroButton';

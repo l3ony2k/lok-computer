@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useWindowActions, useWindowState, type DesktopWindow } from '@/hooks/useWindowManager';
 import { DraggableWindow } from './DraggableWindow';
 import { useWindowTransitions } from '@/hooks/useWindowTransitions';

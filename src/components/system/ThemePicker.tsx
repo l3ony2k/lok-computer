@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Computer, Loader2, Moon, Sun } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { RetroButton } from "@/components/ui/RetroButton";
 import { Segmented } from "@/components/ui/Segmented";
 import { CustomIcon } from "@/components/window/CustomIcon";
@@ -180,7 +180,8 @@ export const AppearancePicker = () => {
         value={appearance}
         options={APPEARANCE_OPTIONS.map(({ value, label, icon: Icon }) => ({
           id: value,
-          label: <><Icon className="h-4 w-4" /> {label}</>,
+          icon: <Icon className="h-4 w-4" />,
+          label,
           disabled: !enabled,
         }))}
         onChange={setAppearance}

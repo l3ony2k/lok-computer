@@ -1,4 +1,4 @@
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface CopyOptions {
   /** What was copied, for the toast ("Link" shows "Link copied"); "Copied" without it. */

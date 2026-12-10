@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { scrollIntoViewWithin } from '@/lib/utils';
 import { useWindowActions, useWindowState } from '@/hooks/useWindowManager';
 import { CustomIcon } from '@/components/window/CustomIcon';
@@ -8,13 +8,8 @@ import { ContextMenu } from '@/components/menu/ContextMenu';
 import { buildWindowMenu } from '@/components/window/windowMenu';
 import { useWindowTransitions } from '@/hooks/useWindowTransitions';
 import type { DesktopLayout } from '@/lib/theme';
-import { useTheme } from '@/hooks/useTheme';
+import { useGlassKit } from '@/lib/glassKit';
 import { OfflineReadout, SearchButton, SystemClock, SystemMenuButton } from './SystemMenu';
-import { LayoutGrid } from 'lucide-react';
-import { openLauncher } from '@/lib/launcher';
-
-/** The glass theme's refraction (and the Dock's WebGL fallback); only that theme downloads it. */
-const GlassEffects = lazy(() => import('@/themes/glass/GlassEffects'));
 
 export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
   const { windows, activeWindow } = useWindowState();
@@ -25,7 +20,8 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
   useWheelScroll(tasksRef);
   const [taskMenu, setTaskMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const isClassic = layout === 'classic';
-  const isGlass = useTheme().definition.id === 'glass';
+  // Glass: the task strip is a Dock, Liquid Glass UI's button group (src/themes/glass/kit.tsx).
+  const kit = useGlassKit();
 
   // The strip scrolls rather than squeezing titles, so keep the active task in view.
   useEffect(() => {
@@ -93,18 +89,15 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
         ref={tasksRef}
         className="taskbar-tasks flex items-center gap-1 whitespace-nowrap h-full overflow-x-auto overflow-y-hidden [&::-webkit-scrollbar]:hidden"
         style={{ scrollbarWidth: 'none' }}
-        data-glass-host={isGlass ? '' : undefined}
       >
-        {/* The Dock's WebGL glass, where it draws, must be the host's first child. */}
-        {isGlass && <Suspense fallback={null}><GlassEffects /></Suspense>}
-        {/* A Mac's Dock is never empty: its first item finds and opens apps. */}
-        {isGlass && (
-          <button type="button" className="taskbar-button dock-apps flex items-center" onClick={() => openLauncher()} aria-label="Apps">
-            <LayoutGrid aria-hidden="true" />
-            <span>Apps</span>
-          </button>
-        )}
-        {windows.map((window, index) => (
+        {kit ? (
+          <kit.KitDock
+            windows={windows}
+            activeWindow={activeWindow}
+            onSelect={handleTaskbarClick}
+            onMenu={(id, x, y) => setTaskMenu({ id, x, y })}
+          />
+        ) : windows.map((window, index) => (
           <button
             key={window.id}
             className="taskbar-button flex items-center"
@@ -115,8 +108,7 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
               setTaskMenu({ id: window.id, x: event.clientX, y: event.clientY });
             }}
             aria-pressed={activeWindow === window.id}
-            // The glass Dock shows the name as a label above the icon instead.
-            title={isGlass ? undefined : index < 9 ? `${window.title} (Alt+${index + 1})` : window.title}
+            title={index < 9 ? `${window.title} (Alt+${index + 1})` : window.title}
           >
             <CustomIcon iconType={window.iconType} className="mr-1 flex-shrink-0 w-4 h-4" />
             <span className="truncate max-w-[150px]">{window.title}</span>

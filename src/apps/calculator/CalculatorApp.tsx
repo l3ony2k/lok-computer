@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { copyText } from '@/lib/clipboard';
 import { Delete } from 'lucide-react';
 import { WindowLayout } from '@/components/window/WindowLayout';
