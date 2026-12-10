@@ -1248,6 +1248,31 @@ html[data-theme="glass"][data-layout]:not(#_) .app-toolbar-row {
     overflow-y: visible;
 }
 
+/* Are.na's file toolbar (filter, sort, size, view) is longer than a phone's window: it wraps onto
+   a second line rather than cutting off its last controls (the clip above only trims glass).
+   Only this row wraps: in a wrapping row a stretchy field claims its whole width before it would
+   shrink, so rows that fit by shrinking their field keep to one line. Its field may shrink to
+   120 px before the row breaks. */
+html[data-theme="glass"][data-layout]:not(#_) .app-toolbar-row:has(> .arena-file-toolbar-spacer) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-toolbar-row:has(> .arena-file-toolbar-spacer) > input {
+    flex: 1 1 120px;
+    min-width: 120px;
+}
+
+/* The bookmark bar is a strip that scrolls (as lok's does), with room above and below inside it
+   for the pills' glass, and no visible bar. */
+html[data-theme="glass"][data-layout]:not(#_) .app-toolbar-row.browser-bookmark-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    padding-block: 8px;
+}
+
 /*
  * A footer is the last thing in its window: a shadow drawn past its bottom would only scroll the
  * window by that much (and the window cuts it off there anyway), so it clips at its own edges,
@@ -1544,9 +1569,10 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-tab-strip {
  * button flush with a window's right edge (a toolbar's last button, Media's playlist actions)
  * would make the window's content a pixel wider than the window and show a sideways scrollbar.
  * No window scrolls sideways on purpose (their wide content scrolls in its own panes), so under
- * Glass the window's own content area keeps only its vertical scroll.
+ * Glass the window's own content area keeps only its vertical scroll. An app's own pane
+ * (WindowLayout's `.scrollable-area`, such as Weather's forecast on a phone) still scrolls sideways.
  */
-html[data-theme="glass"][data-layout]:not(#_) .draggable-window .window-content-area.overflow-auto {
+html[data-theme="glass"][data-layout]:not(#_) .draggable-window .window-content-area.overflow-auto:not(.scrollable-area) {
     overflow-x: hidden;
 }
 

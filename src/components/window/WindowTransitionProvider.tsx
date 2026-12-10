@@ -102,9 +102,9 @@ export const WindowTransitionProvider = ({ children }: { children: ReactNode }) 
   }, []);
 
   const runTransition = useCallback((window: DesktopWindow, from: ViewportRect, to: ViewportRect, commit: () => void) => {
-    if (transitioningWindowRef.current) return;
-
-    if (prefersReducedMotion()) {
+    // Another window is mid-flight: still carry out this one's change, without its own animation.
+    // (Returning here used to drop the change, so a second minimize clicked quickly was lost.)
+    if (transitioningWindowRef.current || prefersReducedMotion()) {
       commit();
       return;
     }
