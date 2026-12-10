@@ -10,17 +10,18 @@
  * are compiled into kit.css: run `bun run glass:css` after changing them.
  */
 import './kit.css';
-import { forwardRef, useEffect, useRef, type CSSProperties, type ComponentProps, type ReactNode, type Ref } from 'react';
+import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { GlassButton } from './liquid-glass/glass-button';
 import { GlassTabs } from './liquid-glass/glass-tabs';
 import { GlassSelect } from './liquid-glass/glass-select';
+import { GlassSearch, type GlassSearchItem, type GlassSearchLayer } from './liquid-glass/glass-search';
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from './liquid-glass/glass-dialog';
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from './liquid-glass/glass-button-group';
 import { Checkbox } from './liquid-glass/controls/Checkbox';
 import { Switch } from './liquid-glass/controls/Switch';
 import { RangeSlider } from './liquid-glass/controls/RangeSlider';
 import { useTheme } from '@/hooks/useTheme';
-import { LayoutGrid } from 'lucide-react';
+import { Folder, History, LayoutGrid, Power } from 'lucide-react';
 import { CustomIcon } from '@/components/window/CustomIcon';
 import { openLauncher } from '@/lib/launcher';
 import { GlassToaster, toast as kitToast } from './liquid-glass/glass-toast';
@@ -419,6 +420,74 @@ export function KitAlert({ title, message, cancel, confirm, onConfirm, onCancel 
           </GlassDialogFooter>
         </GlassDialogContent>
       </GlassDialog>
+    </KitRoot>
+  );
+}
+
+export interface LauncherEntry {
+  id: string;
+  label: string;
+  icon?: string;
+  hint?: string;
+}
+
+const LAYER_ICONS: Record<string, ReactNode> = {
+  Recent: <History />,
+  Applications: <LayoutGrid />,
+  Channels: <Folder />,
+  System: <Power />,
+};
+
+/**
+ * The launcher: the kit's GlassSearch, one field over lok's groups as its layers. Each layer
+ * searches with lok's own ranking (`rank`, the fuzzy match), so results stay what they were; an
+ * empty field lets its layers out as droplets, Recent first.
+ */
+export function KitLauncher({ groups, rank, onRun }: {
+  groups: readonly { name: string; items: readonly LauncherEntry[] }[];
+  rank: (query: string, items: readonly LauncherEntry[]) => LauncherEntry[];
+  onRun: (id: string) => void;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const { colorScheme } = useTheme();
+  // Recent repeats what the other layers hold: it answers only once its own layer is chosen, as
+  // lok's launcher never mixed recent items into a search.
+  const [layer, setLayer] = useState<string | null>(null);
+  useEffect(() => {
+    root.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+  }, []);
+  const toItem = (entry: LauncherEntry): GlassSearchItem => ({
+    value: entry.id,
+    label: entry.label,
+    description: entry.hint,
+    icon: entry.icon ? <CustomIcon iconType={entry.icon} className="size-4 shrink-0" /> : undefined,
+  });
+  const layers: GlassSearchLayer[] = groups
+    .filter((group) => group.items.length > 0)
+    .map((group) => ({
+      value: group.name,
+      label: group.name,
+      icon: LAYER_ICONS[group.name] ?? <LayoutGrid />,
+      search: async (query) => (group.name === 'Recent' && layer !== 'Recent' ? [] : (query.trim() ? rank(query, group.items) : [...group.items]).map(toItem)),
+    }));
+  return (
+    <KitRoot className="contents">
+      {/* Spotlight follows the appearance; the field would take its tone from the dimmed page under it. */}
+      <div ref={root} className="glass-launcher" style={{ '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties}>
+        <GlassSearch
+          label="Search"
+          placeholder="Search apps and channels"
+          layers={layers}
+          arrive
+          tempo="quick"
+          layersAfter={0}
+          empty="Nothing matches"
+          limit={14}
+          className="w-full"
+          onLayerChange={setLayer}
+          onAction={(item) => onRun(item.value)}
+        />
+      </div>
     </KitRoot>
   );
 }

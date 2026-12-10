@@ -11,6 +11,7 @@ import { useUserChannels } from '@/hooks/useUserChannels';
 import { rankFuzzy } from '@/lib/fuzzyMatch';
 import { LAUNCHER_OPEN_EVENT, isLauncherShortcut, launcherShortcutLabel } from '@/lib/launcher';
 import { useRecentApps } from '@/lib/recentApps';
+import { useGlassKit } from '@/lib/glassKit';
 import { scrollIntoViewWithin } from '@/lib/utils';
 import { rebootSystem, requestSystemUpdateCheck } from '@/lib/system';
 import type { ArenaChannel } from '@/types/arena';
@@ -40,6 +41,8 @@ const GROUP_ORDER: LauncherGroup[] = ['Recent', 'Applications', 'Channels', 'Sys
 export const KeyboardLauncher: React.FC = () => {
   const openApplication = useApplicationLauncher();
   const recent = useRecentApps();
+  // Glass: the kit's GlassSearch, with lok's groups as its layers.
+  const kit = useGlassKit();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -151,6 +154,37 @@ export const KeyboardLauncher: React.FC = () => {
   };
 
   if (!isOpen) return null;
+
+  if (kit) {
+    const recentItems: LauncherItem[] = recent.slice(0, RECENT_LIMIT).map((entry) => ({
+      id: `recent:${entry.componentType}:${JSON.stringify(entry.props ?? {})}`,
+      label: entry.title,
+      group: 'Recent',
+      icon: entry.iconType,
+      run: () => openApplication(entry.componentType, { title: entry.title, iconType: entry.iconType, props: entry.props }),
+    }));
+    const everything = [...recentItems, ...catalogue];
+    return createPortal(
+      <div
+        className="launcher-scrim fixed inset-0 z-[var(--z-launcher)]"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) close();
+        }}
+      >
+        <div className="launcher-panel launcher-panel-glass" role="dialog" aria-label="Search">
+          <kit.KitLauncher
+            groups={GROUP_ORDER.map((group) => ({ name: group, items: everything.filter((item) => item.group === group) }))}
+            rank={(text, items) => rankFuzzy(text, items, (item) => item.label).slice(0, RESULT_LIMIT).map((entry) => entry.item)}
+            onRun={(id) => {
+              const item = everything.find((entry) => entry.id === id);
+              if (item) run(item);
+            }}
+          />
+        </div>
+      </div>,
+      getOverlayRoot(),
+    );
+  }
 
   // Group headings in the catalogue order; a search result list is flat.
   const searching = Boolean(query.trim());
