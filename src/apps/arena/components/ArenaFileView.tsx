@@ -516,7 +516,7 @@ const ArenaFileToolbar = ({ items, state, onStateChange }: {
             size="icon"
             disabled={state.sort === "default"}
             title={state.direction === "asc" ? "Ascending: reverse" : "Descending: reverse"}
-            aria-label="Reverse sort direction"
+            aria-label={state.direction === "asc" ? "Sort descending" : "Sort ascending"}
             onClick={() => onStateChange({ ...state, direction: state.direction === "asc" ? "desc" : "asc" })}
           >
             {state.direction === "asc" ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
@@ -553,6 +553,7 @@ const ArenaFileToolbar = ({ items, state, onStateChange }: {
               className="arena-toolbar-control arena-file-direction-button"
               disabled={state.sort === "default"}
               title="Reverse sort direction"
+              aria-label={state.direction === "asc" ? "Sort descending (now ascending)" : "Sort ascending (now descending)"}
               onClick={() => onStateChange({ ...state, direction: state.direction === "asc" ? "desc" : "asc" })}
             >
               {state.direction === "asc" ? "↑" : "↓"}

@@ -26,11 +26,11 @@ import { CustomIcon } from '@/components/window/CustomIcon';
 import { openLauncher } from '@/lib/launcher';
 import { useResizeObserver } from '@/hooks/useResizeObserver';
 import { GlassToaster, toast as kitToast } from './liquid-glass/glass-toast';
-import { Menu, MenuContent } from '@ui-sdk/react/menu';
+import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/react/menu';
 import { GlassCard } from './liquid-glass/glass-card';
 import { SURFACE_CARD } from './liquid-glass/glass-popup';
 import {
-  GlassMenuCheckboxItem, GlassMenuItem, GlassMenuSeparator, GlassMenuShortcut,
+  GlassMenuCheckboxItem, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut,
   GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger,
 } from './liquid-glass/glass-menu';
 import { isDivider, type MenuEntry } from '@/components/menu/menuModel';
@@ -581,7 +581,9 @@ export function KitSelect({ value, onValueChange, options, className: _className
 /**
  * A dropdown inside a toolbar (Select's `compact`): a macOS pop-up button. The kit's GlassSelect
  * is 48 px, which would set a 48 px row among 32 px buttons; this is a small GlassButton showing
- * the choice and a chevron, opening the glass menu with the current choice checked.
+ * the choice and a chevron. The button is the menu's own trigger, so the keyboard works as in
+ * any menu (Enter or Space opens it on the current choice, the arrows move, Enter picks, focus
+ * comes back), and its rows are radio items: one choice of several, not checkboxes.
  */
 export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria-label': ariaLabel }: {
   value: string;
@@ -591,34 +593,45 @@ export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria
   title?: string;
   'aria-label'?: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
+  const { colorScheme } = useTheme();
+  const reduced = useReducedTransparency();
   const current = options.find((option) => option.value === value);
-  const items: MenuEntry[] = options.map((option) => ({
-    label: option.label,
-    checked: option.value === value,
-    disabled: option.disabled,
-    action: () => onValueChange(option.value),
-  }));
+  const tint = { '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties;
+  const card = reduced ? { ...SURFACE_CARD, tint: 1, blur: 0 } : SURFACE_CARD;
   return (
-    <>
-      <KitButton
-        ref={button}
-        aria-haspopup="menu"
-        aria-expanded={open}
+    <Menu>
+      <MenuTrigger
+        disabled={disabled}
         aria-label={ariaLabel ? `${ariaLabel}: ${current?.label ?? ''}` : undefined}
         title={title}
-        disabled={disabled}
-        onClick={() => setOpen((was) => !was)}
-        className="glass-popup-button"
+        render={<KitButton className="glass-popup-button" />}
       >
         {current?.label ?? ''}
         <ChevronsUpDown aria-hidden="true" className="opacity-60" />
-      </KitButton>
-      {open && button.current && (
-        <KitMenu items={items} open onClose={() => setOpen(false)} anchor={button.current} label={ariaLabel} align="start" />
-      )}
-    </>
+      </MenuTrigger>
+      <KitRoot className="contents">
+        <MenuContent
+          side="bottom"
+          align="start"
+          sideOffset={6}
+          collisionPadding={8}
+          aria-label={ariaLabel}
+          data-glass-skip=""
+          className="glass-menu"
+          render={<GlassCard {...card} className={MENU_SURFACE} style={tint} />}
+        >
+          <div className={MENU_LIST}>
+            <GlassMenuRadioGroup value={value} onValueChange={(next) => { if (typeof next === 'string') onValueChange(next); }}>
+              {options.map((option) => (
+                <GlassMenuRadioItem key={option.value} className={ROW} value={option.value} label={option.label} disabled={option.disabled} closeOnSelect>
+                  <span className="truncate">{option.label}</span>
+                </GlassMenuRadioItem>
+              ))}
+            </GlassMenuRadioGroup>
+          </div>
+        </MenuContent>
+      </KitRoot>
+    </Menu>
   );
 }
 

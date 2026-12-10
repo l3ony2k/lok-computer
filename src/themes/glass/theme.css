@@ -640,6 +640,18 @@ html[data-theme="glass"][data-layout]:not(#_) :where(.search-input, input.arena-
     padding-left: 8px;
 }
 
+/*
+ * One height per row: a text field in a toolbar or footer stands 32 px like the glass buttons
+ * beside it, a capsule like them (Tahoe's toolbar fields are), so the row reads as one line.
+ */
+html[data-theme="glass"][data-layout]:not(#_) :is(.app-toolbar-row, .app-footer-row) input:is([type="text"], [type="url"], [type="search"], :not([type])) {
+    box-sizing: border-box;
+    height: 32px;
+    min-height: 32px;
+    border-radius: 16px;
+    padding-inline: 12px;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) select {
     background-color: var(--g-control);
     box-shadow: var(--g-control-ring);
@@ -1226,11 +1238,14 @@ html[data-theme="glass"][data-layout]:not(#_) .app-footer-row {
 /*
  * A row of glass controls never scrolls: the kit draws each control's glass on a canvas wider and
  * taller than the control, so a scroller clips it and shows a bar under the row. The row clips
- * only what runs well past it.
+ * its sides only.
  */
 html[data-theme="glass"][data-layout]:not(#_) .app-toolbar-row {
-    overflow: clip;
-    overflow-clip-margin: 32px;
+    /* Sideways at its own edge: the row spans the window, so glass drawn past it (the last
+       button's canvas) would widen the window's content by a pixel and give it a scrollbar.
+       Downwards the shadows stay visible: they fall on the content below. */
+    overflow-x: clip;
+    overflow-y: visible;
 }
 
 /*
@@ -1490,4 +1505,47 @@ html[data-theme="glass"][data-layout]:not(#_) .calculator-keys [data-glass-host]
 html[data-theme="glass"][data-layout]:not(#_) .media-player-transport-row {
   flex-wrap: wrap;
   row-gap: 8px;
+}
+
+/* On a phone the second line (volume, then the view buttons) runs to the same right edge as the
+   first: the volume group takes the room left over and its slider grows with it. */
+@media (max-width: 767px) {
+  html[data-theme="glass"][data-layout]:not(#_) .media-player-volume {
+    flex: 1 1 auto;
+  }
+
+  html[data-theme="glass"][data-layout]:not(#_) .media-player-volume .media-player-volume-slider,
+  html[data-theme="glass"][data-layout]:not(#_) .media-player-volume .lg-kit:has(input[type="range"]) {
+    flex: 1 1 auto;
+    width: auto;
+  }
+}
+
+/*
+ * A read-out inside a glass group ("100%", "Page 1 of 5") is words in the group's height, as the
+ * kit's GlassButtonGroupText is: no pill behind it, which would read as a selected segment.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .lg-kit .app-readout {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    opacity: 0.7;
+    font-weight: 500;
+    padding-inline: 6px;
+}
+
+/* A tab strip, or the pop-up it folds into, sits on the panel like the other toolbar rows, not flush with the window's edge. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-tab-strip {
+    padding: 6px 8px;
+}
+
+/*
+ * The kit draws each control's glass on a canvas a little wider than the control, so a glass
+ * button flush with a window's right edge (a toolbar's last button, Media's playlist actions)
+ * would make the window's content a pixel wider than the window and show a sideways scrollbar.
+ * No window scrolls sideways on purpose (their wide content scrolls in its own panes), so under
+ * Glass the window's own content area keeps only its vertical scroll.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .draggable-window .window-content-area.overflow-auto {
+    overflow-x: hidden;
 }

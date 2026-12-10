@@ -144,7 +144,6 @@ export const WebBrowser: React.FC<WebBrowserProps> = ({ initialUrl = "https://lo
                 <RetroButton
                   onClick={() => window.open(sanitizeUrl(currentUrlInput), '_blank', 'noopener,noreferrer')}
                   size="sm"
-                  className="browser-external-button"
                   title="Open in new browser tab"
                   aria-label="Open in new browser tab"
                 >
