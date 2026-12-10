@@ -34,6 +34,15 @@ import {
 } from './liquid-glass/glass-menu';
 import { isDivider, type MenuEntry } from '@/components/menu/menuModel';
 import { setToastBackend, type ToastBackend, type ToastButton } from '@/lib/toast';
+import { COHESION } from './liquid-glass/engine';
+
+/**
+ * Separate glass buttons never melt into each other here (the engine's documented switch:
+ * `COHESION.on = false` turns it off everywhere). The engine pools every button on screen whatever
+ * covers it, so a button melted into glass in a window behind the front one: bumps, horns and
+ * drips on the front window's buttons. lok spaces its buttons apart, and a group is one body anyway.
+ */
+COHESION.on = false;
 
 /**
  * A glass control (its tinted body, and its canvas drawn past it) is no part of what the glass
