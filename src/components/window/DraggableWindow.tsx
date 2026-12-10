@@ -456,7 +456,9 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
           </div>
 
           {/* Content area - with direct overflow styling */}
-          <div className="window-content-area flex-1 overflow-auto" style={{ position: 'relative' }}>
+          {/* Liquid Glass UI (the Glass theme) leaves `data-glass-skip` out of what its glass bends: a
+              window behind the front one shows only its plain panel there, never its own glass controls. */}
+          <div className="window-content-area flex-1 overflow-auto" style={{ position: 'relative' }} data-glass-skip={isActive ? undefined : ''}>
             <WindowErrorBoundary>
               <Suspense
                 fallback={

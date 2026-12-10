@@ -35,6 +35,23 @@ import {
 import { isDivider, type MenuEntry } from '@/components/menu/menuModel';
 import { setToastBackend, type ToastBackend, type ToastButton } from '@/lib/toast';
 
+/**
+ * A glass control's canvas (its body and shadow, drawn past the control) is no part of what the
+ * glass beside it bends: the engine leaves out only a control's own canvas, so neighbouring
+ * buttons each bent the other's body again, ghosts and drips around them. `data-glass-skip` is the
+ * kit's own mark for "not in the picture"; every kit canvas gets it as it appears.
+ */
+const GLASS_CANVAS = '.lg-kit canvas[aria-hidden]:not([data-glass-skip])';
+function markGlassCanvases(root: ParentNode) {
+  for (const canvas of root.querySelectorAll(GLASS_CANVAS)) canvas.setAttribute('data-glass-skip', '');
+}
+if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
+  markGlassCanvases(document);
+  new MutationObserver((records) => {
+    for (const record of records) if (record.addedNodes.length) { markGlassCanvases(document); return; }
+  }).observe(document.body, { childList: true, subtree: true });
+}
+
 export function KitRoot({ children, className }: { children: ReactNode; className?: string }) {
   const { colorScheme } = useTheme();
   return (
@@ -252,7 +269,7 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
         style={tint}
       >
         <GlassButtonGroupItem aria-label="Apps" data-dock-label="Apps" onClick={() => openLauncher()} className="glass-dock-item" data-dock-apps="">
-          <LayoutGrid aria-hidden="true" className="size-7!" strokeWidth={1.75} />
+          <LayoutGrid aria-hidden="true" className="size-8!" strokeWidth={1.75} />
         </GlassButtonGroupItem>
         {windows.length > 0 && <GlassButtonGroupSeparator />}
         {windows.map((window, index) => (
@@ -300,6 +317,7 @@ const kitBackend: ToastBackend = {
 /** Glass's toaster: the kit's stack at the top right, under the menu bar, like macOS notifications. */
 export function KitToaster() {
   const { colorScheme } = useTheme();
+  const reduced = useReducedTransparency();
   useEffect(() => {
     setToastBackend(kitBackend);
     return () => setToastBackend(null);
@@ -308,7 +326,14 @@ export function KitToaster() {
     <KitRoot>
       {/* A notification follows the appearance (white glass in light, black in dark), not the wallpaper under it. */}
       <span className="contents" style={{ '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties}>
-        <GlassToaster side="top" align="end" title="Notifications" className="glass-toaster w-[min(22.5rem,calc(100vw-2rem))] text-neutral-900 dark:text-white" />
+        <GlassToaster
+          side="top"
+          align="end"
+          title="Notifications"
+          // A notification slides in; the page (the menu bar right above it) stays still.
+          gather={false}
+          {...(reduced ? { tint: 1, blur: 0 } : {})} className="glass-toaster w-[min(22.5rem,calc(100vw-2rem))] text-neutral-900 dark:text-white"
+        />
       </span>
     </KitRoot>
   );
@@ -383,7 +408,10 @@ export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', 
   // The card takes its tone from what it lies on in the page (the menu bar here, not what shows
   // through); a macOS menu follows the appearance instead: white glass in light, black in dark.
   const { colorScheme } = useTheme();
+  const reduced = useReducedTransparency();
   const tint = { '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties;
+  // Reduced transparency: the card's tint at full strength, nothing seen through it.
+  const card = reduced ? { ...SURFACE_CARD, tint: 1, blur: 0 } : SURFACE_CARD;
   return (
     <KitRoot className="contents">
       <Menu open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
@@ -396,7 +424,7 @@ export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', 
           aria-label={label}
           data-glass-skip=""
           className="glass-menu"
-          render={<GlassCard {...SURFACE_CARD} className={MENU_SURFACE} style={tint} />}
+          render={<GlassCard {...card} className={MENU_SURFACE} style={tint} />}
         >
           <div className={MENU_LIST}>
             <KitMenuEntries items={items} />
@@ -493,6 +521,7 @@ export function KitLauncher({ groups, rank, onRun }: {
 }) {
   const root = useRef<HTMLDivElement>(null);
   const { colorScheme } = useTheme();
+  const reduced = useReducedTransparency();
   // Recent repeats what the other layers hold: it answers only once its own layer is chosen, as
   // lok's launcher never mixed recent items into a search.
   const [layer, setLayer] = useState<string | null>(null);
@@ -519,12 +548,13 @@ export function KitLauncher({ groups, rank, onRun }: {
       <div ref={root} className="glass-launcher" style={{ '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties}>
         <GlassSearch
           label="Search"
-          // It must fit the field: one too long flows through it in two copies.
-          placeholder={layer ? layer : 'Search'}
+          // Constant: the layer's chip names the layer, and a changed placeholder is drawn twice.
+          placeholder="Search"
           layers={layers}
           arrive
           tempo="quick"
           layersAfter={0}
+          {...(reduced ? { tint: 1, blur: 0 } : {})}
           empty="Nothing matches"
           limit={14}
           className="w-full"

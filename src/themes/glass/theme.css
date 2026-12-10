@@ -423,8 +423,8 @@ html[data-theme="glass"][data-layout]:not(#_) .desktop-container {
 
 html[data-theme="glass"][data-layout]:not(#_) .desktop-wallpaper {
     top: calc(-1 * (var(--c-menubar-height) + var(--safe-top)));
-    bottom: calc(-1 * (var(--taskbar-height) + var(--safe-bottom)));
-    height: auto;
+    /* An <img> does not stretch between top and bottom: its height is given outright. */
+    height: calc(100% + var(--c-menubar-height) + var(--safe-top) + var(--taskbar-height) + var(--safe-bottom));
 }
 
 /* ---------- Menu bar ---------- */
@@ -902,8 +902,8 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-item {
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .glass-dock-icon {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     flex: none;
 }
 
@@ -1290,6 +1290,13 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-range {
     width: 100%;
 }
 
+/* Media's volume sits in a row with no width of its own: a fixed length, as before. */
+html[data-theme="glass"][data-layout]:not(#_) .media-player-volume .glass-range,
+html[data-theme="glass"][data-layout]:not(#_) .glass-range.media-player-volume-slider {
+    width: 96px;
+    flex: none;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .glass-range[data-disabled] {
     opacity: 0.45;
 }
@@ -1415,15 +1422,6 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
 
     html[data-theme="glass"][data-layout]:not(#_) .menu-surface:has(.has-submenu) {
         background: var(--g-surface);
-    }
-
-    /* The kit's floating glass (menus, launcher, notifications, select lists) turns solid. */
-    html[data-theme="glass"] :is(.glass-menu, .glass-launcher, .glass-toaster, .glass-select, [data-glass-popup]) {
-        --glass-tint: var(--g-surface) !important;
-    }
-
-    html[data-theme="glass"] .glass-menu {
-        background: var(--g-surface) !important;
     }
 
     html[data-theme="glass"][data-layout]:not(#_) .window-snap-preview {
