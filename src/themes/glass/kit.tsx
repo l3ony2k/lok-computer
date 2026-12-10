@@ -35,7 +35,7 @@ import {
 } from './liquid-glass/glass-menu';
 import { isDivider, type MenuEntry } from '@/components/menu/menuModel';
 import { setToastBackend, type ToastBackend, type ToastButton } from '@/lib/toast';
-import { COHESION } from './liquid-glass/engine';
+import { COHESION, getGlassEngine } from './liquid-glass/engine';
 
 /**
  * Separate glass buttons never melt into each other here (the engine's documented switch:
@@ -44,6 +44,38 @@ import { COHESION } from './liquid-glass/engine';
  * drips on the front window's buttons. lok spaces its buttons apart, and a group is one body anyway.
  */
 COHESION.on = false;
+
+/**
+ * The cursor light (`cursorLight`, on by default for every glass layer) turns each glass's rim
+ * towards the mouse. The angle is one of the uniforms the engine compares before it draws, so
+ * with it on, every mouse move re-renders every glass on screen, a WebGL pass and a canvas copy
+ * each, including the controls of windows hidden behind others: with six apps open that was
+ * most of the main thread while the pointer moved. Controls inside windows keep a still rim (as
+ * a Mac's do); the Dock, menus, launcher and toasts, a handful of surfaces, keep the light. The
+ * engine's own API: each view's `lens()` is wrapped as it is added; the kit is untouched.
+ */
+const LIT_SURFACES = '.glass-dock, .glass-menu, .glass-launcher, .glass-toaster';
+const glassEngine = typeof window === 'undefined' ? null : getGlassEngine();
+if (glassEngine) {
+  const add = glassEngine.add;
+  glassEngine.add = (view) => {
+    const lens = view.lens;
+    let still: boolean | undefined;
+    view.lens = (refresh) => {
+      const read = lens(refresh);
+      if (read?.cursorLight) {
+        // Decided once a view is in the page: a control does not move between windows and the Dock.
+        if (still === undefined) {
+          const host = view.canvas.parentElement;
+          if (host?.isConnected) still = !host.closest(LIT_SURFACES);
+        }
+        if (still) read.cursorLight = false;
+      }
+      return read;
+    };
+    add(view);
+  };
+}
 
 /**
  * A glass control (its tinted body, and its canvas drawn past it) is no part of what the glass
@@ -58,8 +90,16 @@ function markGlassCanvases(root: ParentNode) {
 }
 if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
   markGlassCanvases(document);
+  // Only what was added is searched: a whole-document query on every insertion (a React commit
+  // during a window drag adds nodes) cost more than the marking itself.
   new MutationObserver((records) => {
-    for (const record of records) if (record.addedNodes.length) { markGlassCanvases(document); return; }
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        if (node.matches(GLASS_CANVAS)) node.setAttribute('data-glass-skip', '');
+        else if (node.firstElementChild) markGlassCanvases(node);
+      }
+    }
   }).observe(document.body, { childList: true, subtree: true });
 }
 
