@@ -52,7 +52,7 @@ const HandheldConfirm = ({ next, current, onConfirm, onCancel }: {
     return (
       <kit.KitAlert
         title={`Switch to ${name}?`}
-        message={`${intro} ${wayBack}`}
+        message={<><span className="block">{intro}</span><span className="mt-2 block">{wayBack}</span></>}
         cancel={`Keep ${THEMES[current].name}`}
         confirm={`Switch to ${name}`}
         onConfirm={onConfirm}

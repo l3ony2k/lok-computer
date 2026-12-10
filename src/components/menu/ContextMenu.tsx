@@ -14,6 +14,9 @@ interface ContextMenuProps {
     /** Viewport coordinates of the menu's top-left corner. */
     position: { x: number; y: number };
     onClose: () => void;
+    /** Where the menu stands from `position` under Glass: the Dock's menus stand above it, centred. */
+    side?: 'top' | 'bottom';
+    align?: 'start' | 'center';
 }
 
 /**
@@ -21,7 +24,7 @@ interface ContextMenuProps {
  * taskbar menus. Closes on an outside press or Escape, and stays inside the
  * viewport once its size is known.
  */
-export const ContextMenu: React.FC<ContextMenuProps> = ({ items, isOpen, position, onClose }) => {
+export const ContextMenu: React.FC<ContextMenuProps> = ({ items, isOpen, position, onClose, side, align }) => {
     const menuRef = useRef<HTMLDivElement>(null);
     // Glass draws the kit's menu, which dismisses itself.
     const kit = useGlassKit();
@@ -40,7 +43,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ items, isOpen, positio
         menu.style.top = `${place.y}px`;
     }, [isOpen, x, y]);
 
-    if (kit) return <kit.KitMenu items={items} open={isOpen} onClose={onClose} anchor={position} />;
+    if (kit) return <kit.KitMenu items={items} open={isOpen} onClose={onClose} anchor={position} side={side} align={align} />;
     if (!isOpen) return null;
 
     // Portaled: a menu opened from inside a window must not be clipped by it.

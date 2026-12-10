@@ -63,7 +63,8 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'ref'> & {
  * RetroButton: one 32 px glass button (the kit's `sm`, its compact row). Buttons sit on a
  * window's flat panel, where clear glass has nothing to bend and reads as a grey pill, so they
  * are tinted glass (the kit's rule): white in light, a lifted grey in dark, and the primary
- * action Apple's blue. An icon button is round. A toggled button (`active`) keeps its
+ * action Apple's blue. An icon button is round. Each keeps 2 px around it: lok spaces controls
+ * 4–7 px apart, and the kit's glass bodies melt into each other closer than 8 px. A toggled button (`active`) keeps its
  * `data-active` for the app's own rules.
  */
 export const KitButton = forwardRef(function KitButton(
@@ -71,7 +72,7 @@ export const KitButton = forwardRef(function KitButton(
   ref: Ref<HTMLButtonElement>,
 ) {
   const primary = variant === 'primary';
-  const classes = [primary ? 'bg-[#0088ff] text-white' : 'bg-white text-neutral-900 dark:bg-neutral-700 dark:text-white', size === 'icon' && 'w-8 px-0', active && 'font-semibold', className]
+  const classes = ['m-0.5', primary ? 'bg-[#0088ff] text-white' : 'bg-white text-neutral-900 dark:bg-neutral-700 dark:text-white', size === 'icon' && 'w-8 px-0', active && 'font-semibold', className]
     .filter(Boolean)
     .join(' ');
   return (
@@ -118,10 +119,11 @@ export function KitTabs<T extends string>({ label, value, options, onChange, cla
           value: option.id,
           label: option.label,
           icon: option.icon,
-          'aria-label': option.title ?? (typeof option.label === 'string' ? option.label : undefined),
+          // The visible word is the tab's name (voice control says it); a title names only an icon-only tab.
+          'aria-label': typeof option.label === 'string' ? undefined : option.title,
         }))}
         onValueChange={(next) => { if (!options.find((option) => option.id === next)?.disabled) onChange(next); }}
-        className={className}
+        className={`w-fit max-w-full ${className ?? ''}`}
       />
     </KitRoot>
   );
@@ -134,7 +136,7 @@ export function KitTabs<T extends string>({ label, value, options, onChange, cla
 export function KitButtonGroup({ label, className, children }: { label?: string; className?: string; children: ReactNode }) {
   return (
     <KitRoot>
-      <GlassButtonGroup size="sm" aria-label={label} className={`bg-white text-neutral-900 dark:bg-neutral-700 dark:text-white ${className ?? ''}`}>
+      <GlassButtonGroup size="sm" aria-label={label} className={`m-0.5 bg-white text-neutral-900 dark:bg-neutral-700 dark:text-white ${className ?? ''}`}>
         {children}
       </GlassButtonGroup>
     </KitRoot>
@@ -203,12 +205,27 @@ export function KitRange({ value, onChange, min, max, step, disabled, className,
   );
 }
 
+/** Whether the person asked for less transparency; the kit's glass takes no media query of its own. */
+function useReducedTransparency() {
+  const query = '(prefers-reduced-transparency: reduce)';
+  const [reduced, setReduced] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const list = matchMedia(query);
+    const update = () => setReduced(list.matches);
+    list.addEventListener('change', update);
+    return () => list.removeEventListener('change', update);
+  }, []);
+  return reduced;
+}
+
 /**
- * The Dock: one GlassButtonGroup (48 px, the kit's `lg`) floating over the wallpaper, white-tinted
- * (clear in dark mode, bending it). A Mac's Dock is never empty, so its first item opens the launcher; then a
- * hairline, then one item per window. An item is its app's icon; the kit's `reveal` brings the
- * window's name in beside it under the pointer or the keyboard's focus. A dot under an item
- * says its window is open, the front window's dot is stronger.
+ * The Dock: one GlassButtonGroup (48 px, the kit's `lg`) of clear glass floating over the
+ * wallpaper, which it bends (tinted and solid when transparency is reduced). A Mac's Dock is never
+ * empty, so its first item opens the launcher; then a hairline, then one item per window. An item
+ * is its app's icon, its window's name a label above it under the pointer or the keyboard's focus
+ * (theme.css draws it): the Dock never changes width under the pointer. A dot under an item says
+ * its window is open, the front window's dot is stronger.
  */
 export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
   windows: readonly { id: string; title: string; iconType?: string; minimized?: boolean }[];
@@ -216,20 +233,33 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
   onSelect: (id: string) => void;
   onMenu: (id: string, x: number, y: number) => void;
 }) {
-  // macOS's Dock is light frost in light mode and smoked glass in dark: the kit's white tinted
-  // glass, and its clear glass, which takes a dark tone on a dark page.
+  const reduced = useReducedTransparency();
+  // Clear glass takes its tone from what it bends; a Mac's Dock follows the appearance instead.
   const { colorScheme } = useTheme();
+  const tint = { '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties;
+  const menuAt = (id: string, item: Element) => {
+    // The menu stands above the Dock, centred on the item, as on a Mac.
+    const rect = item.getBoundingClientRect();
+    onMenu(id, rect.left + rect.width / 2, rect.top);
+  };
   return (
     <KitRoot>
-      <GlassButtonGroup size="lg" material={colorScheme === 'dark' ? 'clear' : 'tinted'} aria-label="Dock" className="glass-dock text-neutral-900 dark:text-white">
-        <GlassButtonGroupItem reveal="Apps" onClick={() => openLauncher()} className="glass-dock-item" data-dock-apps="">
-          <LayoutGrid aria-hidden="true" />
+      <GlassButtonGroup
+        size="lg"
+        material={reduced ? 'tinted' : 'clear'}
+        aria-label="Dock"
+        className={`glass-dock text-neutral-900 dark:text-white ${reduced ? 'bg-white dark:bg-neutral-800' : ''}`}
+        style={tint}
+      >
+        <GlassButtonGroupItem aria-label="Apps" data-dock-label="Apps" onClick={() => openLauncher()} className="glass-dock-item" data-dock-apps="">
+          <LayoutGrid aria-hidden="true" className="size-7!" strokeWidth={1.75} />
         </GlassButtonGroupItem>
         {windows.length > 0 && <GlassButtonGroupSeparator />}
         {windows.map((window, index) => (
           <GlassButtonGroupItem
             key={window.id}
-            reveal={window.title}
+            aria-label={window.title}
+            data-dock-label={window.title}
             className="glass-dock-item"
             data-taskbar-window-id={window.id}
             data-minimized={window.minimized || undefined}
@@ -238,7 +268,7 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
             onClick={() => onSelect(window.id)}
             onContextMenu={(event) => {
               event.preventDefault();
-              onMenu(window.id, event.clientX, event.clientY);
+              menuAt(window.id, event.currentTarget);
             }}
           >
             <CustomIcon iconType={window.iconType} className="glass-dock-icon" />
@@ -269,36 +299,45 @@ const kitBackend: ToastBackend = {
 
 /** Glass's toaster: the kit's stack at the top right, under the menu bar, like macOS notifications. */
 export function KitToaster() {
+  const { colorScheme } = useTheme();
   useEffect(() => {
     setToastBackend(kitBackend);
     return () => setToastBackend(null);
   }, []);
   return (
     <KitRoot>
-      <GlassToaster side="top" align="end" title="Notifications" className="glass-toaster w-[min(22.5rem,calc(100vw-2rem))]" />
+      {/* A notification follows the appearance (white glass in light, black in dark), not the wallpaper under it. */}
+      <span className="contents" style={{ '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties}>
+        <GlassToaster side="top" align="end" title="Notifications" className="glass-toaster w-[min(22.5rem,calc(100vw-2rem))] text-neutral-900 dark:text-white" />
+      </span>
     </KitRoot>
   );
 }
 
 /** The kit's menu surface (glass-menu.tsx's SURFACE), on the card its submenus use. */
-const MENU_SURFACE = 'overflow-visible! [--list-height:var(--available-height)] min-w-44 rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100!';
+const MENU_SURFACE = 'overflow-visible! [--list-height:var(--available-height)] min-w-44 rounded-[18px] p-1.5 text-[13px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100!';
 
 /** The list inside a menu card: it scrolls, without a bar as on a Mac, when taller than the room (the card itself must not). */
 const MENU_LIST = 'flex max-h-[calc(var(--list-height,100dvh)-12px)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none]';
 
 /** lok's menu model as the kit's menu parts. Rows beside a checked row are checkbox rows. */
+/** A Mac menu row: 28 px, not the kit's 40 px touch row (its glass is the card's, not the row's). */
+const ROW = 'h-7! rounded-[10px]! px-2.5! gap-2!';
+
 function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
   const choices = items.some((entry) => !isDivider(entry) && entry.checked !== undefined);
+  // Once any row has an icon, every row keeps its column, so the words line up.
+  const iconColumn = items.some((entry) => !isDivider(entry) && entry.icon);
   return (
     <>
       {items.map((entry, index) => {
         if (isDivider(entry)) return <GlassMenuSeparator key={`divider-${index}`} />;
         const key = `${index}-${entry.label}`;
-        const icon = entry.icon ? <CustomIcon iconType={entry.icon} className="size-4 shrink-0" /> : null;
+        const icon = entry.icon ? <CustomIcon iconType={entry.icon} className="size-4 shrink-0" /> : iconColumn ? <span className="size-4 shrink-0" aria-hidden="true" /> : null;
         if (entry.subItems?.length) {
           return (
             <GlassMenuSub key={key}>
-              <GlassMenuSubTrigger disabled={entry.disabled}>{icon}<span className="truncate">{entry.label}</span></GlassMenuSubTrigger>
+              <GlassMenuSubTrigger disabled={entry.disabled} className={ROW}>{icon}<span className="truncate">{entry.label}</span></GlassMenuSubTrigger>
               <GlassMenuSubContent className="[--list-height:var(--available-height)]">
                 {/* Never the card itself (its glass is drawn past its box): a long list scrolls inside it. */}
                 <div className={MENU_LIST}>
@@ -310,13 +349,13 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
         }
         if (choices) {
           return (
-            <GlassMenuCheckboxItem key={key} value={key} label={entry.label} checked={!!entry.checked} disabled={entry.disabled} closeOnSelect onCheckedChange={() => entry.action?.()}>
+            <GlassMenuCheckboxItem key={key} className={ROW} value={key} label={entry.label} checked={!!entry.checked} disabled={entry.disabled} closeOnSelect onCheckedChange={() => entry.action?.()}>
               {icon}<span className="truncate">{entry.label}</span>
             </GlassMenuCheckboxItem>
           );
         }
         return (
-          <GlassMenuItem key={key} label={entry.label} disabled={entry.disabled} onSelect={() => entry.action?.()}>
+          <GlassMenuItem key={key} className={ROW} label={entry.label} disabled={entry.disabled} onSelect={() => entry.action?.()}>
             {icon}<span className="truncate">{entry.label}</span>
             {entry.shortcut && <GlassMenuShortcut>{entry.shortcut}</GlassMenuShortcut>}
           </GlassMenuItem>
@@ -331,13 +370,15 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
  * anchor (the menu bar's button, or the pointer), on the glass card the kit gives a surface that
  * has no glass button to grow out of. Its rows, checks, shortcuts and submenus are the kit's.
  */
-export function KitMenu({ items, open, onClose, anchor, label }: {
+export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', align = 'start' }: {
   items: readonly MenuEntry[];
   open: boolean;
   onClose: () => void;
   /** A CSS selector or element to drop from, or the viewport point to open at. */
   anchor: string | Element | { x: number; y: number };
   label?: string;
+  side?: 'top' | 'bottom';
+  align?: 'start' | 'center';
 }) {
   // The card takes its tone from what it lies on in the page (the menu bar here, not what shows
   // through); a macOS menu follows the appearance instead: white glass in light, black in dark.
@@ -348,9 +389,9 @@ export function KitMenu({ items, open, onClose, anchor, label }: {
       <Menu open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
         <MenuContent
           anchor={anchor}
-          side="bottom"
-          align="start"
-          sideOffset={typeof anchor === 'object' && 'x' in anchor ? 2 : 6}
+          side={side}
+          align={align}
+          sideOffset={side === 'top' ? 8 : typeof anchor === 'object' && 'x' in anchor ? 2 : 6}
           collisionPadding={8}
           aria-label={label}
           data-glass-skip=""
@@ -369,6 +410,7 @@ export function KitMenu({ items, open, onClose, anchor, label }: {
 /**
  * Select: the kit's GlassSelect. lok's dropdowns sit in toolbars and footers with no visible
  * label, so the kit's label is read out only; their groups come flattened (it has no headings).
+ * It lies on a window's flat panel, so it is tinted like the buttons, not clear.
  */
 export function KitSelect({ value, onValueChange, options, className: _className, disabled, title, 'aria-label': ariaLabel }: {
   value: string;
@@ -415,8 +457,9 @@ export function KitAlert({ title, message, cancel, confirm, onConfirm, onCancel 
           <GlassDialogTitle>{title}</GlassDialogTitle>
           <GlassDialogDescription>{message}</GlassDialogDescription>
           <GlassDialogFooter>
-            <GlassDialogClose>{cancel}</GlassDialogClose>
-            <GlassDialogClose variant="solid" onClick={() => { answered.current = true; onConfirm(); }}>{confirm}</GlassDialogClose>
+            {/* The blue button is the one Return presses and focus starts on: Cancel, as macOS does for a disruptive choice. */}
+            <GlassDialogClose variant="solid">{cancel}</GlassDialogClose>
+            <GlassDialogClose onClick={() => { answered.current = true; onConfirm(); }}>{confirm}</GlassDialogClose>
           </GlassDialogFooter>
         </GlassDialogContent>
       </GlassDialog>
@@ -472,11 +515,12 @@ export function KitLauncher({ groups, rank, onRun }: {
     }));
   return (
     <KitRoot className="contents">
-      {/* Spotlight follows the appearance; the field would take its tone from the dimmed page under it. */}
+      {/* Spotlight follows the appearance; the field would otherwise take its tone from the page under it. */}
       <div ref={root} className="glass-launcher" style={{ '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties}>
         <GlassSearch
           label="Search"
-          placeholder="Search apps and channels"
+          // It must fit the field: one too long flows through it in two copies.
+          placeholder={layer ? layer : 'Search'}
           layers={layers}
           arrive
           tempo="quick"

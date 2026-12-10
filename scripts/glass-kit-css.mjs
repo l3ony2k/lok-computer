@@ -111,7 +111,9 @@ function rewrite(css) {
     if (rule.selector === ':root, :host') rule.selector = ':root';
   });
   root.append(scoped);
-  return root.toString();
+  // v4's internal variables (and their global @property registrations) get their own prefix, so
+  // they can never meet lok's Tailwind v3 variables of the same names.
+  return root.toString().replace(/--tw-/g, '--lgtw-');
 }
 
 export function readStamp() {

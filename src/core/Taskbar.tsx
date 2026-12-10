@@ -18,7 +18,7 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
   const tasksRef = useRef<HTMLDivElement>(null);
   useScrollFade(tasksRef);
   useWheelScroll(tasksRef);
-  const [taskMenu, setTaskMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [taskMenu, setTaskMenu] = useState<{ id: string; x: number; y: number; dock?: boolean } | null>(null);
   const isClassic = layout === 'classic';
   // Glass: the task strip is a Dock, Liquid Glass UI's button group (src/themes/glass/kit.tsx).
   const kit = useGlassKit();
@@ -95,7 +95,7 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
             windows={windows}
             activeWindow={activeWindow}
             onSelect={handleTaskbarClick}
-            onMenu={(id, x, y) => setTaskMenu({ id, x, y })}
+            onMenu={(id, x, y) => setTaskMenu({ id, x, y, dock: true })}
           />
         ) : windows.map((window, index) => (
           <button
@@ -129,6 +129,8 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
         isOpen={taskMenu !== null && menuWindow !== undefined}
         position={taskMenu ?? { x: 0, y: 0 }}
         onClose={() => setTaskMenu(null)}
+        side={taskMenu?.dock ? 'top' : undefined}
+        align={taskMenu?.dock ? 'center' : undefined}
       />
     </div>
   );

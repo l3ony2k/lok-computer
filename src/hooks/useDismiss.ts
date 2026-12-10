@@ -40,7 +40,7 @@ export const useDismiss = (
       onDismiss('outside');
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onDismiss('escape');
+      if (event.key === 'Escape' && !event.defaultPrevented) onDismiss('escape');
     };
     if (watchPresses) document.addEventListener(pressEvent, onPress, capture);
     if (escape) document.addEventListener('keydown', onKeyDown);
