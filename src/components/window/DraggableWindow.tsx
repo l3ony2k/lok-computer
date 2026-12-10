@@ -12,6 +12,7 @@ import { generateShareUrl } from '@/config/routes';
 import { copyText } from '@/lib/clipboard';
 import { useWindowTransitions } from '@/hooks/useWindowTransitions';
 import { useTheme } from '@/hooks/useTheme';
+import { useGlassKit } from '@/lib/glassKit';
 import { pointerFromDragEvent, resolveSnapZone, snapZoneRect, tileAreaOf, type SnapRect, type SnapZone } from '@/lib/windowSnap';
 import { buildWindowMenu } from './windowMenu';
 import { forgetTabWidth, parseStackMembers, reportTabWidth, useStackTabOffset } from '@/lib/windowStacks';
@@ -49,6 +50,7 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
   } = useWindowActions();
   const { minimizeWithTransition, toggleShadeWithTransition } = useWindowTransitions();
   const { definition } = useTheme();
+  const glassKit = useGlassKit();
   // The palm layout shows one window at a time, each filling the screen.
   const fillsScreen = windowProps.maximized || definition.layout === 'palm';
   const [isInteracting, setIsInteracting] = useState(false);
@@ -456,9 +458,9 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
           </div>
 
           {/* Content area - with direct overflow styling */}
-          {/* Liquid Glass UI (the Glass theme) leaves `data-glass-skip` out of what its glass bends: a
-              window behind the front one shows only its plain panel there, never its own glass controls. */}
-          <div className="window-content-area flex-1 overflow-auto" style={{ position: 'relative' }} data-glass-skip={isActive ? undefined : ''}>
+          {/* Under Glass, Liquid Glass UI leaves `data-glass-skip` out of what its glass bends: a window
+              behind the front one shows only its plain panel there, never its own glass controls. */}
+          <div className="window-content-area flex-1 overflow-auto" style={{ position: 'relative' }} data-glass-skip={glassKit && !isActive ? '' : undefined}>
             <WindowErrorBoundary>
               <Suspense
                 fallback={

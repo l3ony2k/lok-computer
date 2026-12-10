@@ -36,12 +36,13 @@ import { isDivider, type MenuEntry } from '@/components/menu/menuModel';
 import { setToastBackend, type ToastBackend, type ToastButton } from '@/lib/toast';
 
 /**
- * A glass control's canvas (its body and shadow, drawn past the control) is no part of what the
- * glass beside it bends: the engine leaves out only a control's own canvas, so neighbouring
- * buttons each bent the other's body again, ghosts and drips around them. `data-glass-skip` is the
- * kit's own mark for "not in the picture"; every kit canvas gets it as it appears.
+ * A glass control (its tinted body, and its canvas drawn past it) is no part of what the glass
+ * beside it bends: the engine leaves out only the control itself, so neighbouring buttons each bent
+ * the other's body again, bumps, notches and drips around them. `data-glass-skip` is the kit's own
+ * mark for "not in the picture" (a control's own picture leaves it out anyway); every kit control
+ * and canvas gets it as it appears.
  */
-const GLASS_CANVAS = '.lg-kit canvas[aria-hidden]:not([data-glass-skip])';
+const GLASS_CANVAS = ':is(.lg-kit canvas[aria-hidden], .lg-kit [data-glass-host]):not([data-glass-skip])';
 function markGlassCanvases(root: ParentNode) {
   for (const canvas of root.querySelectorAll(GLASS_CANVAS)) canvas.setAttribute('data-glass-skip', '');
 }
@@ -257,7 +258,8 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
   const menuAt = (id: string, item: Element) => {
     // The menu stands above the Dock, centred on the item, as on a Mac.
     const rect = item.getBoundingClientRect();
-    onMenu(id, rect.left + rect.width / 2, rect.top);
+    const dock = item.closest('.glass-dock')?.getBoundingClientRect() ?? rect;
+    onMenu(id, rect.left + rect.width / 2, dock.top);
   };
   return (
     <KitRoot>
@@ -332,7 +334,9 @@ export function KitToaster() {
           title="Notifications"
           // A notification slides in; the page (the menu bar right above it) stays still.
           gather={false}
-          {...(reduced ? { tint: 1, blur: 0 } : {})} className="glass-toaster w-[min(22.5rem,calc(100vw-2rem))] text-neutral-900 dark:text-white"
+          // Frosted harder than the kit's default, so what is behind turns to colour, not shapes.
+          {...(reduced ? { tint: 1, blur: 0 } : { blur: 18 })}
+          className="glass-toaster w-[min(22.5rem,calc(100vw-2rem))] text-neutral-900 dark:text-white"
         />
       </span>
     </KitRoot>
@@ -351,6 +355,7 @@ const ROW = 'h-7! rounded-[10px]! px-2.5! gap-2!';
 
 function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
   const choices = items.some((entry) => !isDivider(entry) && entry.checked !== undefined);
+  const reduced = useReducedTransparency();
   // Once any row has an icon, every row keeps its column, so the words line up.
   const iconColumn = items.some((entry) => !isDivider(entry) && entry.icon);
   return (
@@ -363,7 +368,11 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
           return (
             <GlassMenuSub key={key}>
               <GlassMenuSubTrigger disabled={entry.disabled} className={ROW}>{icon}<span className="truncate">{entry.label}</span></GlassMenuSubTrigger>
-              <GlassMenuSubContent className="[--list-height:var(--available-height)]">
+              <GlassMenuSubContent
+                className="[--list-height:var(--available-height)]"
+                // Reduced transparency: the submenu's card solid too (the kit's own card, at full tint).
+                {...(reduced ? { render: <GlassCard {...SURFACE_CARD} tint={1} blur={0} className={`${MENU_SURFACE} [--list-height:var(--available-height)]`} /> } : {})}
+              >
                 {/* Never the card itself (its glass is drawn past its box): a long list scrolls inside it. */}
                 <div className={MENU_LIST}>
                   <KitMenuEntries items={entry.subItems} />
