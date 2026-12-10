@@ -40,6 +40,8 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Segmented } from "@/components/ui/Segmented";
 import { WindowLayout } from "@/components/window/WindowLayout";
 import { RetroButton } from "@/components/ui/RetroButton";
+import { Toggle } from "@/components/ui/Toggle";
+import { RangeInput } from "@/components/ui/RangeInput";
 import { toast } from "sonner";
 import { copyText } from "@/lib/clipboard";
 import {
@@ -136,13 +138,7 @@ const RangeSetting = ({
 }) => (
   <label className="config-range-setting">
     <span>{label}: {value}{suffix}</span>
-    <input
-      type="range"
-      min={min}
-      max={max}
-      value={value}
-      onChange={(event) => onChange(Number.parseInt(event.target.value, 10))}
-    />
+    <RangeInput min={min} max={max} value={value} onChange={onChange} />
   </label>
 );
 
@@ -420,22 +416,12 @@ export const ConfigApp: React.FC<ConfigAppProps> = ({ initialCategory, focusSett
                   ]}
                   onChange={(iconSize) => updateDesktop({ iconSize })}
                 />
-                <label className="config-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={desktop.showIcons}
-                    onChange={(event) => updateDesktop({ showIcons: event.target.checked })}
-                  />
-                  Show desktop icons
-                </label>
-                <label className="config-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={desktop.snapToGrid}
-                    onChange={(event) => updateDesktop({ snapToGrid: event.target.checked })}
-                  />
-                  Snap to grid
-                </label>
+                <Toggle className="config-checkbox-row" checked={desktop.showIcons} onChange={(checked) => updateDesktop({ showIcons: checked })}>
+Show desktop icons
+</Toggle>
+                <Toggle className="config-checkbox-row" checked={desktop.snapToGrid} onChange={(checked) => updateDesktop({ snapToGrid: checked })}>
+Snap to grid
+</Toggle>
                 <div className="config-action-stack">
                   <RetroButton onClick={() => window.dispatchEvent(new Event(DESKTOP_ICON_ORDER_RESET_EVENT))}>
                     <LayoutGrid className="h-4 w-4" /> Tidy up
@@ -452,14 +438,9 @@ export const ConfigApp: React.FC<ConfigAppProps> = ({ initialCategory, focusSett
           {activeCategory === "effect" && (
             <div className="config-category-content">
               <ConfigSection title="Oneko" icon={Cat}>
-                <label className="config-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={settings.oneko?.enabled ?? false}
-                    onChange={(event) => updateOneko({ enabled: event.target.checked })}
-                  />
-                  Enable cursor follower
-                </label>
+                <Toggle className="config-checkbox-row" checked={settings.oneko?.enabled ?? false} onChange={(checked) => updateOneko({ enabled: checked })}>
+Enable cursor follower
+</Toggle>
 
                 <RangeSetting
                   label="Speed"
@@ -495,14 +476,9 @@ export const ConfigApp: React.FC<ConfigAppProps> = ({ initialCategory, focusSett
               </ConfigSection>
 
               <ConfigSection title="CRT" icon={Monitor}>
-                <label className="config-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={crt.enabled}
-                    onChange={(event) => updateCrt({ enabled: event.target.checked })}
-                  />
-                  Enable CRT effect
-                </label>
+                <Toggle className="config-checkbox-row" checked={crt.enabled} onChange={(checked) => updateCrt({ enabled: checked })}>
+Enable CRT effect
+</Toggle>
 
                 <RangeSetting label="Scanlines" value={crt.scanlines} onChange={(scanlines) => updateCrt({ scanlines })} />
                 <RangeSetting label="Flicker" value={crt.flicker} onChange={(flicker) => updateCrt({ flicker })} />
@@ -539,16 +515,11 @@ export const ConfigApp: React.FC<ConfigAppProps> = ({ initialCategory, focusSett
           {activeCategory === "debug" && (
             <div className="config-category-content">
               <ConfigSection title="Debug tools" icon={Bug}>
-                <label className="config-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={settings.debug?.verboseCacheLogging ?? false}
-                    onChange={(event) => updateSetting("debug", {
-                      verboseCacheLogging: event.target.checked,
-                    })}
-                  />
-                  Verbose cache logging
-                </label>
+                <Toggle className="config-checkbox-row" checked={settings.debug?.verboseCacheLogging ?? false} onChange={(checked) => updateSetting("debug", {
+                      verboseCacheLogging: checked,
+                    })}>
+Verbose cache logging
+</Toggle>
                 <div className="config-debug-actions">
                   <RetroButton onClick={() => toast("Test notification", { description: "Toast rendering is working." })}>
                     <Bell className="h-4 w-4" /> Test notification

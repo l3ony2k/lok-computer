@@ -429,9 +429,10 @@ export function GlassReveal({ word, shown, keep = false, children }: { word: Rea
       <span className="inline-flex items-center">
         {children}
         {/* (Until the word is measured it is as wide as it is, or not there: right from the first paint.) */}
+        {/* (`interpolate-size: numeric-only`: once measured, the width goes from `auto` to a number. On a page that sets `interpolate-size: allow-keywords` that is a transition, from the whole word to none: a closed button opened and shut by itself as the page loaded.) */}
         <span
           aria-hidden={!shown}
-          className={`block overflow-hidden transition-[width,opacity] ${GLASS_REVEAL}`}
+          className={`block overflow-hidden [interpolate-size:numeric-only] transition-[width,opacity] ${GLASS_REVEAL}`}
           style={wide ? { width: `calc(${wide.word}px * ${open})`, opacity: open } : { maxWidth: `calc(999px * ${open})`, opacity: open }}
         >
           {/* (The space between the icon and the word is the word's own, so it opens with it: `--glass-gap`, else half an em.) */}
@@ -446,7 +447,7 @@ export function GlassReveal({ word, shown, keep = false, children }: { word: Rea
   const unseen = wide || shown ? '' : 'w-0'
   const fade = `col-start-1 row-start-1 transition-opacity ${GLASS_REVEAL}`
   return (
-    <span className={`relative grid items-center overflow-hidden transition-[width] ${GLASS_REVEAL}`} style={{ width: wide && (shown ? wide.word : wide.icon) }}>
+    <span className={`relative grid items-center overflow-hidden [interpolate-size:numeric-only] transition-[width] ${GLASS_REVEAL}`} style={{ width: wide && (shown ? wide.word : wide.icon) }}>
       <span aria-hidden={!shown} className={`block ${fade} ${unseen}`} style={{ opacity: shown ? 1 : 0 }}>
         <span ref={text} className="block w-max whitespace-nowrap">
           {word}
@@ -492,20 +493,13 @@ export function followGlass(root: Element) {
   })
 }
 
-/**
- * Injects GLASS_CSS once. lok patch (the only one in this folder): upstream renders
- * `<style href precedence>`, which React 19 hoists and dedupes; lok runs React 18, which
- * would print one copy per glass surface, so the sheet goes into <head> once instead.
- */
+/** Injects GLASS_CSS once (React 19 hoists and dedupes `<style href precedence>`). */
 export function GlassStyles() {
-  useLayoutEffect(() => {
-    if (document.getElementById('liquid-glass-styles')) return
-    const style = document.createElement('style')
-    style.id = 'liquid-glass-styles'
-    style.textContent = GLASS_CSS
-    document.head.appendChild(style)
-  }, [])
-  return null
+  return (
+    <style href="liquid-glass" precedence="default">
+      {GLASS_CSS}
+    </style>
+  )
 }
 
 export function GlassLayer({

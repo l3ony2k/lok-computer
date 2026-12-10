@@ -5,6 +5,7 @@ import { THEMES, type Appearance, type ThemeId } from "@/lib/theme";
 import { AppearancePicker, ThemePicker } from "@/components/system/ThemePicker";
 import { CustomIcon } from "@/components/window/CustomIcon";
 import { RetroButton } from "@/components/ui/RetroButton";
+import { RangeInput } from "@/components/ui/RangeInput";
 import { DEFAULT_CRT_SETTINGS, type CrtSettings, type OnekoSettings } from "@/hooks/useUserSettings";
 import onekoDefault from "@/assets/oneko.gif";
 import onekoDark from "@/assets/oneko-dark.gif";
@@ -131,7 +132,7 @@ export const OutOfBoxExperience = ({
 
                 <label className="oobe-range-setting">
                   <span>Speed <output>{onekoSpeed}</output></span>
-                  <input type="range" min={1} max={20} value={onekoSpeed} onChange={(event) => setOnekoSpeed(Number(event.target.value))} />
+                  <RangeInput min={1} max={20} value={onekoSpeed} onChange={setOnekoSpeed} />
                 </label>
 
                 <div className="oobe-oneko-options" role="group" aria-label="Cursor cat color">
@@ -183,7 +184,7 @@ export const OutOfBoxExperience = ({
                 ]).map((setting) => (
                   <label className="oobe-range-setting" key={setting.label}>
                     <span>{setting.label} <output>{setting.value}%</output></span>
-                    <input type="range" min={0} max={100} value={setting.value} disabled={!crtEnabled} onChange={(event) => setting.setValue(Number(event.target.value))} />
+                    <RangeInput min={0} max={100} value={setting.value} disabled={!crtEnabled} onChange={setting.setValue} />
                   </label>
                 ))}
               </section>

@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Index from "./pages/Index";
 import { UserSettingsProvider } from "./hooks/useUserSettings";
 import { ThemeProvider } from "./hooks/useTheme";
+import { GlassKitProvider } from "./lib/glassKit";
 import { isOfflineError, onCacheRevalidated } from "./lib/cachedRequest";
 
 const queryClient = new QueryClient({
@@ -32,10 +33,12 @@ onCacheRevalidated(() => {
 const App = () => (
   <UserSettingsProvider>
     <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <Toaster position="top-center" />
-        <Index />
-      </QueryClientProvider>
+      <GlassKitProvider>
+        <QueryClientProvider client={queryClient}>
+          <Toaster position="top-center" />
+          <Index />
+        </QueryClientProvider>
+      </GlassKitProvider>
     </ThemeProvider>
   </UserSettingsProvider>
 );

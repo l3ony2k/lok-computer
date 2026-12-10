@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, KeyboardEvent } from "react";
 import { WindowLayout } from "@/components/window/WindowLayout";
 import { RetroButton } from "@/components/ui/RetroButton";
+import { ControlGroup } from "@/components/ui/ControlGroup";
 import { BROWSER_BOOKMARKS } from "@/config/site";
 
 
@@ -94,7 +95,7 @@ export const WebBrowser: React.FC<WebBrowserProps> = ({ initialUrl = "https://lo
         <div className="app-toolbar-stack">
           {/* URL Bar */}
           <div className="app-toolbar-row browser-address-row">
-            <div className="app-control-group">
+            <ControlGroup label="Navigation">
               <RetroButton
                 onClick={goBack}
                 disabled={historyIndex === 0}
@@ -121,7 +122,7 @@ export const WebBrowser: React.FC<WebBrowserProps> = ({ initialUrl = "https://lo
               >
                 <RefreshIcon className={isLoading ? "animate-spin" : ""} />
               </RetroButton>
-            </div>
+            </ControlGroup>
             <div className="app-joined-control browser-address-group">
               <input
                 type="text"

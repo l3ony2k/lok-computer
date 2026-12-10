@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { Glob } from 'bun';
+import { isVendored } from './vendored';
 
 /**
  * The page's stacking order is the `--z-*` scale at the top of src/index.css.
@@ -14,6 +15,7 @@ const LOCAL_MAX = 10;
 const scan = async (pattern: string, rules: RegExp[]) => {
   const offenders: string[] = [];
   for await (const file of new Glob(pattern).scan({ cwd: process.cwd() })) {
+    if (isVendored(file)) continue;
     if (/\.test\.tsx?$/.test(file)) continue;
     const lines = (await Bun.file(file).text()).split('\n');
     lines.forEach((line, index) => {
@@ -49,6 +51,7 @@ describe('z-index scale', () => {
 
     const unknown: string[] = [];
     for await (const file of new Glob('src/**/*.{css,ts,tsx}').scan({ cwd: process.cwd() })) {
+      if (isVendored(file)) continue;
       const text = await Bun.file(file).text();
       for (const match of text.matchAll(/var\((--z-[\w-]+)\)/g)) {
         if (!names.includes(match[1])) unknown.push(`${file}: ${match[1]}`);

@@ -3,6 +3,7 @@ import { useResizeObserver } from '@/hooks/useResizeObserver';
 import { RetroButton } from '@/components/ui/RetroButton';
 import { cn } from '@/lib/utils';
 import { tabRows } from '@/lib/tabRows';
+import { useGlassKit } from '@/lib/glassKit';
 
 export interface TabStripTab<T extends string> {
   id: T;
@@ -31,6 +32,7 @@ export const TabStrip = <T extends string>({ tabs, selected, onSelect, label, cl
   const selectedIndex = Math.max(0, tabs.findIndex((tab) => tab.id === selected));
   const count = tabs.length;
   const [rows, setRows] = useState<number[][]>(() => [tabs.map((_, index) => index)]);
+  const kit = useGlassKit();
 
   useResizeObserver(barRef, (bar) => {
     const px = (value: string) => parseFloat(value) || 0;
@@ -45,6 +47,15 @@ export const TabStrip = <T extends string>({ tabs, selected, onSelect, label, cl
     const next = tabRows(widths, available, px(style.columnGap), selectedIndex);
     setRows((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
   }, [selectedIndex, count], { layout: true, also: () => tabRefs.current.slice(0, count) });
+
+  // Glass: one segmented control (as macOS draws a window's tabs), scrolling sideways when long.
+  if (kit) {
+    return (
+      <div className={cn('glass-tab-strip sticky top-0', className)}>
+        <kit.KitTabs label={label} value={selected} options={tabs} onChange={onSelect} />
+      </div>
+    );
+  }
 
   return (
     <div ref={barRef} className={cn('app-toolbar-row app-tab-bar app-tab-strip sticky top-0', className)} role="tablist" aria-label={label} data-rows={rows.length}>

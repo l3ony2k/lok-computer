@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, FolderOpen } from 'lucide-react';
 import { WindowLayout } from '@/components/window/WindowLayout';
 import { RetroButton } from '@/components/ui/RetroButton';
+import { ControlGroup } from '@/components/ui/ControlGroup';
 import { FEATURED_CHANNELS, imageChannelLabel, isImageChannel } from '@/config/channels';
 import { useUserChannels } from '@/hooks/useUserChannels';
 import {
@@ -612,7 +613,7 @@ export const ImageViewerApp: React.FC<ImageViewerAppProps> = ({
           </div>
           <div className="app-toolbar-row justify-between">
             {/* Zoom controls group - no gaps */}
-            <div className="app-control-group">
+            <ControlGroup label="Zoom">
               <RetroButton size="sm" onClick={handleZoomOut} title="Zoom Out (-)">
                 −
               </RetroButton>
@@ -625,9 +626,9 @@ export const ImageViewerApp: React.FC<ImageViewerAppProps> = ({
               <RetroButton size="sm" onClick={handleReset} title="Reset to 100% (actual size)">
                 1:1
               </RetroButton>
-            </div>
+            </ControlGroup>
             {isGallery && gallery && (
-              <div className="app-control-group" aria-label="Gallery">
+              <ControlGroup label="Gallery">
                 <RetroButton size="sm" onClick={() => step(-1)} title="Previous image (←)" aria-label="Previous image">
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </RetroButton>
@@ -637,17 +638,17 @@ export const ImageViewerApp: React.FC<ImageViewerAppProps> = ({
                 <RetroButton size="sm" onClick={() => step(1)} title="Next image (→)" aria-label="Next image">
                   <ChevronRight className="h-3.5 w-3.5" />
                 </RetroButton>
-              </div>
+              </ControlGroup>
             )}
             {/* Fit controls group - aligned right */}
-            <div className="app-control-group">
+            <ControlGroup label="Fit">
               <RetroButton size="sm" onClick={handleFitWidth} title="Fit Width to Window">
                 ↔ W
               </RetroButton>
               <RetroButton size="sm" onClick={handleFitHeight} title="Fit Height to Window">
                 ↕ H
               </RetroButton>
-            </div>
+            </ControlGroup>
           </div>
         </div>
       }

@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { RetroButton } from '@/components/ui/RetroButton';
 import { cn } from '@/lib/utils';
+import { useGlassKit } from '@/lib/glassKit';
 
 export interface SegmentedOption<T extends string> {
   id: T;
@@ -38,6 +39,7 @@ export const Segmented = <T extends string>({
   title,
 }: SegmentedProps<T>) => {
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const kit = useGlassKit();
   const enabled = options.map((option, index) => (option.disabled ? -1 : index)).filter((index) => index >= 0);
   const checkedIndex = options.findIndex((option) => option.id === value && !option.disabled);
   const focusIndex = checkedIndex >= 0 ? checkedIndex : enabled[0] ?? -1;
@@ -74,6 +76,9 @@ export const Segmented = <T extends string>({
     buttonRefs.current[next]?.focus({ preventScroll: true });
     choose(next);
   };
+
+  // Glass: Liquid Glass UI's segmented control, its selection a travelling lens.
+  if (kit) return <kit.KitTabs label={label} value={value} options={options} onChange={onChange} className={className} />;
 
   return (
     <div

@@ -21,6 +21,8 @@ import {
 import { toast } from 'sonner';
 import { WindowLayout } from '@/components/window/WindowLayout';
 import { RetroButton } from '@/components/ui/RetroButton';
+import { ControlGroup } from '@/components/ui/ControlGroup';
+import { RangeInput } from '@/components/ui/RangeInput';
 import { usePersistedState } from '@/hooks/useStorage';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { scrollIntoViewWithin } from '@/lib/utils';
@@ -715,7 +717,7 @@ export const MediaPlayerApp: React.FC<MediaPlayerAppProps> = ({ request, onProps
               <span className="app-readout media-player-time">{formatMediaTime(duration)}</span>
             </div>
             <div className="app-footer-row media-player-transport-row">
-              <div className="app-control-group">
+              <ControlGroup label="Transport">
                 <RetroButton size="sm" title="Previous (P)" aria-label="Previous" onClick={() => step(-1)} disabled={!playlist.length}>
                   <SkipBack className="h-3.5 w-3.5" />
                 </RetroButton>
@@ -735,8 +737,8 @@ export const MediaPlayerApp: React.FC<MediaPlayerAppProps> = ({ request, onProps
                 <RetroButton size="sm" title="Next (N)" aria-label="Next" onClick={() => step(1)} disabled={!playlist.length}>
                   <SkipForward className="h-3.5 w-3.5" />
                 </RetroButton>
-              </div>
-              <div className="app-control-group">
+              </ControlGroup>
+              <ControlGroup label="Playback order">
                 <RetroButton
                   size="sm"
                   active={repeat !== 'off'}
@@ -756,7 +758,7 @@ export const MediaPlayerApp: React.FC<MediaPlayerAppProps> = ({ request, onProps
                 >
                   <Shuffle className="h-3.5 w-3.5" />
                 </RetroButton>
-              </div>
+              </ControlGroup>
               <span className="media-player-spacer" />
               <RetroButton size="sm" className="media-player-rate" title="Playback speed" onClick={cycleRate}>
                 {rate.toFixed(rate % 1 === 0 ? 1 : 2)}×
@@ -770,19 +772,18 @@ export const MediaPlayerApp: React.FC<MediaPlayerAppProps> = ({ request, onProps
                 >
                   <VolumeIcon className="h-3.5 w-3.5" />
                 </RetroButton>
-                <input
-                  type="range"
+                <RangeInput
                   min={0}
                   max={1}
                   step={0.01}
                   value={muted ? 0 : volume}
-                  onChange={(event) => updateState({ volume: Number(event.target.value), muted: false })}
+                  onChange={(next) => updateState({ volume: next, muted: false })}
                   aria-label="Volume"
                   className="media-player-volume-slider"
                   style={{ '--media-progress': `${(muted ? 0 : volume) * 100}%` } as React.CSSProperties}
                 />
               </div>
-              <div className="app-control-group media-player-view-controls">
+              <ControlGroup label="View" className="media-player-view-controls">
                 {current?.kind === 'video' && document.pictureInPictureEnabled && (
                   <RetroButton size="sm" title="Picture in picture" aria-label="Picture in picture" onClick={togglePictureInPicture}>
                     <PictureInPicture2 className="h-3.5 w-3.5" />
@@ -801,7 +802,7 @@ export const MediaPlayerApp: React.FC<MediaPlayerAppProps> = ({ request, onProps
                 >
                   <ListMusic className="h-3.5 w-3.5" />
                 </RetroButton>
-              </div>
+              </ControlGroup>
             </div>
           </div>
         )}

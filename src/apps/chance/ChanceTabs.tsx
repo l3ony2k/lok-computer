@@ -3,6 +3,7 @@ import { useResizeObserver } from '@/hooks/useResizeObserver';
 import { Minus, Plus } from 'lucide-react';
 import { RetroButton } from '@/components/ui/RetroButton';
 import { Segmented } from '@/components/ui/Segmented';
+import { Toggle } from '@/components/ui/Toggle';
 import { AskLine, ChanceTable, TableItem } from './ChanceTable';
 import { CoinView } from './CoinView';
 import { DieView } from './DieView';
@@ -247,10 +248,9 @@ export const CardsTab = ({ table }: { table: ReturnType<typeof useCardTable> }) 
             <DeckView ref={table.deckRef} remaining={deck.length} />
             <span className="chance-deck-count">{deck.length} left</span>
             <RetroButton size="sm" className="chance-deck-control" onClick={table.shuffleDeck}>Shuffle</RetroButton>
-            <label className="chance-toggle chance-deck-control">
-              <input type="checkbox" checked={table.jokers} onChange={(event) => table.setJokers(event.target.checked)} />
-              <span>Jokers</span>
-            </label>
+            <Toggle className="chance-toggle chance-deck-control" kind="checkbox" checked={table.jokers} onChange={(checked) => table.setJokers(checked)}>
+<span>Jokers</span>
+</Toggle>
           </div>
           {/* Dashed slots, as many as the next draw needs: dealt cards land on them and the deck never shifts. */}
           <div

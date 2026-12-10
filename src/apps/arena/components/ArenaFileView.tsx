@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArenaChannel, ArenaItem } from "@/types/arena";
 import { WindowLayout } from "@/components/window/WindowLayout";
 import { RetroButton } from "@/components/ui/RetroButton";
+import { Toggle } from "@/components/ui/Toggle";
 import { Select } from '@/components/ui/Select';
 import { useDismiss } from "@/hooks/useDismiss";
 import { getOverlayBounds, getOverlayRoot, toOverlayPoint } from "@/lib/overlayRoot";
@@ -464,19 +465,19 @@ const ArenaFileToolbar = ({ items, state, onStateChange }: {
       {filterOpen && createPortal(
         <div ref={filterMenuRef} className="menu-surface arena-file-filter-menu" role="menu">
           {availableTypes.map((type) => (
-            <label key={type}>
-              <input
-                type="checkbox"
-                checked={state.types.includes(type)}
-                onChange={(event) => onStateChange({
-                  ...state,
-                  types: event.target.checked
-                    ? [...state.types, type]
-                    : state.types.filter((activeType) => activeType !== type),
-                })}
-              />
+            <Toggle
+              key={type}
+              kind="checkbox"
+              checked={state.types.includes(type)}
+              onChange={(checked) => onStateChange({
+                ...state,
+                types: checked
+                  ? [...state.types, type]
+                  : state.types.filter((activeType) => activeType !== type),
+              })}
+            >
               {type}
-            </label>
+            </Toggle>
           ))}
         </div>,
         getOverlayRoot()
