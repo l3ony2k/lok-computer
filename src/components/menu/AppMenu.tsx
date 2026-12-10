@@ -21,7 +21,7 @@ export const AppMenu: React.FC<AppMenuProps> = ({ items, isOpen, placement = 'to
   const kit = useGlassKit();
   // The scrim below catches outside presses; Escape closes it too.
   useDismiss(isOpen && !kit, onClose);
-  if (kit) return <kit.KitMenu items={items} open={isOpen} onClose={onClose} anchor=".system-menu-button" label="lok.computer" />;
+  if (kit) return <kit.KitMenu items={items} open={isOpen} onClose={onClose} anchor=".system-menu-button" label="lok.computer" keepMounted />;
   if (!isOpen) return null;
 
   const handleOutsideClick = (event: React.MouseEvent) => {

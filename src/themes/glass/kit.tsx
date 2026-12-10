@@ -509,7 +509,7 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
  * anchor (the menu bar's button, or the pointer), on the glass card the kit gives a surface that
  * has no glass button to grow out of. Its rows, checks, shortcuts and submenus are the kit's.
  */
-export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', align = 'start' }: {
+export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', align = 'start', keepMounted = false }: {
   items: readonly MenuEntry[];
   open: boolean;
   onClose: () => void;
@@ -518,6 +518,8 @@ export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', 
   label?: string;
   side?: 'top' | 'bottom';
   align?: 'start' | 'center';
+  /** Stay in the page, hidden, while closed (the system menu): its glass is measured once, not on every open. */
+  keepMounted?: boolean;
 }) {
   // The card takes its tone from what it lies on in the page (the menu bar here, not what shows
   // through); a macOS menu follows the appearance instead: white glass in light, black in dark.
@@ -535,6 +537,7 @@ export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', 
           align={align}
           sideOffset={side === 'top' ? 8 : typeof anchor === 'object' && 'x' in anchor ? 2 : 6}
           collisionPadding={8}
+          keepMounted={keepMounted}
           aria-label={label}
           data-glass-skip=""
           className="glass-menu"

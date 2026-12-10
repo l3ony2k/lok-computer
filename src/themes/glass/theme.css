@@ -1549,3 +1549,11 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-tab-strip {
 html[data-theme="glass"][data-layout]:not(#_) .draggable-window .window-content-area.overflow-auto {
     overflow-x: hidden;
 }
+
+/*
+ * A minimized window is only hidden (visibility), so its glass controls still count as on screen
+ * and the kit's engine walks them on every pointer move. Skipping its content takes them out.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-minimized .window-content-area {
+    content-visibility: hidden;
+}
