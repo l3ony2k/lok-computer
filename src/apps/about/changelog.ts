@@ -22,6 +22,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Its controls are Liquid Glass UI’s own: buttons, segmented controls and tabs, switches, sliders, dropdowns, menus, the Dock, the launcher, alerts and notifications are real liquid glass that bends what lies behind it.',
       'Point at a Dock item for its window’s name; the first item opens the launcher, whose kinds of result bud off the empty field as droplets.',
       'Glass honours reduced transparency and reduced motion, and has its own screen for when you type rm -rf /.',
+      'Glass stays smooth with many windows open: controls in windows no longer redraw on every mouse move.',
+      'A share link opens its windows on top of the ones you had, and reloading it reuses them instead of adding copies.',
       'Under the hood: lok now runs on React 19.',
     ],
   },
