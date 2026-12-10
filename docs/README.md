@@ -19,7 +19,7 @@ Welcome to the developer documentation for **lok.computer** - a retro-inspired w
 
 | Technology | Purpose |
 |------------|---------|
-| React 18 | UI framework |
+| React 19 | UI framework |
 | TypeScript | Type safety |
 | Vite | Build tool & dev server |
 | Tailwind CSS | Utility-first styling |

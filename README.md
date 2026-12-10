@@ -202,7 +202,7 @@ Bug reports and small fixes are welcome; please open an issue before anything la
 
 ## Credits
 
-The theme skins are built on [98.css](https://github.com/jdan/98.css), [XP.css](https://github.com/botoxparty/XP.css), [7.css](https://github.com/khang-nd/7.css), [system.css](https://github.com/sakofchit/system.css), [TuiCss](https://github.com/vinibiavatti1/TuiCss), [BOOTSTRA.386](https://github.com/kristopolous/BOOTSTRA.386), [cs16.css](https://github.com/ekmas/cs16.css) and beos-css; Glass draws its Dock with [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)'s WebGL engine. [NOTICE.md](NOTICE.md) lists every third-party library, font, image and trademark in the repository with its owner and licence.
+The theme skins are built on [98.css](https://github.com/jdan/98.css), [XP.css](https://github.com/botoxparty/XP.css), [7.css](https://github.com/khang-nd/7.css), [system.css](https://github.com/sakofchit/system.css), [TuiCss](https://github.com/vinibiavatti1/TuiCss), [BOOTSTRA.386](https://github.com/kristopolous/BOOTSTRA.386), [cs16.css](https://github.com/ekmas/cs16.css) and beos-css; Glass is drawn with [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)'s components. [NOTICE.md](NOTICE.md) lists every third-party library, font, image and trademark in the repository with its owner and licence.
 
 ## License
 

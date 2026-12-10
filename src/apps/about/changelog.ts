@@ -15,14 +15,14 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '3.5.0',
-    date: '2026-12-08',
+    date: '2026-12-10',
     title: 'Glass',
     notes: [
-      'A new theme, Glass: a modern Mac in light and dark, with a translucent menu bar, traffic-light windows, capsule controls and glass menus.',
-      'Its glass refracts: the menu bar, the Dock, menus, the launcher, alerts and toasts bend and light whatever lies beneath their rims, as real glass does. Windows pass under the Dock, which bends them too.',
-      'Point at a Dock icon for its name; the first item opens every app. Where the browser cannot refract the page, the Dock is drawn in WebGL by Liquid Glass UI instead.',
-      'Choice rows and tabs become segmented controls, lists select like Finder, and Glass honours reduced transparency and reduced motion.',
-      'A new wallpaper made for Glass, and its own screen for when you type rm -rf /.',
+      'A new theme, Glass: a modern Mac in light and dark, with a menu bar, traffic-light windows, a Dock and its own wallpaper.',
+      'Its controls are Liquid Glass UI’s own: buttons, segmented controls and tabs, switches, sliders, dropdowns, menus, the Dock, the launcher, alerts and notifications are real liquid glass that bends what lies behind it.',
+      'Point at a Dock item for its window’s name; the first item opens the launcher, whose kinds of result bud off the empty field as droplets.',
+      'Glass honours reduced transparency and reduced motion, and has its own screen for when you type rm -rf /.',
+      'Under the hood: lok now runs on React 19.',
     ],
   },
   {

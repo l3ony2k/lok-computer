@@ -30,7 +30,7 @@ The skins in `src/themes/` adapt styles, glyphs and values from these projects. 
 | 386 | [BOOTSTRA.386](https://github.com/kristopolous/BOOTSTRA.386) by Chris McKenzie | Apache-2.0 | `src/themes/386/LICENSE` |
 | CS 1.6 | [cs16.css](https://github.com/ekmas/cs16.css) by Samuel Breznjak | MIT | `src/themes/cs16/LICENSE` |
 | BeOS | [beos-css](https://beta.mtechnic.me/) by mtechnic | not stated | — |
-| Glass | [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) by Bilal Abdullah Gürşen: its WebGL2 engine (`engine.ts`, `dom-snapshot.ts`, `glass-layer.tsx`) is vendored in `src/themes/glass/liquid-glass/` as published, except that `GlassStyles` injects its sheet once for React 18; the Dock is drawn with it and the CSS glass follows its fallback look | MIT | `src/themes/glass/liquid-glass/LICENSE` |
+| Glass | [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) by Bilal Abdullah Gürşen: the whole kit (its WebGL2 engine and components) is vendored verbatim in `src/themes/glass/liquid-glass/`; `src/themes/glass/kit.css` is its classes compiled with Tailwind CSS v4 | MIT | `src/themes/glass/liquid-glass/LICENSE` |
 
 ### Fonts
 
