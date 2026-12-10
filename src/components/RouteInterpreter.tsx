@@ -9,7 +9,8 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { useWindowState } from '@/hooks/useWindowManager';
+import { useWindowActions, useWindowState } from '@/hooks/useWindowManager';
+import { findRouteWindow } from '@/lib/routeWindowMatch';
 import { useApplicationLauncher } from '@/hooks/useApplicationLauncher';
 import { matchRoute, parseWindowSpec, type RouteConfig } from '@/config/routes';
 import { THEME_QUERY_PARAM } from '@/lib/theme';
@@ -22,19 +23,30 @@ const resetUrl = () => {
 };
 
 export const RouteInterpreter = () => {
-  const { isSessionRestored } = useWindowState();
+  const { isSessionRestored, windows } = useWindowState();
+  const { focusWindow } = useWindowActions();
   const openApplication = useApplicationLauncher();
   const hasProcessed = useRef(false);
+  // Read once, when the link is processed: the windows the restored session holds.
+  const windowsRef = useRef(windows);
+  windowsRef.current = windows;
 
   useEffect(() => {
     // Only process once, and only after session is restored. The guard is set
     // first: opening windows changes the context value, which re-runs this effect.
     if (!isSessionRestored || hasProcessed.current) return;
     hasProcessed.current = true;
+    const restored = windowsRef.current;
 
     const openWindow = (route: RouteConfig, params: Record<string, string>, query: URLSearchParams) => {
       const props = route.extractProps(params, query);
       const title = route.getTitle(props);
+      // Reloading a share link focuses the window it opened last time rather than adding a copy.
+      const existing = findRouteWindow(restored, route.componentType, props);
+      if (existing) {
+        focusWindow(existing.id);
+        return;
+      }
       if (openApplication(route.componentType, { title, props })) {
         console.info(`[RouteInterpreter] Opened window: ${title} (${route.componentType})`);
       }
@@ -74,7 +86,7 @@ export const RouteInterpreter = () => {
     if (pathname !== '/') console.warn(`[RouteInterpreter] No matching route for path: ${pathname}`);
     // A shared `/?theme=` link has already been applied by the theme engine.
     if (searchParams.has(THEME_QUERY_PARAM)) resetUrl();
-  }, [isSessionRestored, openApplication]);
+  }, [isSessionRestored, openApplication, focusWindow]);
 
   return null;
 };

@@ -355,14 +355,16 @@ export const useWindowManagerController = (): WindowManagerController => {
   const addWindow = useCallback((window: WindowInput) => {
     windowIdCounter += 1;
     const id = `window-${Date.now()}-${windowIdCounter}`;
-    const newZIndex = nextZIndex();
 
+    // The number is taken inside the updater, like focusWindow's: updaters run in
+    // call order, so a window added after a focus in the same tick lands above it
+    // (an `/open?w=` link focuses restored windows and adds new ones together).
     setWindows((prev) => [
       ...prev,
       {
         ...window,
         id,
-        zIndex: newZIndex,
+        zIndex: nextZIndex(),
         minimized: false,
         maximized: false,
         wasMaximized: false,
