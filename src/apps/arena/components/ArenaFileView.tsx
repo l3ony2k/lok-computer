@@ -5,6 +5,9 @@ import { WindowLayout } from "@/components/window/WindowLayout";
 import { RetroButton } from "@/components/ui/RetroButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { Select } from '@/components/ui/Select';
+import { Segmented } from "@/components/ui/Segmented";
+import { useGlassKit } from "@/lib/glassKit";
+import { ArrowDown, ArrowUp, LayoutGrid, List } from "lucide-react";
 import { useDismiss } from "@/hooks/useDismiss";
 import { getOverlayBounds, getOverlayRoot, toOverlayPoint } from "@/lib/overlayRoot";
 import { chooseVerticalSide, clampSpan, verticalOffset } from "@/lib/overlayPlacement";
@@ -416,6 +419,8 @@ const ArenaFileToolbar = ({ items, state, onStateChange }: {
   const filterMenuRef = useRef<HTMLDivElement>(null);
   const availableTypes = useMemo(() => Array.from(new Set(items.map((item) => item.kind))).sort(), [items]);
   const activeSize = state.view === "grid" ? state.gridSize : state.listSize;
+  // Glass draws this row with the kit's controls at one 32 px height (other skins style the chips below).
+  const glass = useGlassKit() !== null;
 
   const closeFilter = useCallback(() => setFilterOpen(false), []);
   useDismiss(filterOpen, closeFilter, { inside: [filterButtonRef, filterMenuRef], pressEvent: "mousedown" });
@@ -451,16 +456,30 @@ const ArenaFileToolbar = ({ items, state, onStateChange }: {
         onChange={(event) => onStateChange({ ...state, query: event.target.value })}
       />
 
-      <button
-        ref={filterButtonRef}
-        type="button"
-        className="arena-toolbar-control arena-file-filter-button"
-        aria-haspopup="menu"
-        aria-expanded={filterOpen}
-        onClick={() => setFilterOpen((open) => !open)}
-      >
-        {state.types.length ? `${state.types.length} types` : "all"}
-      </button>
+      {glass ? (
+        <RetroButton
+          ref={filterButtonRef}
+          type="button"
+          size="sm"
+          className="arena-file-filter-button"
+          aria-haspopup="menu"
+          aria-expanded={filterOpen}
+          onClick={() => setFilterOpen((open) => !open)}
+        >
+          {state.types.length ? `${state.types.length} types` : "all types"}
+        </RetroButton>
+      ) : (
+        <button
+          ref={filterButtonRef}
+          type="button"
+          className="arena-toolbar-control arena-file-filter-button"
+          aria-haspopup="menu"
+          aria-expanded={filterOpen}
+          onClick={() => setFilterOpen((open) => !open)}
+        >
+          {state.types.length ? `${state.types.length} types` : "all"}
+        </button>
+      )}
 
       {filterOpen && createPortal(
         <div ref={filterMenuRef} className="menu-surface arena-file-filter-menu" role="menu">
@@ -483,55 +502,95 @@ const ArenaFileToolbar = ({ items, state, onStateChange }: {
         getOverlayRoot()
       )}
 
-      <div className="arena-file-button-group">
-        <Select
-          className="arena-toolbar-control arena-file-sort-select"
-          aria-label="Sort Are.na items"
-          value={state.sort}
-          onValueChange={(next) => onStateChange({ ...state, sort: next as ArenaFileSort })}
-          items={SORT_OPTIONS}
-        />
-        <button
-          type="button"
-          className="arena-toolbar-control arena-file-direction-button"
-          disabled={state.sort === "default"}
-          title="Reverse sort direction"
-          onClick={() => onStateChange({ ...state, direction: state.direction === "asc" ? "desc" : "asc" })}
-        >
-          {state.direction === "asc" ? "↑" : "↓"}
-        </button>
-      </div>
-
-      <div className="arena-file-toolbar-spacer" />
-
-      <div className="arena-file-button-group arena-file-size-group">
-        {FILE_SIZES.map((size, index) => (
-          <button
-            key={size}
+      {glass ? (
+        <>
+          <Select
+            compact
+            aria-label="Sort"
+            value={state.sort}
+            onValueChange={(next) => onStateChange({ ...state, sort: next as ArenaFileSort })}
+            items={SORT_OPTIONS}
+          />
+          <RetroButton
             type="button"
-            className="arena-toolbar-control"
-            data-active={activeSize === size || undefined}
-            title={`${size} previews`}
-            onClick={() => updateSize(size)}
+            size="icon"
+            disabled={state.sort === "default"}
+            title={state.direction === "asc" ? "Ascending: reverse" : "Descending: reverse"}
+            aria-label="Reverse sort direction"
+            onClick={() => onStateChange({ ...state, direction: state.direction === "asc" ? "desc" : "asc" })}
           >
-            {(["S", "M", "L"] as const)[index]}
-          </button>
-        ))}
-      </div>
+            {state.direction === "asc" ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
+          </RetroButton>
+          <div className="arena-file-toolbar-spacer" />
+          <Segmented
+            label="Preview size"
+            value={activeSize}
+            options={FILE_SIZES.map((size, index) => ({ id: size, label: (["S", "M", "L"] as const)[index], title: `${size} previews` }))}
+            onChange={updateSize}
+          />
+          <Segmented
+            label="View"
+            value={state.view}
+            options={[
+              { id: "grid" as ArenaFileViewMode, label: "Grid", icon: <LayoutGrid aria-hidden="true" /> },
+              { id: "list" as ArenaFileViewMode, label: "List", icon: <List aria-hidden="true" /> },
+            ]}
+            onChange={(view) => onStateChange({ ...state, view })}
+          />
+        </>
+      ) : (
+        <>
+          <div className="arena-file-button-group">
+            <Select
+              className="arena-toolbar-control arena-file-sort-select"
+              aria-label="Sort Are.na items"
+              value={state.sort}
+              onValueChange={(next) => onStateChange({ ...state, sort: next as ArenaFileSort })}
+              items={SORT_OPTIONS}
+            />
+            <button
+              type="button"
+              className="arena-toolbar-control arena-file-direction-button"
+              disabled={state.sort === "default"}
+              title="Reverse sort direction"
+              onClick={() => onStateChange({ ...state, direction: state.direction === "asc" ? "desc" : "asc" })}
+            >
+              {state.direction === "asc" ? "↑" : "↓"}
+            </button>
+          </div>
 
-      <div className="arena-file-button-group arena-file-view-group">
-        {(["grid", "list"] as ArenaFileViewMode[]).map((view) => (
-          <button
-            key={view}
-            type="button"
-            className="arena-toolbar-control"
-            data-active={state.view === view || undefined}
-            onClick={() => onStateChange({ ...state, view })}
-          >
-            {view}
-          </button>
-        ))}
-      </div>
+          <div className="arena-file-toolbar-spacer" />
+
+          <div className="arena-file-button-group arena-file-size-group">
+            {FILE_SIZES.map((size, index) => (
+              <button
+                key={size}
+                type="button"
+                className="arena-toolbar-control"
+                data-active={activeSize === size || undefined}
+                title={`${size} previews`}
+                onClick={() => updateSize(size)}
+              >
+                {(["S", "M", "L"] as const)[index]}
+              </button>
+            ))}
+          </div>
+
+          <div className="arena-file-button-group arena-file-view-group">
+            {(["grid", "list"] as ArenaFileViewMode[]).map((view) => (
+              <button
+                key={view}
+                type="button"
+                className="arena-toolbar-control"
+                data-active={state.view === view || undefined}
+                onClick={() => onStateChange({ ...state, view })}
+              >
+                {view}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 };

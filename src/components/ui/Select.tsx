@@ -28,6 +28,8 @@ interface SelectProps {
   disabled?: boolean;
   title?: string;
   'aria-label'?: string;
+  /** A dropdown in a toolbar row: Glass draws it as a small pop-up button so the row keeps one height. */
+  compact?: boolean;
 }
 
 const isGroup = (item: SelectItem): item is SelectGroup => 'group' in item;
@@ -239,6 +241,10 @@ const ThemedSelect = forwardRef<HTMLSelectElement, SelectProps>(function ThemedS
 /** Glass draws the kit's GlassSelect (its own field and list); every other theme the field above. */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(props, ref) {
   const kit = useGlassKit();
-  if (kit) return <kit.KitSelect {...props} options={flatten(props.items)} />;
-  return <ThemedSelect ref={ref} {...props} />;
+  if (kit) {
+    const Kit = props.compact ? kit.KitPopUp : kit.KitSelect;
+    return <Kit {...props} options={flatten(props.items)} />;
+  }
+  const { compact: _compact, ...field } = props;
+  return <ThemedSelect ref={ref} {...field} />;
 });

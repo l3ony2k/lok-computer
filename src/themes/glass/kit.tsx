@@ -21,9 +21,10 @@ import { Checkbox } from './liquid-glass/controls/Checkbox';
 import { Switch } from './liquid-glass/controls/Switch';
 import { RangeSlider } from './liquid-glass/controls/RangeSlider';
 import { useTheme } from '@/hooks/useTheme';
-import { Folder, History, LayoutGrid, Power } from 'lucide-react';
+import { ChevronsUpDown, Folder, History, LayoutGrid, Power } from 'lucide-react';
 import { CustomIcon } from '@/components/window/CustomIcon';
 import { openLauncher } from '@/lib/launcher';
+import { useResizeObserver } from '@/hooks/useResizeObserver';
 import { GlassToaster, toast as kitToast } from './liquid-glass/glass-toast';
 import { Menu, MenuContent } from '@ui-sdk/react/menu';
 import { GlassCard } from './liquid-glass/glass-card';
@@ -70,6 +71,12 @@ export function KitRoot({ children, className }: { children: ReactNode; classNam
     </span>
   );
 }
+
+/** KitRoot as a real box that can be measured (the tabs' fit). */
+const KitRootSpan = forwardRef(function KitRootSpan({ children, className }: { children: ReactNode; className: string }, ref: Ref<HTMLSpanElement>) {
+  const { colorScheme } = useTheme();
+  return <span ref={ref} className={`lg-kit ${className}`} data-theme={colorScheme}>{children}</span>;
+});
 
 export { GlassButton } from './liquid-glass/glass-button';
 export { GlassTabs } from './liquid-glass/glass-tabs';
@@ -128,7 +135,30 @@ interface ChoiceOption<T extends string> {
   disabled?: boolean;
 }
 
-/** Segmented (and TabStrip): a GlassTabs whose selection travels as a lens. */
+/**
+ * The width a row leaves for one of its children: the row's content box, less every sibling
+ * that does not grow (spacers do) and the gaps between them. Measured from the row, not from
+ * the child, so a strip that shrank to a pop-up still learns when there is room again.
+ */
+function spaceInRow(element: HTMLElement): number {
+  const row = element.parentElement;
+  if (!row) return element.clientWidth;
+  const style = getComputedStyle(row);
+  const inner = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  if (!style.display.includes('flex') || style.flexDirection.startsWith('column')) return inner;
+  const visible = [...row.children].filter((child): child is HTMLElement => child instanceof HTMLElement && child.offsetParent !== null);
+  const fixed = visible
+    .filter((child) => child !== element && getComputedStyle(child).flexGrow === '0')
+    .reduce((sum, child) => sum + child.getBoundingClientRect().width, 0);
+  const gaps = (parseFloat(style.columnGap) || 0) * Math.max(0, visible.length - 1);
+  return inner - fixed - gaps;
+}
+
+/**
+ * Segmented (and TabStrip): a GlassTabs whose selection travels as a lens. When its row cannot
+ * hold every choice (Chance's eight tabs on a phone), it becomes a pop-up button with the same
+ * choices, as a macOS segmented control does in a narrow window, and returns when there is room.
+ */
 export function KitTabs<T extends string>({ label, value, options, onChange, className }: {
   label: string;
   value: T;
@@ -136,8 +166,32 @@ export function KitTabs<T extends string>({ label, value, options, onChange, cla
   onChange: (value: T) => void;
   className?: string;
 }) {
+  const wrap = useRef<HTMLSpanElement>(null);
+  const natural = useRef(0);
+  const [compact, setCompact] = useState(false);
+  useResizeObserver(wrap, (element) => {
+    if (!compact) {
+      const track = element.firstElementChild as HTMLElement | null;
+      if (track) natural.current = track.scrollWidth + 4;
+    }
+    const fits = natural.current <= spaceInRow(element) + 0.5;
+    if (fits === compact) setCompact(!fits);
+  }, [compact, options.length], { layout: true, also: () => [wrap.current?.parentElement] });
+
+  if (compact) {
+    return (
+      <span ref={wrap} className="inline-flex min-w-0">
+        <KitPopUp
+          aria-label={label}
+          value={value}
+          options={options.map((option) => ({ value: option.id, label: typeof option.label === 'string' ? option.label : option.title ?? option.id, disabled: option.disabled }))}
+          onValueChange={(next) => onChange(next as T)}
+        />
+      </span>
+    );
+  }
   return (
-    <KitRoot>
+    <KitRootSpan ref={wrap} className="inline-flex min-w-0 max-w-full">
       <GlassTabs<T>
         size="sm"
         aria-label={label}
@@ -150,9 +204,11 @@ export function KitTabs<T extends string>({ label, value, options, onChange, cla
           'aria-label': typeof option.label === 'string' ? undefined : option.title,
         }))}
         onValueChange={(next) => { if (!options.find((option) => option.id === next)?.disabled) onChange(next); }}
-        className={`w-fit max-w-full ${className ?? ''}`}
+        // The kit's small group track (p-0.5, corners concentric at 16 px), so tabs stand 32 px
+        // tall like the buttons beside them: one height per row, as the kit asks.
+        className={`w-fit max-w-full p-0.5! rounded-[16px]! ${className ?? ''}`}
       />
-    </KitRoot>
+    </KitRootSpan>
   );
 }
 
@@ -479,6 +535,50 @@ export function KitSelect({ value, onValueChange, options, className: _className
         className="glass-select"
       />
     </KitRoot>
+  );
+}
+
+/**
+ * A dropdown inside a toolbar (Select's `compact`): a macOS pop-up button. The kit's GlassSelect
+ * is 48 px, which would set a 48 px row among 32 px buttons; this is a small GlassButton showing
+ * the choice and a chevron, opening the glass menu with the current choice checked.
+ */
+export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria-label': ariaLabel }: {
+  value: string;
+  onValueChange: (value: string) => void;
+  options: readonly { value: string; label: string; disabled?: boolean }[];
+  disabled?: boolean;
+  title?: string;
+  'aria-label'?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const current = options.find((option) => option.value === value);
+  const items: MenuEntry[] = options.map((option) => ({
+    label: option.label,
+    checked: option.value === value,
+    disabled: option.disabled,
+    action: () => onValueChange(option.value),
+  }));
+  return (
+    <>
+      <KitButton
+        ref={button}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={ariaLabel ? `${ariaLabel}: ${current?.label ?? ''}` : undefined}
+        title={title}
+        disabled={disabled}
+        onClick={() => setOpen((was) => !was)}
+        className="glass-popup-button"
+      >
+        {current?.label ?? ''}
+        <ChevronsUpDown aria-hidden="true" className="opacity-60" />
+      </KitButton>
+      {open && button.current && (
+        <KitMenu items={items} open onClose={() => setOpen(false)} anchor={button.current} label={ariaLabel} align="start" />
+      )}
+    </>
   );
 }
 

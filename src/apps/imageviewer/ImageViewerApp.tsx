@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, FolderOpen } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FolderOpen, Minus, MoveHorizontal, MoveVertical, Plus } from 'lucide-react';
 import { WindowLayout } from '@/components/window/WindowLayout';
 import { RetroButton } from '@/components/ui/RetroButton';
 import { ControlGroup } from '@/components/ui/ControlGroup';
@@ -614,11 +614,11 @@ export const ImageViewerApp: React.FC<ImageViewerAppProps> = ({
           <div className="app-toolbar-row justify-between">
             {/* Zoom controls group - no gaps */}
             <ControlGroup label="Zoom">
-              <RetroButton size="sm" onClick={handleZoomOut} title="Zoom Out (-)">
-                −
+              <RetroButton size="sm" onClick={handleZoomOut} title="Zoom Out (-)" aria-label="Zoom out">
+                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
               </RetroButton>
-              <RetroButton size="sm" onClick={handleZoomIn} title="Zoom In (+)">
-                +
+              <RetroButton size="sm" onClick={handleZoomIn} title="Zoom In (+)" aria-label="Zoom in">
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </RetroButton>
               <span className="app-readout min-w-[50px]">
                 {Math.round(scale * 100)}%
@@ -642,11 +642,11 @@ export const ImageViewerApp: React.FC<ImageViewerAppProps> = ({
             )}
             {/* Fit controls group - aligned right */}
             <ControlGroup label="Fit">
-              <RetroButton size="sm" onClick={handleFitWidth} title="Fit Width to Window">
-                ↔ W
+              <RetroButton size="sm" onClick={handleFitWidth} title="Fit Width to Window" aria-label="Fit width">
+                <MoveHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               </RetroButton>
-              <RetroButton size="sm" onClick={handleFitHeight} title="Fit Height to Window">
-                ↕ H
+              <RetroButton size="sm" onClick={handleFitHeight} title="Fit Height to Window" aria-label="Fit height">
+                <MoveVertical className="h-3.5 w-3.5" aria-hidden="true" />
               </RetroButton>
             </ControlGroup>
           </div>

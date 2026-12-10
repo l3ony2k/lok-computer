@@ -4,6 +4,8 @@ import { WindowLayout } from '@/components/window/WindowLayout';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
 import { RetroButton } from '@/components/ui/RetroButton';
 import { TabStrip } from '@/components/ui/TabStrip';
+import { ControlGroup } from '@/components/ui/ControlGroup';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { StateMessage } from '@/components/ui/StateMessage';
 import { LoadFailure } from '@/components/ui/LoadFailure';
 import { useApplicationLauncher } from '@/hooks/useApplicationLauncher';
@@ -356,11 +358,11 @@ export const ShelfApp: React.FC<ShelfAppProps> = ({ initialTab, initialPage, onP
                         )}
                     </div>
                     {paginationInfo.pages > 1 && (
-                        <div className="flex items-center space-x-0">
-                            <RetroButton size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>←</RetroButton>
-                            <span className="text-xs text-muted-foreground px-2">Page {page} of {paginationInfo.pages}</span>
-                            <RetroButton size="sm" onClick={() => setPage((p) => Math.min(paginationInfo.pages, p + 1))} disabled={page === paginationInfo.pages}>→</RetroButton>
-                        </div>
+                        <ControlGroup label="Pages">
+                            <RetroButton size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} title="Previous page" aria-label="Previous page"><ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" /></RetroButton>
+                            <span className="app-readout" aria-live="polite">Page {page} of {paginationInfo.pages}</span>
+                            <RetroButton size="sm" onClick={() => setPage((p) => Math.min(paginationInfo.pages, p + 1))} disabled={page === paginationInfo.pages} title="Next page" aria-label="Next page"><ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></RetroButton>
+                        </ControlGroup>
                     )}
                 </div>
             }

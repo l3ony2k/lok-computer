@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, KeyboardEvent } from "react";
 import { WindowLayout } from "@/components/window/WindowLayout";
 import { RetroButton } from "@/components/ui/RetroButton";
 import { ControlGroup } from "@/components/ui/ControlGroup";
+import { ExternalLink } from "lucide-react";
 import { BROWSER_BOOKMARKS } from "@/config/site";
 
 
@@ -132,21 +133,24 @@ export const WebBrowser: React.FC<WebBrowserProps> = ({ initialUrl = "https://lo
                 placeholder="Enter URL..."
                 className="search-input text-xs flex-1 focus:outline-none"
               />
-              <RetroButton
-                onClick={handleGo}
-                size="sm"
-                title="Go to URL"
-              >
-                Go
-              </RetroButton>
-              <RetroButton
-                onClick={() => window.open(sanitizeUrl(currentUrlInput), '_blank', 'noopener,noreferrer')}
-                size="sm"
-                className="browser-external-button"
-                title="Open in new browser tab"
-              >
-                ↗
-              </RetroButton>
+              <ControlGroup label="Address">
+                <RetroButton
+                  onClick={handleGo}
+                  size="sm"
+                  title="Go to URL"
+                >
+                  Go
+                </RetroButton>
+                <RetroButton
+                  onClick={() => window.open(sanitizeUrl(currentUrlInput), '_blank', 'noopener,noreferrer')}
+                  size="sm"
+                  className="browser-external-button"
+                  title="Open in new browser tab"
+                  aria-label="Open in new browser tab"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </RetroButton>
+              </ControlGroup>
             </div>
           </div>
           {/* Bookmark Bar */}
