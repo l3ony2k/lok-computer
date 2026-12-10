@@ -1583,3 +1583,18 @@ html[data-theme="glass"][data-layout]:not(#_) .draggable-window .window-content-
 html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-minimized .window-content-area {
     content-visibility: hidden;
 }
+
+/*
+ * Windows pass under the Dock, as on a Mac, so its glass has something to show: the window layer
+ * runs on below the desktop into the Dock's band (the desktop lets it show; the page still clips),
+ * and a window's shadow is no longer cut off at the Dock's edge. A title bar always stays above
+ * the Dock (drag stops at tileAreaOf's height less the title), and a zoomed window, like a tile,
+ * stops above it.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .window-layer {
+    height: calc(100% + var(--taskbar-height) + var(--safe-bottom));
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-maximized {
+    height: calc(100% - var(--taskbar-height) - var(--safe-bottom)) !important;
+}

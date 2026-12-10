@@ -4,6 +4,7 @@ import { RetroButton } from "@/components/ui/RetroButton";
 import { ControlGroup } from "@/components/ui/ControlGroup";
 import { ExternalLink } from "lucide-react";
 import { BROWSER_BOOKMARKS } from "@/config/site";
+import { useWheelScroll } from "@/hooks/useWheelScroll";
 
 
 // Simple SVG icons for toolbar (or use a library if available)
@@ -33,6 +34,9 @@ export const WebBrowser: React.FC<WebBrowserProps> = ({ initialUrl = "https://lo
   const [historyIndex, setHistoryIndex] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  // On a narrow window the bookmark bar scrolls sideways; a mouse wheel scrolls it too.
+  const bookmarkBarRef = useRef<HTMLDivElement>(null);
+  useWheelScroll(bookmarkBarRef);
 
   useEffect(() => {
     setIframeSrc(initialUrl);
@@ -153,7 +157,7 @@ export const WebBrowser: React.FC<WebBrowserProps> = ({ initialUrl = "https://lo
             </div>
           </div>
           {/* Bookmark Bar */}
-          <div className="app-toolbar-row browser-bookmark-bar">
+          <div ref={bookmarkBarRef} className="app-toolbar-row browser-bookmark-bar">
             {BROWSER_BOOKMARKS.map((bookmark) => (
               <RetroButton
                 key={bookmark.url}

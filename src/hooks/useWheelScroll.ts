@@ -10,7 +10,8 @@ export const useWheelScroll = (ref: RefObject<HTMLElement | null>) => {
     const element = ref.current;
     if (!element) return;
     const handleWheel = (event: WheelEvent) => {
-      if (event.deltaY === 0) return;
+      // Nothing to scroll sideways: leave the wheel to the page around it.
+      if (event.deltaY === 0 || element.scrollWidth <= element.clientWidth) return;
       event.preventDefault();
       element.scrollLeft += event.deltaY + event.deltaX;
     };
