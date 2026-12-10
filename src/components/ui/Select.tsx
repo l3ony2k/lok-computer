@@ -5,6 +5,7 @@ import { useDismiss } from '@/hooks/useDismiss';
 import { getOverlayBounds, getOverlayRoot, toOverlayPoint } from '@/lib/overlayRoot';
 import { chooseVerticalSide, clampSpan, verticalOffset } from '@/lib/overlayPlacement';
 import { scrollIntoViewWithin } from '@/lib/utils';
+import { useGlassKit } from '@/lib/glassKit';
 
 export interface SelectOption {
   value: string;
@@ -45,7 +46,7 @@ const LIST_GAP = 2;
  * the field drives it: arrows, Home/End, PageUp/PageDown, Enter, Escape, Tab,
  * and typing to jump to an option.
  */
-export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
+const ThemedSelect = forwardRef<HTMLSelectElement, SelectProps>(function ThemedSelect(
   { value, onValueChange, items, className, disabled, title, 'aria-label': ariaLabel },
   forwardedRef,
 ) {
@@ -233,4 +234,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       )}
     </>
   );
+});
+
+/** Glass draws the kit's GlassSelect (its own field and list); every other theme the field above. */
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(props, ref) {
+  const kit = useGlassKit();
+  if (kit) return <kit.KitSelect {...props} options={flatten(props.items)} />;
+  return <ThemedSelect ref={ref} {...props} />;
 });

@@ -4,6 +4,7 @@ import { Check, Computer, Loader2, Moon, Sun } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { RetroButton } from "@/components/ui/RetroButton";
 import { Segmented } from "@/components/ui/Segmented";
+import { useGlassKit } from "@/lib/glassKit";
 import { CustomIcon } from "@/components/window/CustomIcon";
 import { useTheme } from "@/hooks/useTheme";
 import { PALM_FRAME_QUERY, THEMES, THEME_IDS, supportsAppearance, type Appearance, type ThemeId } from "@/lib/theme";
@@ -29,8 +30,11 @@ const HandheldConfirm = ({ next, current, onConfirm, onCancel }: {
   onCancel: () => void;
 }) => {
   const cancelRef = useRef<HTMLButtonElement>(null);
+  // Glass asks with the kit's alert, which owns its focus and Escape.
+  const kit = useGlassKit();
 
   useEffect(() => {
+    if (kit) return;
     cancelRef.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -39,9 +43,23 @@ const HandheldConfirm = ({ next, current, onConfirm, onCancel }: {
     };
     document.addEventListener("keydown", onKeyDown, true);
     return () => document.removeEventListener("keydown", onKeyDown, true);
-  }, [onCancel]);
+  }, [kit, onCancel]);
 
   const name = THEMES[next].name;
+  const intro = `${name} is a handheld theme, made for a phone. On this screen the desktop shrinks to a phone-sized frame in the middle, and every open window is resized to fit it.`;
+  const wayBack = "Config, or the search beside the clock, brings the full desktop back with any other theme.";
+  if (kit) {
+    return (
+      <kit.KitAlert
+        title={`Switch to ${name}?`}
+        message={`${intro} ${wayBack}`}
+        cancel={`Keep ${THEMES[current].name}`}
+        confirm={`Switch to ${name}`}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+      />
+    );
+  }
   return createPortal(
     <div
       className="system-dialog-overlay"
@@ -61,11 +79,8 @@ const HandheldConfirm = ({ next, current, onConfirm, onCancel }: {
           <span id="handheld-confirm-title" className="flex-1 truncate">Switch to {name}?</span>
         </div>
         <div id="handheld-confirm-text" className="system-dialog-body">
-          <p>
-            {name} is a handheld theme, made for a phone. On this screen the desktop shrinks to a
-            phone-sized frame in the middle, and every open window is resized to fit it.
-          </p>
-          <p>Config, or the search beside the clock, brings the full desktop back with any other theme.</p>
+          <p>{intro}</p>
+          <p>{wayBack}</p>
         </div>
         <div className="system-dialog-actions">
           <RetroButton ref={cancelRef} onClick={onCancel}>Keep {THEMES[current].name}</RetroButton>

@@ -10,9 +10,11 @@
  * are compiled into kit.css: run `bun run glass:css` after changing them.
  */
 import './kit.css';
-import { forwardRef, useEffect, type ComponentProps, type ReactNode, type Ref } from 'react';
+import { forwardRef, useEffect, useRef, type CSSProperties, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { GlassButton } from './liquid-glass/glass-button';
 import { GlassTabs } from './liquid-glass/glass-tabs';
+import { GlassSelect } from './liquid-glass/glass-select';
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from './liquid-glass/glass-dialog';
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from './liquid-glass/glass-button-group';
 import { Checkbox } from './liquid-glass/controls/Checkbox';
 import { Switch } from './liquid-glass/controls/Switch';
@@ -22,6 +24,14 @@ import { LayoutGrid } from 'lucide-react';
 import { CustomIcon } from '@/components/window/CustomIcon';
 import { openLauncher } from '@/lib/launcher';
 import { GlassToaster, toast as kitToast } from './liquid-glass/glass-toast';
+import { Menu, MenuContent } from '@ui-sdk/react/menu';
+import { GlassCard } from './liquid-glass/glass-card';
+import { SURFACE_CARD } from './liquid-glass/glass-popup';
+import {
+  GlassMenuCheckboxItem, GlassMenuItem, GlassMenuSeparator, GlassMenuShortcut,
+  GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger,
+} from './liquid-glass/glass-menu';
+import { isDivider, type MenuEntry } from '@/components/menu/menuModel';
 import { setToastBackend, type ToastBackend, type ToastButton } from '@/lib/toast';
 
 export function KitRoot({ children, className }: { children: ReactNode; className?: string }) {
@@ -265,6 +275,150 @@ export function KitToaster() {
   return (
     <KitRoot>
       <GlassToaster side="top" align="end" title="Notifications" className="glass-toaster w-[min(22.5rem,calc(100vw-2rem))]" />
+    </KitRoot>
+  );
+}
+
+/** The kit's menu surface (glass-menu.tsx's SURFACE), on the card its submenus use. */
+const MENU_SURFACE = 'overflow-visible! [--list-height:var(--available-height)] min-w-44 rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100!';
+
+/** The list inside a menu card: it scrolls, without a bar as on a Mac, when taller than the room (the card itself must not). */
+const MENU_LIST = 'flex max-h-[calc(var(--list-height,100dvh)-12px)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none]';
+
+/** lok's menu model as the kit's menu parts. Rows beside a checked row are checkbox rows. */
+function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
+  const choices = items.some((entry) => !isDivider(entry) && entry.checked !== undefined);
+  return (
+    <>
+      {items.map((entry, index) => {
+        if (isDivider(entry)) return <GlassMenuSeparator key={`divider-${index}`} />;
+        const key = `${index}-${entry.label}`;
+        const icon = entry.icon ? <CustomIcon iconType={entry.icon} className="size-4 shrink-0" /> : null;
+        if (entry.subItems?.length) {
+          return (
+            <GlassMenuSub key={key}>
+              <GlassMenuSubTrigger disabled={entry.disabled}>{icon}<span className="truncate">{entry.label}</span></GlassMenuSubTrigger>
+              <GlassMenuSubContent className="[--list-height:var(--available-height)]">
+                {/* Never the card itself (its glass is drawn past its box): a long list scrolls inside it. */}
+                <div className={MENU_LIST}>
+                  <KitMenuEntries items={entry.subItems} />
+                </div>
+              </GlassMenuSubContent>
+            </GlassMenuSub>
+          );
+        }
+        if (choices) {
+          return (
+            <GlassMenuCheckboxItem key={key} value={key} label={entry.label} checked={!!entry.checked} disabled={entry.disabled} closeOnSelect onCheckedChange={() => entry.action?.()}>
+              {icon}<span className="truncate">{entry.label}</span>
+            </GlassMenuCheckboxItem>
+          );
+        }
+        return (
+          <GlassMenuItem key={key} label={entry.label} disabled={entry.disabled} onSelect={() => entry.action?.()}>
+            {icon}<span className="truncate">{entry.label}</span>
+            {entry.shortcut && <GlassMenuShortcut>{entry.shortcut}</GlassMenuShortcut>}
+          </GlassMenuItem>
+        );
+      })}
+    </>
+  );
+}
+
+/**
+ * AppMenu and ContextMenu: UI SDK's menu, opened by lok's own state and placed against lok's
+ * anchor (the menu bar's button, or the pointer), on the glass card the kit gives a surface that
+ * has no glass button to grow out of. Its rows, checks, shortcuts and submenus are the kit's.
+ */
+export function KitMenu({ items, open, onClose, anchor, label }: {
+  items: readonly MenuEntry[];
+  open: boolean;
+  onClose: () => void;
+  /** A CSS selector or element to drop from, or the viewport point to open at. */
+  anchor: string | Element | { x: number; y: number };
+  label?: string;
+}) {
+  // The card takes its tone from what it lies on in the page (the menu bar here, not what shows
+  // through); a macOS menu follows the appearance instead: white glass in light, black in dark.
+  const { colorScheme } = useTheme();
+  const tint = { '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties;
+  return (
+    <KitRoot className="contents">
+      <Menu open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+        <MenuContent
+          anchor={anchor}
+          side="bottom"
+          align="start"
+          sideOffset={typeof anchor === 'object' && 'x' in anchor ? 2 : 6}
+          collisionPadding={8}
+          aria-label={label}
+          data-glass-skip=""
+          className="glass-menu"
+          render={<GlassCard {...SURFACE_CARD} className={MENU_SURFACE} style={tint} />}
+        >
+          <div className={MENU_LIST}>
+            <KitMenuEntries items={items} />
+          </div>
+        </MenuContent>
+      </Menu>
+    </KitRoot>
+  );
+}
+
+/**
+ * Select: the kit's GlassSelect. lok's dropdowns sit in toolbars and footers with no visible
+ * label, so the kit's label is read out only; their groups come flattened (it has no headings).
+ */
+export function KitSelect({ value, onValueChange, options, className: _className, disabled, title, 'aria-label': ariaLabel }: {
+  value: string;
+  onValueChange: (value: string) => void;
+  options: readonly { value: string; label: string; disabled?: boolean }[];
+  className?: string;
+  disabled?: boolean;
+  title?: string;
+  'aria-label'?: string;
+}) {
+  return (
+    <KitRoot className="contents">
+      <GlassSelect
+        label={<span className="sr-only">{ariaLabel ?? title}</span>}
+        options={[...options]}
+        value={value}
+        onValueChange={(next) => { if (next !== null) onValueChange(next); }}
+        disabled={disabled}
+        tempo="quick"
+        className="glass-select"
+      />
+    </KitRoot>
+  );
+}
+
+/**
+ * A question that must be answered (the system dialogs): the kit's alert GlassDialog, laid out
+ * as Apple's alerts are, Cancel first and the main action trailing. Focus starts on Cancel.
+ */
+export function KitAlert({ title, message, cancel, confirm, onConfirm, onCancel }: {
+  title: ReactNode;
+  message: ReactNode;
+  cancel: ReactNode;
+  confirm: ReactNode;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  // Closing after the main action is not a cancel.
+  const answered = useRef(false);
+  return (
+    <KitRoot className="contents">
+      <GlassDialog alert open onOpenChange={(open) => { if (!open && !answered.current) onCancel(); }}>
+        <GlassDialogContent>
+          <GlassDialogTitle>{title}</GlassDialogTitle>
+          <GlassDialogDescription>{message}</GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose>{cancel}</GlassDialogClose>
+            <GlassDialogClose variant="solid" onClick={() => { answered.current = true; onConfirm(); }}>{confirm}</GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
     </KitRoot>
   );
 }

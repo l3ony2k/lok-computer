@@ -4,6 +4,7 @@ import { useDismiss } from '@/hooks/useDismiss';
 import { getOverlayBounds, getOverlayRoot, toOverlayPoint } from '@/lib/overlayRoot';
 import { clampToOverlay } from '@/lib/overlayPlacement';
 import { MenuList, type MenuEntry } from './MenuItems';
+import { useGlassKit } from '@/lib/glassKit';
 
 export type ContextMenuItem = MenuEntry;
 
@@ -22,8 +23,10 @@ interface ContextMenuProps {
  */
 export const ContextMenu: React.FC<ContextMenuProps> = ({ items, isOpen, position, onClose }) => {
     const menuRef = useRef<HTMLDivElement>(null);
+    // Glass draws the kit's menu, which dismisses itself.
+    const kit = useGlassKit();
 
-    useDismiss(isOpen, onClose, { inside: [menuRef], pressEvent: 'mousedown' });
+    useDismiss(isOpen && !kit, onClose, { inside: [menuRef], pressEvent: 'mousedown' });
 
     const { x, y } = position;
     useLayoutEffect(() => {
@@ -37,6 +40,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ items, isOpen, positio
         menu.style.top = `${place.y}px`;
     }, [isOpen, x, y]);
 
+    if (kit) return <kit.KitMenu items={items} open={isOpen} onClose={onClose} anchor={position} />;
     if (!isOpen) return null;
 
     // Portaled: a menu opened from inside a window must not be clipped by it.
