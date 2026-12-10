@@ -45,7 +45,7 @@ export const ConfirmButton = ({
   ...props
 }: ConfirmButtonProps) => {
   const [armed, setArmed] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const mounted = useRef(true);
 
   const clearTimer = () => {

@@ -194,7 +194,7 @@ const RestartNotice = () => {
   );
 };
 
-const SCREENS: Record<ThemeId, () => JSX.Element> = {
+const SCREENS: Record<ThemeId, () => React.JSX.Element> = {
   lok: LinuxPanic,
   "98": BlueScreen98,
   xp: BlueScreenXP,

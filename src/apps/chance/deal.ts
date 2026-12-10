@@ -26,7 +26,7 @@ export const dealOriginOf = (element: Element | null | undefined): DealOrigin | 
  * first paint, after `delay` ms, holding the card on the deck until it leaves.
  * The element's transform-origin must be its top-left corner.
  */
-export const useDealTravel = (ref: RefObject<HTMLElement>, origin: DealOrigin | null | undefined, delay: number, enabled: boolean) => {
+export const useDealTravel = (ref: RefObject<HTMLElement | null>, origin: DealOrigin | null | undefined, delay: number, enabled: boolean) => {
   useLayoutEffect(() => {
     const node = ref.current;
     if (!enabled || !origin || !node || typeof node.animate !== 'function') return;

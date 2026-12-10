@@ -40,7 +40,7 @@ interface ArenaFileViewProps {
   preview?: React.ReactNode;
   previewMode?: "off" | "horizontal" | "vertical";
   onPreviewModeChange?: (mode: "off" | "horizontal" | "vertical") => void;
-  contentViewportRef?: React.RefObject<HTMLDivElement>;
+  contentViewportRef?: React.RefObject<HTMLDivElement | null>;
   /** Channel-level actions shown beside Load more and Preview. */
   footerActions?: React.ReactNode;
 }
@@ -252,7 +252,7 @@ const ArenaFileGrid = ({ items, size, selectedId, onSelect, onOpen, initialLoadi
   initialLoading?: boolean;
   loadingMore?: boolean;
   hasMore?: boolean;
-  loadMoreRef?: React.RefObject<HTMLDivElement>;
+  loadMoreRef?: React.RefObject<HTMLDivElement | null>;
 }) => {
   const skeletonCount = initialLoading
     ? GRID_SKELETON_COUNTS[size].initial
@@ -339,7 +339,7 @@ const ArenaFileTable = ({ items, state, selectedId, onSelect, onOpen, onStateCha
   initialLoading?: boolean;
   loadingMore?: boolean;
   hasMore?: boolean;
-  loadMoreRef?: React.RefObject<HTMLDivElement>;
+  loadMoreRef?: React.RefObject<HTMLDivElement | null>;
 }) => (
   <div className="arena-file-list-frame">
     <div className="arena-file-list-scroller">

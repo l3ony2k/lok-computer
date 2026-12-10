@@ -214,7 +214,7 @@ const MyButtonsTab = () => {
     const getEmbedCode = (variant: ButtonVariant) =>
         `<a href="${SITE.url}" target="_blank" rel="noopener noreferrer"><img src="${variant.url}" alt="${SITE.name}" width="${variant.width}" height="${variant.height}" /></a>`;
 
-    const copiedTimer = useRef<ReturnType<typeof setTimeout>>();
+    const copiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
     // The button itself reads "copied!", so only a failure toasts.
