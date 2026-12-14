@@ -74,12 +74,18 @@ const WINDOW = '.draggable-window';
 /** A picture taken while things still move may be of a half-way state: one more comes this long after the last change. */
 const BACKDROP_SETTLE_MS = 250;
 interface Stamp { seq: number; at: number }
+/** A change outside every window, and what changed: glass far from it has nothing new behind it. */
+interface Spot extends Stamp { element: Element }
+const SPOTS = 8;
 const pageChanges = {
   seq: 0,
-  /** Anything in the page. */
-  all: { seq: 0, at: 0 } as Stamp,
+  /** Inside any window. */
+  inWindows: { seq: 0, at: 0 } as Stamp,
   /** Outside every window: the desktop, overlays, and the windows' own boxes as they move. */
   outside: { seq: 0, at: 0 } as Stamp,
+  /** The last few of those, by element; `dropped` is the newest one no longer among them. */
+  spots: [] as Spot[],
+  dropped: 0,
   /** Inside one window. */
   windows: new WeakMap<Element, Stamp>(),
 };
@@ -88,19 +94,73 @@ function pageChanged(node: Node | null) {
   // Glass is no part of any picture (`data-glass-skip`): what the engine writes on it changes none.
   if (!element || element.closest('[data-glass-skip]')) return;
   const stamp = { seq: ++pageChanges.seq, at: performance.now() };
-  pageChanges.all = stamp;
   const win = element.closest(WINDOW);
-  if (win) pageChanges.windows.set(win, stamp);
-  else pageChanges.outside = stamp;
+  if (win) {
+    pageChanges.windows.set(win, stamp);
+    pageChanges.inWindows = stamp;
+  } else {
+    pageChanges.outside = stamp;
+    const spots = pageChanges.spots;
+    const known = spots.findIndex((spot) => spot.element === element);
+    if (known >= 0) spots.splice(known, 1);
+    spots.push({ ...stamp, element });
+    if (spots.length > SPOTS) pageChanges.dropped = spots.shift()!.seq;
+  }
   nudgeBackdrops();
 }
 function readPageRecords(records: MutationRecord[]) {
   let last: Node | null = null;
   for (const record of records) {
+    // What was added says where the change is; its parent (the body, for a menu) would say "everywhere".
+    if (record.type === 'childList' && record.addedNodes.length > 0 && record.removedNodes.length === 0) {
+      for (const node of record.addedNodes) pageChanged(node);
+      continue;
+    }
     if (record.target === last) continue;
     last = record.target;
     pageChanged(record.target);
   }
+}
+
+/**
+ * The newest change outside every window that lies behind (or within 64 px of) this box, since
+ * `seq`. A menu opening under the menu bar is no reason to picture the page behind the Dock.
+ */
+function outsideChangeNear(box: DOMRect, seq: number, now: number): Stamp | null {
+  // More changed than is remembered: anywhere.
+  if (pageChanges.dropped > seq) return pageChanges.outside;
+  let newest: Stamp | null = null;
+  for (const spot of pageChanges.spots) {
+    if (spot.seq <= seq && now - spot.at >= BACKDROP_SETTLE_MS) continue;
+    const r = spot.element.getBoundingClientRect();
+    // Gone, or without a box of its own (a wrapper): it cannot be placed, so it counts.
+    const placed = spot.element.isConnected && (r.width > 0 || r.height > 0);
+    if (placed && (r.right < box.left - 64 || r.left > box.right + 64 || r.bottom < box.top - 64 || r.top > box.bottom + 64)) continue;
+    if (!newest || spot.seq > newest.seq) newest = spot;
+  }
+  return newest;
+}
+
+/**
+ * Pixels that change with no change to the page: a playing video, an animated GIF, an app's
+ * canvas. Nothing reports those, so glass over one keeps picturing it (at the gate's pace). Looked
+ * for at most twice a second per glass.
+ */
+const liveMedia = new WeakMap<object, { at: number; live: boolean }>();
+function liveMediaUnder(view: object, box: DOMRect, now: number): boolean {
+  const known = liveMedia.get(view);
+  if (known && now - known.at < 500) return known.live;
+  let live = false;
+  for (const element of document.querySelectorAll<HTMLElement>(`${WINDOW} :is(video, img, canvas:not([data-glass-skip], [aria-hidden]))`)) {
+    if (element instanceof HTMLVideoElement ? element.paused || element.ended : element instanceof HTMLImageElement && !/\.gif(?:$|[?#])/i.test(element.currentSrc)) continue;
+    const r = element.getBoundingClientRect();
+    if (r.width > 0 && r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom) {
+      live = true;
+      break;
+    }
+  }
+  liveMedia.set(view, { at: now, live });
+  return live;
 }
 const pageObserver = typeof document !== 'undefined' && typeof MutationObserver !== 'undefined' ? new MutationObserver(readPageRecords) : null;
 if (pageObserver) {
@@ -139,13 +199,22 @@ function windowNear(box: DOMRect): boolean {
 }
 
 type BackdropPaint = (back: CanvasRenderingContext2D, front: CanvasRenderingContext2D) => boolean | void;
-interface BackdropState { key: string; seq: number; at: number; force: boolean; near: boolean; midAnimation: boolean }
+interface BackdropState { key: string; seq: number; at: number; cost: number; force: boolean; near: boolean; midAnimation: boolean }
 interface BackdropView { canvas: HTMLCanvasElement; repaint?: boolean; visible: boolean }
 const backdropStates = new WeakMap<object, BackdropState>();
 /** The glass that pictures the page: a handful (the Dock, an open menu, a clear dropdown). */
 const backdropViews = new Set<BackdropView>();
-/** A changing page is pictured again this often at most: the kit's own interval. */
+/**
+ * A changing page is pictured again this often at most: the kit's own interval, or longer when a
+ * picture is dear (an image grid scrolled under the Dock cost 15–40 ms a picture, a stall each
+ * time): pictures may take an eighth of the main thread, no more.
+ */
 const BACKDROP_EVERY_MS = 120;
+const BACKDROP_COST_SHARE = 8;
+/** A glass that only moves or grows (the Dock swelling under the pointer) is pictured at most every other frame. */
+const BACKDROP_OWN_MS = 30;
+const BACKDROP_DEAR_MS = 12;
+const BACKDROP_PAUSE_MS = 150;
 
 /**
  * The page changed: the glass over it is asked to draw again (the engine sleeps while nothing of
@@ -170,7 +239,7 @@ function nudgeBackdrops() {
 
 function gateBackdrop(view: BackdropView, refraction: { paint: BackdropPaint; live?: boolean }, refresh: boolean) {
   let state = backdropStates.get(view);
-  if (!state) backdropStates.set(view, (state = { key: '', seq: -1, at: 0, force: true, near: false, midAnimation: false }));
+  if (!state) backdropStates.set(view, (state = { key: '', seq: -1, at: 0, cost: 0, force: true, near: false, midAnimation: false }));
   backdropViews.add(view);
   if (refresh) state.force = true;
   const paint = refraction.paint;
@@ -182,19 +251,32 @@ function gateBackdrop(view: BackdropView, refraction: { paint: BackdropPaint; li
     if (pageObserver) readPageRecords(pageObserver.takeRecords());
     const now = performance.now();
     const box = host.getBoundingClientRect();
-    const key = `${back.canvas.width}:${back.canvas.height}:${Math.round(box.left * 2)}:${Math.round(box.top * 2)}:${Math.round(box.width * 2)}:${Math.round(box.height * 2)}`;
     const win = host.closest(WINDOW);
+    // Glass in a window is placed by where it is in that window: dragged along, it has the same
+    // panel behind it, and the picture it has is still the picture.
+    const frame = win?.getBoundingClientRect();
+    const key = `${back.canvas.width}:${back.canvas.height}:${Math.round((box.left - (frame?.left ?? 0)) * 2)}:${Math.round((box.top - (frame?.top ?? 0)) * 2)}:${Math.round(box.width * 2)}:${Math.round(box.height * 2)}`;
     // Glass in a window has only that window behind it. Glass on the desktop (the Dock, a menu)
-    // has the desktop, and the windows too while one lies under it.
+    // has what is near it of the desktop, and the windows too while one lies under it.
     const near = !win && windowNear(box);
-    const stamp = win ? pageChanges.windows.get(win) : near || held.near ? pageChanges.all : pageChanges.outside;
+    const windows = near || held.near;
+    const fresh = (stamp: Stamp | null | undefined) => !!stamp && (stamp.seq > held.seq || now - stamp.at < BACKDROP_SETTLE_MS);
+    const changed = win
+      ? fresh(pageChanges.windows.get(win))
+      : fresh(outsideChangeNear(box, held.seq, now)) || (windows && fresh(pageChanges.inWindows));
     const motion = readAnimations(now);
-    const moving = win ? motion.windows.has(win) : motion.outside || ((near || held.near) && motion.windows.size > 0);
-    // The glass itself changed: at once. The page behind it changed: at the kit's own pace.
-    const own = held.force || key !== held.key || near !== held.near;
-    const behind = moving || held.midAnimation || (!!stamp && (stamp.seq > held.seq || now - stamp.at < BACKDROP_SETTLE_MS));
-    if (!own && !behind) return false;
-    if (!own && now - held.at < BACKDROP_EVERY_MS) {
+    const moving = win ? motion.windows.has(win) : motion.outside || (windows && motion.windows.size > 0);
+    const live = !win && near && liveMediaUnder(view, box, now);
+    // The glass itself changed: almost at once. The page behind it changed: at the gate's pace.
+    const reshaped = key !== held.key || near !== held.near;
+    const behind = moving || live || held.midAnimation || changed;
+    if (!held.force && !reshaped && !behind) return false;
+    const wait = held.force ? 0 : reshaped ? Math.max(BACKDROP_OWN_MS, held.cost * 2) : Math.max(BACKDROP_EVERY_MS, held.cost * BACKDROP_COST_SHARE);
+    // A dear picture (a grid of images) is not taken in the middle of a scroll or a burst of
+    // changes, where it would stall them: it waits for a pause, a second at most.
+    const busy = !held.force && !reshaped && held.cost > BACKDROP_DEAR_MS && now - held.at < 1000
+      && now - Math.max(pageChanges.inWindows.at, pageChanges.outside.at) < BACKDROP_PAUSE_MS;
+    if (busy || now - held.at < wait) {
       nudgeBackdrops();
       return false;
     }
@@ -205,9 +287,12 @@ function gateBackdrop(view: BackdropView, refraction: { paint: BackdropPaint; li
     held.near = near;
     held.midAnimation = moving;
     const result = paint(back, front);
+    held.cost = performance.now() - now;
     // Taking the picture may itself touch the page (the engine measures a colour on a probe
     // element): those records are dropped, or each picture would ask for the next.
     pageObserver?.takeRecords();
+    // Nothing will say when a video's next frame is drawn: asked again.
+    if (live) nudgeBackdrops();
     return result;
   };
   // The engine reads the painter's arity: one that takes only `back` has no front layer.
