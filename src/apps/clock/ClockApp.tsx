@@ -178,6 +178,7 @@ export const ClockApp: React.FC<ClockAppProps> = () => {
             <Select
               ref={selectRef}
               className="search-input clock-select"
+              compact
               aria-label="Time zone to add"
               value={pick}
               disabled={isFull}

@@ -21,7 +21,7 @@ import { Checkbox } from './liquid-glass/controls/Checkbox';
 import { Switch } from './liquid-glass/controls/Switch';
 import { RangeSlider } from './liquid-glass/controls/RangeSlider';
 import { useTheme } from '@/hooks/useTheme';
-import { ChevronsUpDown, Folder, History, LayoutGrid, Power } from 'lucide-react';
+import { Check, ChevronsUpDown, Folder, History, LayoutGrid, Power } from 'lucide-react';
 import { CustomIcon } from '@/components/window/CustomIcon';
 import { openLauncher } from '@/lib/launcher';
 import { useResizeObserver } from '@/hooks/useResizeObserver';
@@ -278,6 +278,76 @@ if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') 
       }
     }
   }).observe(document.body, { childList: true, subtree: true });
+}
+
+/**
+ * The menu bar is clear, so its words lie on the wallpaper: white on a dark picture, and on a pale
+ * one (the white triangles of a bundled wallpaper) they vanished. As a Mac does, each end of the
+ * bar reads the strip of picture under it and says whether it is light (`data-bar-start`,
+ * `data-bar-end` on the root; theme.css turns the words dark there).
+ */
+const BAR_HEIGHT = 28;
+/** Whether the strip of picture under each end of the bar (`spans`, in page pixels) is light. Throws on a picture it may not read. */
+function barTones(image: HTMLImageElement, box: DOMRect, spans: [number, number][]): boolean[] {
+  // The picture covers its box from the centre: the part of the file the bar's strip shows.
+  const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight);
+  const left = (image.naturalWidth - box.width / scale) / 2;
+  const top = (image.naturalHeight - box.height / scale) / 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = 8;
+  canvas.height = 2;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return [false, false];
+  return spans.map(([from, to]) => {
+    context.drawImage(image, left + (from - box.left) / scale, top, Math.max(1, to - from) / scale, BAR_HEIGHT / scale, 0, 0, 8, 2);
+    const { data } = context.getImageData(0, 0, 8, 2);
+    let light = 0;
+    for (let i = 0; i < data.length; i += 4) light += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+    return light / (data.length / 4) > 165;
+  });
+}
+function setBarTones(tones: boolean[]) {
+  const root = document.documentElement;
+  (['barStart', 'barEnd'] as const).forEach((key, index) => {
+    if (tones[index]) root.dataset[key] = 'light';
+    else delete root.dataset[key];
+  });
+}
+let barRead = 0;
+function readBarTone() {
+  const turn = ++barRead;
+  const image = document.querySelector<HTMLImageElement>('img.desktop-wallpaper');
+  const box = image?.getBoundingClientRect();
+  const ends = [...document.querySelectorAll('.app-header > div')].map((end) => end.getBoundingClientRect());
+  if (!image?.complete || !image.naturalWidth || !box?.width || ends.length !== 2) return setBarTones([]);
+  // Only the picture under the words counts: a pale corner elsewhere in the strip is no reason.
+  const spans = ends.map((end): [number, number] => [end.left, end.right]);
+  try {
+    setBarTones(barTones(image, box, spans));
+  } catch {
+    // A picture from elsewhere (a bundled wallpaper is a remote file) taints the canvas: asked
+    // for again with CORS, which its host may grant; white words until then, and if it does not.
+    setBarTones([]);
+    const copy = new Image();
+    copy.crossOrigin = 'anonymous';
+    copy.onload = () => {
+      if (turn !== barRead) return;
+      try { setBarTones(barTones(copy, box, spans)); } catch { /* not ours to read */ }
+    };
+    copy.src = image.currentSrc || image.src;
+  }
+}
+if (typeof document !== 'undefined') {
+  readBarTone();
+  // `load` does not bubble: caught on its way down.
+  document.addEventListener('load', (event) => {
+    if (event.target instanceof HTMLImageElement && event.target.matches('.desktop-wallpaper')) readBarTone();
+  }, true);
+  let resized = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resized);
+    resized = requestAnimationFrame(readBarTone);
+  });
 }
 
 export function KitRoot({ children, className }: { children: ReactNode; className?: string }) {
@@ -540,7 +610,7 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
   // A desktop's Dock is a shelf of large tiles (56 px, in a 64 px shelf with rounded-rectangle
   // corners); a phone keeps the kit's 40 px row, which fits its width.
   const compact = useIsMobile();
-  const item = compact ? 'glass-dock-item' : 'glass-dock-item h-14! min-w-14! px-1.5!';
+  const item = 'glass-dock-item';
   const menuAt = (id: string, item: Element) => {
     // The menu stands above the Dock, centred on the item, as on a Mac.
     const rect = item.getBoundingClientRect();
@@ -555,10 +625,11 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
         aria-label="Dock"
         className={`glass-dock text-neutral-900 dark:text-white ${compact ? '' : 'rounded-[24px]!'} ${reduced ? 'bg-white dark:bg-neutral-800' : ''}`}
         data-dock-size={compact ? 'compact' : 'regular'}
-        style={tint}
+        // The tiles share the screen's width: theme.css sizes them from how many there are.
+        style={{ ...tint, '--dock-count': windows.length + 1 } as CSSProperties}
       >
         <GlassButtonGroupItem aria-label="Apps" data-dock-label="Apps" onClick={() => openLauncher()} className={item} data-dock-apps="">
-          <LayoutGrid aria-hidden="true" className={compact ? 'size-8!' : 'size-10!'} strokeWidth={1.5} />
+          <LayoutGrid aria-hidden="true" className="glass-dock-icon" strokeWidth={1.5} />
         </GlassButtonGroupItem>
         {windows.length > 0 && <GlassButtonGroupSeparator />}
         {windows.map((window, index) => (
@@ -631,7 +702,7 @@ export function KitToaster() {
 }
 
 /** The kit's menu surface (glass-menu.tsx's SURFACE), on the card its submenus use. */
-const MENU_SURFACE = 'overflow-visible! [--list-height:var(--available-height)] min-w-44 rounded-[14px] p-[5px] text-[13px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100!';
+const MENU_SURFACE = 'glass-menu-card overflow-visible! [--list-height:var(--available-height)] min-w-44 rounded-[14px] p-[5px] text-[13px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100!';
 
 /** The list inside a menu card: it scrolls, without a bar as on a Mac, when taller than the room (the card itself must not). */
 const MENU_LIST = 'flex max-h-[calc(var(--list-height,100dvh)-12px)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none]';
@@ -646,12 +717,35 @@ const ROW = 'h-7! rounded-[9px]! px-2.5! gap-2! font-normal! data-[highlighted]:
  * props), so that words and icons behind a menu turn to colour instead of showing through it.
  */
 const MENU_CARD = { ...SURFACE_CARD, tint: 0.76, blur: 24 };
+/** White glass takes more of the wallpaper's colour than charcoal does: a light menu over the blue came out periwinkle, so it is tinted harder. */
+const MENU_TINT_LIGHT = 0.88;
 /** A dark menu is charcoal glass, as a Mac's is: tinted black at this strength it came out darker than the windows under it. */
 const MENU_DARK = '#28282a';
 
+/**
+ * The card and tone every menu, dropdown list and the launcher share. A macOS menu follows the
+ * appearance (white glass in light, charcoal in dark), where the kit's card would take its tone
+ * from what it lies on in the page; under reduced transparency nothing shows through it.
+ */
+function useMenuCard() {
+  const { colorScheme } = useTheme();
+  const reduced = useReducedTransparency();
+  const dark = colorScheme === 'dark';
+  return {
+    card: reduced ? { ...MENU_CARD, tint: 1, blur: 0 } : dark ? MENU_CARD : { ...MENU_CARD, tint: MENU_TINT_LIGHT },
+    tint: { '--glass-tint': dark ? MENU_DARK : '#ffffff' } as CSSProperties,
+  };
+}
+
+/** A chosen row's mark: a check on the leading edge, as in a Mac's menus (the kit's own mark trails the row). */
+const CHECKED_ROW = '[&>.ml-auto]:hidden!';
+function RowCheck({ checked }: { checked: boolean }) {
+  return <Check aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.6} style={{ visibility: checked ? 'visible' : 'hidden' }} />;
+}
+
 function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
   const choices = items.some((entry) => !isDivider(entry) && entry.checked !== undefined);
-  const reduced = useReducedTransparency();
+  const { card } = useMenuCard();
   // Once any row has an icon, every row keeps its column, so the words line up.
   const iconColumn = items.some((entry) => !isDivider(entry) && entry.icon);
   return (
@@ -667,7 +761,7 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
               <GlassMenuSubContent
                 className="[--list-height:var(--available-height)]"
                 // The parent's card, not the kit's larger submenu (24 px corners, 15 px words); solid under reduced transparency.
-                {...{ render: <GlassCard {...MENU_CARD} {...(reduced ? { tint: 1, blur: 0 } : {})} className={`${MENU_SURFACE} [--list-height:var(--available-height)]`} /> }}
+                {...{ render: <GlassCard {...card} className={`${MENU_SURFACE} [--list-height:var(--available-height)]`} /> }}
               >
                 {/* Never the card itself (its glass is drawn past its box): a long list scrolls inside it. */}
                 <div className={MENU_LIST}>
@@ -679,8 +773,8 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
         }
         if (choices) {
           return (
-            <GlassMenuCheckboxItem key={key} className={ROW} value={key} label={entry.label} checked={!!entry.checked} disabled={entry.disabled} closeOnSelect onCheckedChange={() => entry.action?.()}>
-              {icon}<span className="truncate">{entry.label}</span>
+            <GlassMenuCheckboxItem key={key} className={`${ROW} ${CHECKED_ROW}`} value={key} label={entry.label} checked={!!entry.checked} disabled={entry.disabled} closeOnSelect onCheckedChange={() => entry.action?.()}>
+              <RowCheck checked={!!entry.checked} />{icon}<span className="truncate">{entry.label}</span>
             </GlassMenuCheckboxItem>
           );
         }
@@ -712,13 +806,7 @@ export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', 
   /** Stay in the page, hidden, while closed (the system menu): its glass is measured once, not on every open. */
   keepMounted?: boolean;
 }) {
-  // The card takes its tone from what it lies on in the page (the menu bar here, not what shows
-  // through); a macOS menu follows the appearance instead: white glass in light, black in dark.
-  const { colorScheme } = useTheme();
-  const reduced = useReducedTransparency();
-  const tint = { '--glass-tint': colorScheme === 'dark' ? MENU_DARK : '#ffffff' } as CSSProperties;
-  // Reduced transparency: the card's tint at full strength, nothing seen through it.
-  const card = reduced ? { ...MENU_CARD, tint: 1, blur: 0 } : MENU_CARD;
+  const { card, tint } = useMenuCard();
   return (
     <KitRoot className="contents">
       <Menu open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
@@ -787,11 +875,8 @@ export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria
   title?: string;
   'aria-label'?: string;
 }) {
-  const { colorScheme } = useTheme();
-  const reduced = useReducedTransparency();
+  const { card, tint } = useMenuCard();
   const current = options.find((option) => option.value === value);
-  const tint = { '--glass-tint': colorScheme === 'dark' ? MENU_DARK : '#ffffff' } as CSSProperties;
-  const card = reduced ? { ...MENU_CARD, tint: 1, blur: 0 } : MENU_CARD;
   return (
     <Menu>
       <MenuTrigger
@@ -800,7 +885,7 @@ export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria
         title={title}
         render={<KitButton className="glass-popup-button" />}
       >
-        {current?.label ?? ''}
+        <span className="truncate">{current?.label ?? ''}</span>
         <ChevronsUpDown aria-hidden="true" className="opacity-60" />
       </MenuTrigger>
       <KitRoot className="contents">
@@ -814,11 +899,12 @@ export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria
           className="glass-menu"
           render={<GlassCard {...card} className={MENU_SURFACE} style={tint} />}
         >
-          <div className={MENU_LIST}>
+          {/* A long list (Clock's zones) stays a list, not a column the height of the screen. */}
+          <div className={`${MENU_LIST} max-h-[min(calc(var(--list-height,100dvh)-12px),24rem)]!`}>
             <GlassMenuRadioGroup value={value} onValueChange={(next) => { if (typeof next === 'string') onValueChange(next); }}>
               {options.map((option) => (
-                <GlassMenuRadioItem key={option.value} className={ROW} value={option.value} label={option.label} disabled={option.disabled} closeOnSelect>
-                  <span className="truncate">{option.label}</span>
+                <GlassMenuRadioItem key={option.value} className={`${ROW} ${CHECKED_ROW}`} value={option.value} label={option.label} disabled={option.disabled} closeOnSelect>
+                  <RowCheck checked={option.value === value} /><span className="truncate">{option.label}</span>
                 </GlassMenuRadioItem>
               ))}
             </GlassMenuRadioGroup>
@@ -885,8 +971,7 @@ export function KitLauncher({ groups, rank, onRun }: {
   onRun: (id: string) => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const { colorScheme } = useTheme();
-  const reduced = useReducedTransparency();
+  const { card, tint } = useMenuCard();
   // Recent repeats what the other layers hold: it answers only once its own layer is chosen, as
   // lok's launcher never mixed recent items into a search.
   const [layer, setLayer] = useState<string | null>(null);
@@ -915,7 +1000,7 @@ export function KitLauncher({ groups, rank, onRun }: {
   return (
     <KitRoot className="contents">
       {/* Spotlight follows the appearance; the field would otherwise take its tone from the page under it. */}
-      <div ref={root} className="glass-launcher" style={{ '--glass-tint': colorScheme === 'dark' ? MENU_DARK : '#ffffff' } as CSSProperties}>
+      <div ref={root} className="glass-launcher" style={tint}>
         <GlassSearch
           label="Search"
           // Constant: the layer's chip names the layer, and a changed placeholder is drawn twice.
@@ -925,7 +1010,8 @@ export function KitLauncher({ groups, rank, onRun }: {
           tempo="quick"
           layersAfter={0}
           // The menus' material: over a white window the kit's clearer card had no edge, and beside it the wallpaper showed through sharp.
-          {...(reduced ? { tint: 1, blur: 0 } : { tint: MENU_CARD.tint, blur: MENU_CARD.blur })}
+          tint={card.tint}
+          blur={card.blur}
           empty={asked ? `Nothing matches “${asked}”` : 'Nothing matches'}
           limit={14}
           className="w-full"

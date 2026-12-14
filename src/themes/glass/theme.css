@@ -290,7 +290,7 @@ html[data-theme="glass"][data-layout]:not(#_) {
 
     --c-scrollbar-thumb: rgba(0, 0, 0, 0.28);
     --c-scrollbar-track: transparent;
-    --c-desktop-label-shadow: 0 0 2px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+    --c-desktop-label-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 1px 4px rgba(0, 0, 0, 0.7);
     --c-desktop-label-selected-bg: var(--g-accent);
     --c-desktop-label-selected-border: 0;
     --c-desktop-icon-selected-filter: brightness(0.82);
@@ -319,7 +319,7 @@ html[data-theme="glass"][data-layout].dark:not(#_) {
     --g-chrome: #28282a;
     --g-bar: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
     --g-thumb: #636366;
-    --g-snap: rgba(60, 60, 64, 0.35);
+    --g-snap: rgba(255, 255, 255, 0.14);
     --g-thumb-shadow: inset 0 0.5px rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.35);
     --g-surface: #1e1e20;
     --g-grouped: #161618;
@@ -445,6 +445,38 @@ html[data-theme="glass"][data-layout]:not(#_) .app-header svg {
     filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.3));
 }
 
+/* The bar's shadow is for words on the wallpaper: a menu that hangs from the bar is in its markup
+   and must not inherit it (black words came out smudged), and the system item, a button, must be
+   given it. */
+html[data-theme="glass"][data-layout]:not(#_) .app-header :is([role="menu"], .glass-menu-card, .calendar-panel) {
+    text-shadow: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-header :is([role="menu"], .glass-menu-card, .calendar-panel) svg {
+    filter: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .app-header .app-header-button {
+    text-shadow: inherit;
+}
+
+/* Over a pale strip of wallpaper (kit.tsx reads each end of the bar) the words turn dark, as a Mac's do. */
+html[data-theme="glass"][data-layout][data-bar-start="light"]:not(#_) .app-header > .app-header-start,
+html[data-theme="glass"][data-layout][data-bar-end="light"]:not(#_) .app-header > .ml-auto {
+    --g-bar-fg: #1d1d1f;
+    --g-bar-hl: rgba(0, 0, 0, 0.12);
+    --c-menubar-fg: #1d1d1f;
+    --c-menubar-hl-bg: rgba(0, 0, 0, 0.12);
+    --c-menubar-hl-fg: #1d1d1f;
+    color: #1d1d1f;
+    text-shadow: 0 0 3px rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme="glass"][data-layout][data-bar-start="light"]:not(#_) .app-header > .app-header-start svg,
+html[data-theme="glass"][data-layout][data-bar-end="light"]:not(#_) .app-header > .ml-auto svg {
+    filter: none;
+}
+
 /* No strip behind the bar: only the shade that keeps its words legible on any picture. */
 html[data-theme="glass"][data-layout]:not(#_) .app-header::before {
     content: "";
@@ -494,8 +526,9 @@ html[data-theme="glass"][data-layout]:not(#_) .window-surface[data-window-surfac
     box-shadow: var(--g-window-shadow-inactive);
 }
 
+/* A zoomed window keeps its corners and its shadow, as on a Mac: it stops above the Dock. */
 html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-maximized .window-surface {
-    box-shadow: none;
+    border-radius: var(--c-window-radius);
 }
 
 /* Traffic lights on the left, the title in the middle, the window menu on the right. */
@@ -702,6 +735,18 @@ html[data-theme="glass"][data-layout]:not(#_) :where(.retro-button, button.arena
     color: currentColor;
 }
 
+/* The kit swells a pressed button (its `scale`), which closed the gap to its neighbour: in a
+   window a press only dims, and the glass keeps its size. */
+html[data-theme="glass"][data-layout]:not(#_) .window-surface .lg-kit :is(button, [role="button"], [role="tab"], [role="radio"]):active {
+    scale: 1 !important;
+}
+
+/* The kit's pressed glass flashes white, which under a dark button's white label left nothing to
+   read: in dark the flash is held back to a lift of the button's own grey. */
+html[data-theme="glass"][data-layout].dark:not(#_) .window-surface .lg-kit :is(button, [role="button"]):active canvas {
+    opacity: 0.3;
+}
+
 /* The window's own caption buttons keep the lights above. */
 html[data-theme="glass"][data-layout]:not(#_) .window-control:active:not(:disabled) {
     transform: none;
@@ -723,6 +768,29 @@ html[data-theme="glass"][data-layout]:not(#_) :is(.app-toolbar-row, .app-footer-
     min-height: 32px;
     border-radius: 16px;
     padding-inline: 12px;
+}
+
+/* A question field that grows by lines starts at the same 32 px, with the same corners. */
+html[data-theme="glass"][data-layout]:not(#_) .app-footer-row textarea.search-input {
+    box-sizing: border-box;
+    min-height: 32px;
+    border-radius: 16px;
+    padding: 6px 12px;
+    line-height: 20px;
+}
+
+/* No grip in a field's corner: a Mac's text areas have none. */
+html[data-theme="glass"][data-layout]:not(#_) textarea.search-input {
+    resize: none;
+}
+
+/* Chance's dice keep an ivory face in both schemes, so their numbers keep a dark ink. */
+html[data-theme="glass"][data-layout].dark:not(#_) .chance-die {
+    color: #1d1d1f;
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .chance-dice-results[data-idle] .chance-die {
+    color: rgba(29, 29, 31, 0.45);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) select {
@@ -908,6 +976,17 @@ html[data-theme="glass"][data-layout]:not(#_) .launcher-shortcut {
     font-size: 11px;
 }
 
+/* A light menu over a white window had no edge: a hairline around the card. */
+html[data-theme="glass"][data-layout]:not(.dark):not(#_) :is(.glass-menu-card, .glass-launcher [data-glass-host]) {
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16);
+}
+
+/* The launcher's chosen row is the menus': accent-filled, white words. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-launcher [data-highlighted]:not([data-disabled]) {
+    color: #ffffff;
+    background: var(--g-accent);
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .launcher-results {
     padding-bottom: 6px;
     -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
@@ -986,20 +1065,32 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-item {
     position: relative;
 }
 
-html[data-theme="glass"][data-layout]:not(#_) .glass-dock-icon {
-    width: 32px;
-    height: 32px;
+/* Tiles share the screen: 40 px on a phone (the kit's row) and 56 px on a desktop, smaller once
+   there are more windows than fit (kit.tsx counts them), as a Mac's Dock shrinks when it fills. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-dock {
+    --dock-tile: clamp(26px, calc((100vw - 48px) / var(--dock-count, 1) - 4px), 40px);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-dock[data-dock-size="regular"] {
+    --dock-tile: clamp(30px, calc((100vw - 72px) / var(--dock-count, 1) - 4px), 56px);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-dock .glass-dock-item {
+    width: var(--dock-tile);
+    min-width: var(--dock-tile);
+    height: var(--dock-tile);
+    padding-inline: 0;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-dock .glass-dock-icon {
+    width: calc(var(--dock-tile) * 0.79);
+    height: calc(var(--dock-tile) * 0.79);
     flex: none;
 }
 
-/* A desktop's Dock: 44 px icons on 56 px tiles, each with rounded-rectangle corners like the shelf. */
-html[data-theme="glass"][data-layout]:not(#_) .glass-dock[data-dock-size="regular"] .glass-dock-icon {
-    width: 44px;
-    height: 44px;
-}
-
+/* A desktop's tiles have rounded-rectangle corners like the shelf. */
 html[data-theme="glass"][data-layout]:not(#_) .glass-dock[data-dock-size="regular"] .glass-dock-item {
-    border-radius: 18px;
+    border-radius: calc(var(--dock-tile) * 0.32);
 }
 
 @media (min-width: 768px) {
@@ -1408,19 +1499,16 @@ html.dark[data-theme="glass"] .glass-select > [data-glass-host] {
     border-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Clock: the 48 px zone select has its row to itself; Add and Reset, 32 px buttons, sit beneath it. */
-html[data-theme="glass"][data-layout]:not(#_) .clock-footer {
-    flex-wrap: wrap;
-    row-gap: 6px;
-}
-
+/* Clock: the zone pop-up button takes the room Add and Reset leave. */
 html[data-theme="glass"][data-layout]:not(#_) .clock-footer .clock-add {
-    display: contents;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
-html[data-theme="glass"][data-layout]:not(#_) .clock-footer .glass-select {
-    flex: 1 1 100%;
-    width: auto;
+html[data-theme="glass"][data-layout]:not(#_) .clock-footer .glass-popup-button {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: space-between;
 }
 
 /* Toggle: the words on the leading edge, the switch or box on the trailing edge, as in System Settings. */
