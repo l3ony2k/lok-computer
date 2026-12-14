@@ -12,6 +12,7 @@ import { useDismiss } from "@/hooks/useDismiss";
 import { getOverlayBounds, getOverlayRoot, toOverlayPoint } from "@/lib/overlayRoot";
 import { chooseVerticalSide, clampSpan, verticalOffset } from "@/lib/overlayPlacement";
 import { StateMessage } from "@/components/ui/StateMessage";
+import { LoadFailure } from "@/components/ui/LoadFailure";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import {
   ARENA_FILE_SORTS,
@@ -34,6 +35,8 @@ interface ArenaFileViewProps {
   onOpen: (item: ArenaItem) => void;
   addressBar?: React.ReactNode;
   emptyText?: string;
+  /** Shown instead of `emptyText` when a filter hides every loaded item. */
+  noMatchText?: string;
   loading?: boolean;
   totalCount?: number;
   hasMore?: boolean;
@@ -41,6 +44,8 @@ interface ArenaFileViewProps {
   onLoadMore?: () => void;
   loadingStatus?: string;
   error?: string | null;
+  /** Reads the list again after the first load failed. */
+  onRetry?: () => void;
   preview?: React.ReactNode;
   previewMode?: "off" | "horizontal" | "vertical";
   onPreviewModeChange?: (mode: "off" | "horizontal" | "vertical") => void;
@@ -605,6 +610,7 @@ export const ArenaFileView = ({
   onOpen,
   addressBar,
   emptyText = "no matching blocks",
+  noMatchText = "no matching blocks",
   loading = false,
   totalCount = items.length,
   hasMore = false,
@@ -612,6 +618,7 @@ export const ArenaFileView = ({
   onLoadMore,
   loadingStatus = "loading...",
   error,
+  onRetry,
   preview,
   previewMode = "off",
   onPreviewModeChange,
@@ -671,13 +678,17 @@ export const ArenaFileView = ({
     };
   }, [error, hasMore, loading, loadingMore, onLoadMore, previewMode, state.gridSize, state.listSize, state.view, visibleItems.length]);
 
+  const failedEmpty = Boolean(error) && !loading && items.length === 0;
+
   const renderItems = () => {
     if (loading) return state.view === "grid"
       ? <ArenaFileGrid items={[]} size={state.gridSize} selectedId={selectedId} onSelect={onSelect} onOpen={onOpen} initialLoading />
       : <ArenaFileTable items={[]} state={state} selectedId={selectedId} onSelect={onSelect} onOpen={onOpen} onStateChange={onStateChange} initialLoading />;
+    // A first load that failed has nothing to list: say that once, not "empty" under an error.
+    if (failedEmpty) return <LoadFailure error={new Error(error ?? undefined)} what="this list" onRetry={onRetry} />;
     if (visibleItems.length === 0) return (
       <div className="arena-file-empty-state">
-        <StateMessage>{emptyText}</StateMessage>
+        <StateMessage>{hasActiveFilter && items.length > 0 ? noMatchText : emptyText}</StateMessage>
         {hasMore && <div ref={loadMoreRef} className="arena-file-load-sentinel" aria-hidden="true" />}
       </div>
     );
@@ -694,7 +705,7 @@ export const ArenaFileView = ({
   const collection = (
     <div ref={contentViewportRef} className="arena-file-contents">
       {(loading || loadingMore) && <span className="sr-only" role="status">{loading ? loadingStatus : "loading more blocks..."}</span>}
-      {error && <div className="arena-file-error">{error}</div>}
+      {error && !failedEmpty && <div className="arena-file-error">{error}</div>}
       {renderItems()}
     </div>
   );

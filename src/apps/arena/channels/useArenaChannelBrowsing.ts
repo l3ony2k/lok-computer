@@ -49,6 +49,7 @@ export const useArenaChannelBrowsing = ({
   const [loadingMore, setLoadingMore] = useState(false);
   const [pagination, setPagination] = useState<ArenaPaginationMeta | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const loadMoreController = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -99,9 +100,18 @@ export const useArenaChannelBrowsing = ({
       active = false;
       controller.abort();
     };
-  }, [channelSlug, items]);
+  }, [attempt, channelSlug, items]);
 
   useEffect(() => () => loadMoreController.current?.abort(), []);
+
+  // A first page that failed is read again when the connection returns.
+  const firstPageFailed = Boolean(error) && contents.length === 0;
+  useEffect(() => {
+    if (!firstPageFailed) return;
+    const retry = () => setAttempt((current) => current + 1);
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [firstPageFailed]);
 
   useEffect(() => {
     if (!selectedId || selectedItem?.id === selectedId || contents.length === 0) return;
@@ -163,5 +173,7 @@ export const useArenaChannelBrowsing = ({
     pagination,
     error,
     loadMore,
+    /** Reads the first page again after it failed. */
+    reload: () => setAttempt((current) => current + 1),
   };
 };

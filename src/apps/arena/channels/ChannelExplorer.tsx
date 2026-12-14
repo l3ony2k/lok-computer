@@ -263,6 +263,7 @@ export const ChannelExplorer: React.FC<ChannelExplorerProps> = ({
       loadingMore={browsing.loadingMore}
       onLoadMore={browsing.loadMore}
       error={browsing.error}
+      onRetry={browsing.reload}
       emptyText="this channel is empty"
       preview={preview}
       previewMode={viewState.previewMode}

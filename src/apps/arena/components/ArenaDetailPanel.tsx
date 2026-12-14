@@ -196,12 +196,14 @@ const CommentsSection = ({ block }: { block: ArenaBlock }) => {
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   if (block.commentCount < 1) return null;
 
   const loadPage = async (nextPage: number) => {
     if (loading) return;
     setLoading(true);
+    setFailed(false);
     try {
       const result = await getBlockComments(block.id, nextPage, 24);
       setComments((current) => nextPage === 1 ? result.items : [...current, ...result.items]);
@@ -209,6 +211,7 @@ const CommentsSection = ({ block }: { block: ArenaBlock }) => {
       setHasMore(result.meta.hasMorePages);
     } catch (commentError) {
       console.error("Failed to load Are.na comments", commentError);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -228,6 +231,7 @@ const CommentsSection = ({ block }: { block: ArenaBlock }) => {
       {open && (
         <div className="arena-detail-expand-list">
           {loading && comments.length === 0 && <div className="arena-detail-list-status">Loading...</div>}
+          {failed && !loading && comments.length === 0 && <div className="arena-detail-list-status" role="alert">Failed to load comments</div>}
           {comments.map((comment) => (
             <div key={comment.id} className="arena-detail-comment">
               <div className="arena-detail-comment-header">

@@ -1,5 +1,6 @@
 import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { WindowErrorBoundary } from './WindowErrorBoundary';
+import { StateMessage } from '@/components/ui/StateMessage';
 import { useWindowActions, type DesktopWindow } from '@/hooks/useWindowManager';
 import { X, Minimize, Maximize } from 'lucide-react';
 import { CustomIcon } from './CustomIcon';
@@ -462,13 +463,7 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
               behind the front one shows only its plain panel there, never its own glass controls. */}
           <div className="window-content-area flex-1 overflow-auto" style={{ position: 'relative' }} data-glass-skip={glassKit && !isActive ? '' : undefined}>
             <WindowErrorBoundary>
-              <Suspense
-                fallback={
-                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                    Loading...
-                  </div>
-                }
-              >
+              <Suspense fallback={<StateMessage>Loading...</StateMessage>}>
                 {windowProps.content}
               </Suspense>
             </WindowErrorBoundary>

@@ -178,9 +178,11 @@ export const SocialFeedApp = ({ adapter }: { adapter: SocialFeedAdapter }) => {
 
         <section ref={postsPaneRef} className="lok-reader-entries-pane">
           <div className="lok-reader-entries-inner">
-            {feedQuery.isLoading ? <StateMessage>Loading posts...</StateMessage> : feedQuery.isError ? (
+            {/* A feed that waits for its profile is pending without fetching: it is still loading,
+                or, once the profile has failed, that pane already says so. */}
+            {feedQuery.isLoading || (feedQuery.isPending && profileQuery.isPending) ? <StateMessage>Loading posts...</StateMessage> : feedQuery.isError && !feedQuery.data ? (
               <LoadFailure error={feedQuery.error} what="posts" onRetry={() => void feedQuery.refetch()} />
-            ) : (
+            ) : feedQuery.isPending ? null : (
               <div className="lok-reader-entry-list">
                 {feedQuery.data?.pages.flatMap((page) => page.posts).map((post) => (
                   <article key={post.id} className="lok-reader-entry p-3">
@@ -243,8 +245,11 @@ export const SocialFeedApp = ({ adapter }: { adapter: SocialFeedAdapter }) => {
                     </div>
                   </article>
                 ))}
-                <div ref={loadMoreRef} className="p-4 text-center text-xs text-muted-foreground">
-                  {feedQuery.isFetchingNextPage ? 'Loading more...' : feedQuery.hasNextPage ? 'Scroll for more' : 'End of feed'}
+                {/* A later page that fails keeps the posts already read. */}
+                <div ref={loadMoreRef} className={feedQuery.isFetchNextPageError && !feedQuery.isFetchingNextPage ? undefined : 'p-4 text-center text-xs text-muted-foreground'}>
+                  {feedQuery.isFetchingNextPage ? 'Loading more...' : feedQuery.isFetchNextPageError ? (
+                    <LoadFailure error={feedQuery.error} what="more posts" onRetry={() => void feedQuery.fetchNextPage()} />
+                  ) : feedQuery.hasNextPage ? 'Scroll for more' : 'End of feed'}
                 </div>
               </div>
             )}

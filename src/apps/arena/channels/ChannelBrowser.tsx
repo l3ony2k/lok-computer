@@ -66,7 +66,9 @@ export const ChannelBrowser: React.FC<{ username?: string }> = ({ username = APP
       loading={loading}
       loadingStatus={`loading channels for @${username}...`}
       error={loadError}
+      onRetry={() => void channelsQuery.refetch()}
       emptyText="no matching channels"
+      noMatchText="no matching channels"
       addressBar={
         <div className="app-toolbar-row">
           <div className="arena-address-group">

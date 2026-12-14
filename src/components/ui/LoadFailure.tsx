@@ -30,7 +30,7 @@ export const LoadFailure: React.FC<LoadFailureProps> = ({ error, what = 'this', 
   }
 
   return (
-    <div className="text-red-500 p-4 text-center" role="alert">
+    <div className="flex flex-col items-center text-red-500 p-4 text-center" role="alert">
       <p className="text-sm">{error instanceof Error ? error.message : `Could not load ${what}.`}</p>
       {onRetry && <RetroButton className="mt-2" onClick={onRetry}>Retry</RetroButton>}
     </div>

@@ -82,6 +82,7 @@ html[data-chrome="classic"]:not(#_) :where(
     .notepad-editor, .notepad-empty, .notepad-list-title, .notepad-preview, .notepad-rich,
     #guestbooks___challenge-answer-container input, #guestbooks___challenge-answer-container label,
     #guestbooks___guestbook-messages-container blockquote,
+    #guestbooks___guestbook-messages-container > p,
     #guestbooks___guestbook-messages-container p:first-child b
 ) {
     --c-type-size: var(--c-text-body);
