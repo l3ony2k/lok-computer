@@ -1443,6 +1443,12 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-range {
     width: 100%;
 }
 
+/* The kit's knob is a flat white pill, drawn for a tinted page: on a white card it had no edge at
+   all. A hairline of shadow under what the slider draws gives it one. */
+html[data-theme="glass"][data-layout]:not(.dark):not(#_) .glass-range canvas {
+    filter: drop-shadow(0 0.5px 1.5px rgba(0, 0, 0, 0.3));
+}
+
 /* Media's volume sits in a row with no width of its own: a fixed length, as before. */
 html[data-theme="glass"][data-layout]:not(#_) .media-player-volume .glass-range,
 html[data-theme="glass"][data-layout]:not(#_) .glass-range.media-player-volume-slider {
