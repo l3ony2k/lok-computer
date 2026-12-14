@@ -771,7 +771,7 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
             </GlassMenuSub>
           );
         }
-        if (choices) {
+        if (choices && entry.checked !== undefined) {
           return (
             <GlassMenuCheckboxItem key={key} className={`${ROW} ${CHECKED_ROW}`} value={key} label={entry.label} checked={!!entry.checked} disabled={entry.disabled} closeOnSelect onCheckedChange={() => entry.action?.()}>
               <RowCheck checked={!!entry.checked} />{icon}<span className="truncate">{entry.label}</span>
@@ -780,7 +780,8 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
         }
         return (
           <GlassMenuItem key={key} className={ROW} label={entry.label} disabled={entry.disabled} onSelect={() => entry.action?.()}>
-            {icon}<span className="truncate">{entry.label}</span>
+            {/* Beside rows that can be checked, a plain command keeps their column (and stays a plain menu item to a screen reader). */}
+            {choices && <RowCheck checked={false} />}{icon}<span className="truncate">{entry.label}</span>
             {entry.shortcut && <GlassMenuShortcut>{entry.shortcut}</GlassMenuShortcut>}
           </GlassMenuItem>
         );

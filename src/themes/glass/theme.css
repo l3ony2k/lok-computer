@@ -771,12 +771,13 @@ html[data-theme="glass"][data-layout]:not(#_) :is(.app-toolbar-row, .app-footer-
 }
 
 /* A question field that grows by lines starts at the same 32 px, with the same corners. */
+html[data-theme="glass"][data-layout]:not(#_) .ask-ai-composer-row {
+    --control-height: 32px;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .app-footer-row textarea.search-input {
-    box-sizing: border-box;
-    min-height: 32px;
     border-radius: 16px;
-    padding: 6px 12px;
-    line-height: 20px;
+    padding-inline: 12px;
 }
 
 /* No grip in a field's corner: a Mac's text areas have none. */
@@ -976,9 +977,9 @@ html[data-theme="glass"][data-layout]:not(#_) .launcher-shortcut {
     font-size: 11px;
 }
 
-/* A light menu over a white window had no edge: a hairline around the card. */
-html[data-theme="glass"][data-layout]:not(.dark):not(#_) :is(.glass-menu-card, .glass-launcher [data-glass-host]) {
-    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16);
+/* The accent fill is a menu row's focus mark, as on a Mac: no ring on top of it (the list clipped its ends). */
+html[data-theme="glass"][data-layout]:not(#_) .glass-menu-card [role^="menuitem"]:focus-visible {
+    outline: none;
 }
 
 /* The launcher's chosen row is the menus': accent-filled, white words. */
