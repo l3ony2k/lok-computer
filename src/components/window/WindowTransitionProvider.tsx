@@ -222,6 +222,9 @@ export const WindowTransitionProvider = ({ children }: { children: ReactNode }) 
       {transition && ghostRect && (
         <div
           className="window-transition-ghost"
+          // For themes that fade the frame as it shrinks: which end it is at, and which way it goes.
+          data-phase={transition.phase}
+          data-direction={transition.from.width * transition.from.height >= transition.to.width * transition.to.height ? "minimize" : "restore"}
           style={{
             left: ghostRect.left,
             top: ghostRect.top,

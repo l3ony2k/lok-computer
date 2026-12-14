@@ -36,8 +36,13 @@ html[data-theme="glass"][data-layout]:not(#_) {
     /* Windows are solid: the kit's glass bends the nearest opaque thing under it, which must be the window, not the wallpaper behind it. */
     --g-chrome: #f6f6f8;
     --g-chrome-blur: blur(28px);
-    --g-bar: rgba(255, 255, 255, 0.8);
-    --g-bar-blur: blur(24px) saturate(1.2);
+    /* The menu bar is clear, as macOS 26 made it: its words lie on the wallpaper, under a faint
+       shade at the very top so they read on a bright picture too. */
+    --g-bar: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0));
+    --g-bar-blur: none;
+    --g-bar-fg: #ffffff;
+    --g-bar-text-shadow: 0 0 3px rgba(0, 0, 0, 0.35), 0 1px 1px rgba(0, 0, 0, 0.22);
+    --g-bar-hl: rgba(255, 255, 255, 0.24);
     --g-thumb: #ffffff;
     --g-snap: rgba(255, 255, 255, 0.35);
     --g-thumb-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14);
@@ -235,19 +240,19 @@ html[data-theme="glass"][data-layout]:not(#_) {
 
     --c-menubar-height: 28px;
     --c-menubar-bg: transparent;
-    --c-menubar-fg: var(--g-label);
+    --c-menubar-fg: var(--g-bar-fg);
     --c-menubar-border: 0;
     --c-menubar-font: var(--font-ui);
     --c-menubar-size: 13px;
     --c-menubar-item-padding: 0 9px;
-    --c-menubar-hl-bg: var(--g-fill-press);
-    --c-menubar-hl-fg: var(--g-label);
-    --c-menubar-active-weight: 700;
+    --c-menubar-hl-bg: var(--g-bar-hl);
+    --c-menubar-hl-fg: var(--g-bar-fg);
+    --c-menubar-active-weight: 600;
     --c-menubar-padding: 0 8px;
     --c-menubar-menu-left: 8px;
 
-    --c-toolbar-bg: var(--g-surface);
-    --c-toolbar-border: 1px solid var(--g-hairline);
+    --c-toolbar-bg: var(--g-chrome);
+    --c-toolbar-border: 0;
     --c-toolbar-shadow: none;
     --c-status-bg: var(--g-surface);
     --c-status-shadow: inset 0 1px var(--g-hairline);
@@ -312,7 +317,7 @@ html[data-theme="glass"][data-layout].dark:not(#_) {
     --g-glass-thick: rgba(38, 38, 40, 0.82);
     --g-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
     --g-chrome: #28282a;
-    --g-bar: rgba(30, 30, 32, 0.68);
+    --g-bar: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
     --g-thumb: #636366;
     --g-snap: rgba(60, 60, 64, 0.35);
     --g-thumb-shadow: inset 0 0.5px rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -432,10 +437,15 @@ html[data-theme="glass"][data-layout]:not(#_) .desktop-wallpaper {
 html[data-theme="glass"][data-layout]:not(#_) .app-header {
     position: relative;
     z-index: var(--z-taskbar);
-    text-shadow: none;
+    color: var(--g-bar-fg);
+    text-shadow: var(--g-bar-text-shadow);
 }
 
-/* The bar is a strip of glass, so its labels stay legible on any picture. */
+html[data-theme="glass"][data-layout]:not(#_) .app-header svg {
+    filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.3));
+}
+
+/* No strip behind the bar: only the shade that keeps its words legible on any picture. */
 html[data-theme="glass"][data-layout]:not(#_) .app-header::before {
     content: "";
     position: absolute;
@@ -444,7 +454,6 @@ html[data-theme="glass"][data-layout]:not(#_) .app-header::before {
     background: var(--g-bar);
     -webkit-backdrop-filter: var(--g-bar-blur);
     backdrop-filter: var(--g-bar-blur);
-    box-shadow: inset 0 -0.5px var(--g-hairline);
     pointer-events: none;
 }
 
@@ -530,7 +539,7 @@ html[data-theme="glass"][data-layout]:not(#_) .window-surface[data-window-surfac
  * The lights as macOS 27 draws them: 14px beads 24px apart in saturated red,
  * yellow and green, a little lighter towards the bottom where light passes
  * through, a bright hairline along the top and bottom edges, no dark outline.
- * The glyph shows on the light under the pointer (or keyboard focus).
+ * The glyphs show on all three while the pointer is on the group (or on the one with keyboard focus).
  */
 html[data-theme="glass"][data-layout]:not(#_) .window-control,
 html[data-theme="glass"][data-layout]:not(#_) .window-control:hover:not(:disabled),
@@ -571,7 +580,8 @@ html[data-theme="glass"][data-layout]:not(#_) .window-control[data-window-contro
     --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7.5 3v3.5H11zM6.5 11V7.5H3z' fill='%23005a00'/%3E%3C/svg%3E");
 }
 
-html[data-theme="glass"][data-layout]:not(#_) .window-control:is(:hover, :focus-visible):not(:disabled) {
+html[data-theme="glass"][data-layout]:not(#_) .window-controls:hover .window-control:not(:disabled),
+html[data-theme="glass"][data-layout]:not(#_) .window-control:focus-visible:not(:disabled) {
     background: var(--g-tl-glyph) center / 14px 14px no-repeat, linear-gradient(var(--g-tl) 40%, var(--g-tl-low));
     /* On touch the light is padded out to a larger target; the bead stays in the content box. */
     background-clip: content-box;
@@ -594,9 +604,72 @@ html[data-theme="glass"][data-layout]:not(#_) .window-surface > .window-content-
     box-shadow: inset 0 0.5px var(--g-hairline);
 }
 
-/* The minimize ghost resizes every frame: a flat fill, never a blur to recompute. */
+/*
+ * A toolbar is part of the window's chrome: the same grey as the title bar, with no rule between
+ * them or between its own rows, and one hairline where the chrome ends and the content begins.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .window-surface > .window-content-area:has(> .app-window-layout > .window-toolbar) {
+    box-shadow: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-toolbar {
+    box-shadow: 0 0.5px var(--g-hairline);
+    position: relative;
+    z-index: 1;
+}
+
+/*
+ * Minimize and restore: a pane of the window's own colour flies to its Dock icon and thins out as
+ * it goes (and the reverse), instead of a titled frame. A flat fill, never a blur to recompute on
+ * every frame.
+ */
 html[data-theme="glass"][data-layout]:not(#_) .window-transition-ghost {
-    background: var(--g-chrome);
+    border: 0;
+    border-radius: var(--c-window-radius);
+    background: var(--g-surface);
+    box-shadow: var(--g-window-ring), 0 8px 24px rgba(0, 0, 0, 0.18);
+    transition:
+        left 210ms cubic-bezier(0.32, 0.72, 0, 1),
+        top 210ms cubic-bezier(0.32, 0.72, 0, 1),
+        width 210ms cubic-bezier(0.32, 0.72, 0, 1),
+        height 210ms cubic-bezier(0.32, 0.72, 0, 1),
+        opacity 190ms ease-in,
+        border-radius 210ms linear;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-transition-ghost-titlebar {
+    display: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-transition-ghost[data-direction="minimize"][data-phase="to"],
+html[data-theme="glass"][data-layout]:not(#_) .window-transition-ghost[data-direction="restore"][data-phase="from"] {
+    opacity: 0.25;
+    border-radius: 12px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-transition-ghost[data-direction="restore"] {
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1), cubic-bezier(0.32, 0.72, 0, 1), cubic-bezier(0.32, 0.72, 0, 1), cubic-bezier(0.32, 0.72, 0, 1), ease-out, linear;
+}
+
+/* A window arrives: it comes up from a little smaller and clears, in a fifth of a second. */
+@keyframes glass-window-open {
+    from {
+        opacity: 0;
+        transform: scale(0.965);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme="glass"][data-layout]:not(#_) .draggable-window > .window-surface {
+        animation: glass-window-open 200ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+    }
+}
+
+/* Continuous corners where the browser draws them (a squircle, as a Mac's are); round ones elsewhere. */
+@supports (corner-shape: squircle) {
+    html[data-theme="glass"][data-layout]:not(#_) :is(.window-surface, .window-transition-ghost, .config-section, .system-dialog, .calendar-panel, .window-snap-preview) {
+        corner-shape: superellipse(1.4);
+    }
 }
 
 /* ---------- Buttons ---------- */
@@ -919,6 +992,22 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-icon {
     flex: none;
 }
 
+/* A desktop's Dock: 44 px icons on 56 px tiles, each with rounded-rectangle corners like the shelf. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-dock[data-dock-size="regular"] .glass-dock-icon {
+    width: 44px;
+    height: 44px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-dock[data-dock-size="regular"] .glass-dock-item {
+    border-radius: 18px;
+}
+
+@media (min-width: 768px) {
+    html[data-theme="glass"][data-layout]:not(#_) {
+        --g-dock-height: 86px;
+    }
+}
+
 /* An item's name, above it under the pointer or the keyboard's focus, as on a Mac. */
 html[data-theme="glass"][data-layout]:not(#_) .glass-dock-item[data-dock-label]::before {
     content: attr(data-dock-label);
@@ -933,7 +1022,9 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-item[data-dock-label]:
     font-weight: 500;
     line-height: 18px;
     color: var(--g-label);
-    background: var(--g-surface);
+    background: var(--g-glass-thick);
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-glass-blur);
     box-shadow: var(--g-menu-shadow);
     opacity: 0;
     pointer-events: none;
@@ -1224,6 +1315,28 @@ html[data-theme="glass"][data-layout]:not(#_) .media-player-track-kind {
     border-radius: 4px;
 }
 
+/* Media's readout over the picture is the system's face, not a terminal's; its rate badge is rounded like the list's. */
+html[data-theme="glass"][data-layout]:not(#_) .media-player-lcd {
+    font-family: var(--font-ui);
+    font-size: 13px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .media-player-lcd-meta {
+    border-radius: 4px;
+    border-color: color-mix(in srgb, currentColor 45%, transparent);
+    font-size: 11px;
+}
+
+/* Spotlight leaves the desktop as bright as it was. */
+html[data-theme="glass"][data-layout]:not(#_) .launcher-scrim {
+    background: transparent;
+}
+
+/* Ask AI's failure is a rounded note, like every other box in the window. */
+html[data-theme="glass"][data-layout]:not(#_) .ask-ai-error {
+    border-radius: 10px;
+}
+
 /* ---------- Footers: one bar edge to edge under a hairline ---------- */
 
 html[data-theme="glass"][data-layout]:not(#_) .window-footer {
@@ -1455,6 +1568,9 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
         --g-glass-thick: var(--g-surface);
         --g-chrome: var(--g-surface);
         --g-bar: var(--g-surface);
+        --g-bar-fg: var(--g-label);
+        --g-bar-text-shadow: none;
+        --g-bar-hl: var(--g-fill-press);
         --g-glass-blur: none;
         --g-chrome-blur: none;
         --g-bar-blur: none;
@@ -1462,6 +1578,10 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
 
     html[data-theme="glass"][data-layout]:not(#_) .menu-surface:has(.has-submenu) {
         background: var(--g-surface);
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .app-header::before {
+        box-shadow: inset 0 -0.5px var(--g-hairline);
     }
 
     html[data-theme="glass"][data-layout]:not(#_) .window-snap-preview {

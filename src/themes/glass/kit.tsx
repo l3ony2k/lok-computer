@@ -36,6 +36,7 @@ import {
 import { isDivider, type MenuEntry } from '@/components/menu/menuModel';
 import { setToastBackend, type ToastBackend, type ToastButton } from '@/lib/toast';
 import { COHESION, getGlassEngine } from './liquid-glass/engine';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 /**
  * Separate glass buttons never melt into each other here (the engine's documented switch:
@@ -56,21 +57,197 @@ COHESION.on = false;
  */
 const LIT_SURFACES = '.glass-dock, .glass-menu, .glass-launcher, .glass-toaster';
 const glassEngine = typeof window === 'undefined' ? null : getGlassEngine();
+
+/**
+ * Clear glass takes a picture of the page behind it (a walk of the DOM, 2–20 ms each). The engine
+ * cannot know when the page changes, so while it is awake it lets every picture age out after
+ * 120 ms; and any mouse move wakes it. The Dock therefore pictured the whole desktop eight times
+ * a second for as long as the pointer moved anywhere: a dropped frame each time.
+ *
+ * lok does know when its page changes, so a picture is taken again only when it could differ:
+ * the glass moved or resized, the engine re-read its colours (`refresh`: theme, resize),
+ * something in the page changed (DOM mutations, scrolling, typing, an image arriving) or an
+ * animation is running. A painter that returns false tells the engine "the same picture as
+ * before" (its documented contract), and the engine keeps the texture it has.
+ */
+const WINDOW = '.draggable-window';
+/** A picture taken while things still move may be of a half-way state: one more comes this long after the last change. */
+const BACKDROP_SETTLE_MS = 250;
+interface Stamp { seq: number; at: number }
+const pageChanges = {
+  seq: 0,
+  /** Anything in the page. */
+  all: { seq: 0, at: 0 } as Stamp,
+  /** Outside every window: the desktop, overlays, and the windows' own boxes as they move. */
+  outside: { seq: 0, at: 0 } as Stamp,
+  /** Inside one window. */
+  windows: new WeakMap<Element, Stamp>(),
+};
+function pageChanged(node: Node | null) {
+  const element = node instanceof Element ? node : node?.parentElement;
+  // Glass is no part of any picture (`data-glass-skip`): what the engine writes on it changes none.
+  if (!element || element.closest('[data-glass-skip]')) return;
+  const stamp = { seq: ++pageChanges.seq, at: performance.now() };
+  pageChanges.all = stamp;
+  const win = element.closest(WINDOW);
+  if (win) pageChanges.windows.set(win, stamp);
+  else pageChanges.outside = stamp;
+  nudgeBackdrops();
+}
+function readPageRecords(records: MutationRecord[]) {
+  let last: Node | null = null;
+  for (const record of records) {
+    if (record.target === last) continue;
+    last = record.target;
+    pageChanged(record.target);
+  }
+}
+const pageObserver = typeof document !== 'undefined' && typeof MutationObserver !== 'undefined' ? new MutationObserver(readPageRecords) : null;
+if (pageObserver) {
+  pageObserver.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+  const onEvent = (event: Event) => pageChanged(event.target instanceof Node ? (event.target instanceof Document ? document.body : event.target) : null);
+  for (const type of ['scroll', 'input', 'load', 'transitionend', 'animationend', 'transitioncancel', 'animationcancel']) {
+    document.addEventListener(type, onEvent, { capture: true, passive: true });
+  }
+}
+
+/** What in the page (glass aside) is animating now, by where it is; read at most once a frame. */
+const animating = { at: -1, outside: false, windows: new Set<Element>() };
+function readAnimations(now: number) {
+  if (now - animating.at < 8) return animating;
+  animating.at = now;
+  animating.outside = false;
+  animating.windows.clear();
+  for (const animation of document.getAnimations()) {
+    if (animation.playState !== 'running') continue;
+    const target = (animation.effect as KeyframeEffect | null)?.target;
+    if (!target || target.closest('[data-glass-skip]')) continue;
+    const win = target.closest(WINDOW);
+    if (win) animating.windows.add(win);
+    else animating.outside = true;
+  }
+  return animating;
+}
+
+/** A window lies under (or within 64 px of) this box. */
+function windowNear(box: DOMRect): boolean {
+  for (const win of document.querySelectorAll(WINDOW)) {
+    const r = win.getBoundingClientRect();
+    if (r.width > 0 && r.right > box.left - 64 && r.left < box.right + 64 && r.bottom > box.top - 64 && r.top < box.bottom + 64) return true;
+  }
+  return false;
+}
+
+type BackdropPaint = (back: CanvasRenderingContext2D, front: CanvasRenderingContext2D) => boolean | void;
+interface BackdropState { key: string; seq: number; at: number; force: boolean; near: boolean; midAnimation: boolean }
+interface BackdropView { canvas: HTMLCanvasElement; repaint?: boolean; visible: boolean }
+const backdropStates = new WeakMap<object, BackdropState>();
+/** The glass that pictures the page: a handful (the Dock, an open menu, a clear dropdown). */
+const backdropViews = new Set<BackdropView>();
+/** A changing page is pictured again this often at most: the kit's own interval. */
+const BACKDROP_EVERY_MS = 120;
+
+/**
+ * The page changed: the glass over it is asked to draw again (the engine sleeps while nothing of
+ * its own moves, so a window scrolled by the wheel under the Dock would otherwise stay as it was
+ * pictured until the pointer next moved). Each glass still decides whether the change was behind
+ * it, in `gateBackdrop`.
+ */
+let backdropNudge = 0;
+function nudgeBackdrops() {
+  if (backdropNudge || backdropViews.size === 0) return;
+  backdropNudge = window.setTimeout(() => {
+    backdropNudge = 0;
+    let any = false;
+    for (const view of backdropViews) {
+      if (!view.visible) continue;
+      view.repaint = true;
+      any = true;
+    }
+    if (any) glassEngine?.wake();
+  }, BACKDROP_EVERY_MS);
+}
+
+function gateBackdrop(view: BackdropView, refraction: { paint: BackdropPaint; live?: boolean }, refresh: boolean) {
+  let state = backdropStates.get(view);
+  if (!state) backdropStates.set(view, (state = { key: '', seq: -1, at: 0, force: true, near: false, midAnimation: false }));
+  backdropViews.add(view);
+  if (refresh) state.force = true;
+  const paint = refraction.paint;
+  const held = state;
+  const gated = (back: CanvasRenderingContext2D, front: CanvasRenderingContext2D) => {
+    const host = view.canvas.parentElement;
+    if (!host) return paint(back, front);
+    // Changes not yet reported count for this decision.
+    if (pageObserver) readPageRecords(pageObserver.takeRecords());
+    const now = performance.now();
+    const box = host.getBoundingClientRect();
+    const key = `${back.canvas.width}:${back.canvas.height}:${Math.round(box.left * 2)}:${Math.round(box.top * 2)}:${Math.round(box.width * 2)}:${Math.round(box.height * 2)}`;
+    const win = host.closest(WINDOW);
+    // Glass in a window has only that window behind it. Glass on the desktop (the Dock, a menu)
+    // has the desktop, and the windows too while one lies under it.
+    const near = !win && windowNear(box);
+    const stamp = win ? pageChanges.windows.get(win) : near || held.near ? pageChanges.all : pageChanges.outside;
+    const motion = readAnimations(now);
+    const moving = win ? motion.windows.has(win) : motion.outside || ((near || held.near) && motion.windows.size > 0);
+    // The glass itself changed: at once. The page behind it changed: at the kit's own pace.
+    const own = held.force || key !== held.key || near !== held.near;
+    const behind = moving || held.midAnimation || (!!stamp && (stamp.seq > held.seq || now - stamp.at < BACKDROP_SETTLE_MS));
+    if (!own && !behind) return false;
+    if (!own && now - held.at < BACKDROP_EVERY_MS) {
+      nudgeBackdrops();
+      return false;
+    }
+    held.at = now;
+    held.force = false;
+    held.key = key;
+    held.seq = pageChanges.seq;
+    held.near = near;
+    held.midAnimation = moving;
+    const result = paint(back, front);
+    // Taking the picture may itself touch the page (the engine measures a colour on a probe
+    // element): those records are dropped, or each picture would ask for the next.
+    pageObserver?.takeRecords();
+    return result;
+  };
+  // The engine reads the painter's arity: one that takes only `back` has no front layer.
+  refraction.paint = paint.length > 1 ? gated : (((back: CanvasRenderingContext2D) => gated(back, back)) as BackdropPaint);
+}
+
+/**
+ * Glass inside a window lies on a flat panel. At the kit's full lighting (made for glass over a
+ * picture) a white button there came out as a grey bevelled pillow with a drop shadow; a Mac's
+ * in-window buttons are quiet capsules, and its glass is kept for what floats over content. So
+ * those controls keep the kit's glass at a third of its light and less of its shadow (the lens's
+ * own `strength` and `shadow`); the Dock, menus, launcher and toasts keep all of it.
+ */
+const WINDOW_GLASS = { strength: 0.45, shadow: 0.5 };
+const softened = new WeakSet<object>();
 if (glassEngine) {
   const add = glassEngine.add;
+  const remove = glassEngine.remove;
+  glassEngine.remove = (view) => {
+    backdropViews.delete(view);
+    remove(view);
+  };
   glassEngine.add = (view) => {
     const lens = view.lens;
     let still: boolean | undefined;
     view.lens = (refresh) => {
       const read = lens(refresh);
-      if (read?.cursorLight) {
-        // Decided once a view is in the page: a control does not move between windows and the Dock.
-        if (still === undefined) {
-          const host = view.canvas.parentElement;
-          if (host?.isConnected) still = !host.closest(LIT_SURFACES);
-        }
-        if (still) read.cursorLight = false;
+      // Decided once a view is in the page: a control does not move between windows and the Dock.
+      if (read && still === undefined) {
+        const host = view.canvas.parentElement;
+        if (host?.isConnected) still = !host.closest(LIT_SURFACES);
       }
+      if (read?.cursorLight && still) read.cursorLight = false;
+      // (Once per lens: the kit may hand the same object back.)
+      if (read && still && !softened.has(read)) {
+        softened.add(read);
+        read.strength *= WINDOW_GLASS.strength;
+        read.shadow *= WINDOW_GLASS.shadow;
+      }
+      if (read?.refraction) gateBackdrop(view, read.refraction, refresh === true);
       return read;
     };
     add(view);
@@ -146,7 +323,7 @@ export const KitButton = forwardRef(function KitButton(
   ref: Ref<HTMLButtonElement>,
 ) {
   const primary = variant === 'primary';
-  const classes = ['m-0.5', primary ? 'bg-[#0088ff] text-white' : 'bg-white text-neutral-900 dark:bg-neutral-700 dark:text-white', size === 'icon' && 'w-8 px-0', active && 'font-semibold', className]
+  const classes = ['m-0.5 font-medium!', primary ? 'bg-[#0088ff] text-white' : 'border border-black/12 bg-white text-neutral-900 dark:border-white/14 dark:bg-neutral-700 dark:text-white', size === 'icon' && 'w-8 px-0', active && 'font-semibold', className]
     .filter(Boolean)
     .join(' ');
   return (
@@ -360,6 +537,10 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
   // Clear glass takes its tone from what it bends; a Mac's Dock follows the appearance instead.
   const { colorScheme } = useTheme();
   const tint = { '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties;
+  // A desktop's Dock is a shelf of large tiles (56 px, in a 64 px shelf with rounded-rectangle
+  // corners); a phone keeps the kit's 40 px row, which fits its width.
+  const compact = useIsMobile();
+  const item = compact ? 'glass-dock-item' : 'glass-dock-item h-14! min-w-14! px-1.5!';
   const menuAt = (id: string, item: Element) => {
     // The menu stands above the Dock, centred on the item, as on a Mac.
     const rect = item.getBoundingClientRect();
@@ -372,11 +553,12 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
         size="lg"
         material={reduced ? 'tinted' : 'clear'}
         aria-label="Dock"
-        className={`glass-dock text-neutral-900 dark:text-white ${reduced ? 'bg-white dark:bg-neutral-800' : ''}`}
+        className={`glass-dock text-neutral-900 dark:text-white ${compact ? '' : 'rounded-[24px]!'} ${reduced ? 'bg-white dark:bg-neutral-800' : ''}`}
+        data-dock-size={compact ? 'compact' : 'regular'}
         style={tint}
       >
-        <GlassButtonGroupItem aria-label="Apps" data-dock-label="Apps" onClick={() => openLauncher()} className="glass-dock-item" data-dock-apps="">
-          <LayoutGrid aria-hidden="true" className="size-8!" strokeWidth={1.75} />
+        <GlassButtonGroupItem aria-label="Apps" data-dock-label="Apps" onClick={() => openLauncher()} className={item} data-dock-apps="">
+          <LayoutGrid aria-hidden="true" className={compact ? 'size-8!' : 'size-10!'} strokeWidth={1.5} />
         </GlassButtonGroupItem>
         {windows.length > 0 && <GlassButtonGroupSeparator />}
         {windows.map((window, index) => (
@@ -384,7 +566,7 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
             key={window.id}
             aria-label={window.title}
             data-dock-label={window.title}
-            className="glass-dock-item"
+            className={item}
             data-taskbar-window-id={window.id}
             data-minimized={window.minimized || undefined}
             aria-pressed={activeWindow === window.id}
@@ -449,14 +631,23 @@ export function KitToaster() {
 }
 
 /** The kit's menu surface (glass-menu.tsx's SURFACE), on the card its submenus use. */
-const MENU_SURFACE = 'overflow-visible! [--list-height:var(--available-height)] min-w-44 rounded-[18px] p-1.5 text-[13px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100!';
+const MENU_SURFACE = 'overflow-visible! [--list-height:var(--available-height)] min-w-44 rounded-[14px] p-[5px] text-[13px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100!';
 
 /** The list inside a menu card: it scrolls, without a bar as on a Mac, when taller than the room (the card itself must not). */
 const MENU_LIST = 'flex max-h-[calc(var(--list-height,100dvh)-12px)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none]';
 
 /** lok's menu model as the kit's menu parts. Rows beside a checked row are checkbox rows. */
 /** A Mac menu row: 28 px, not the kit's 40 px touch row (its glass is the card's, not the row's). */
-const ROW = 'h-7! rounded-[10px]! px-2.5! gap-2!';
+const ROW = 'h-7! rounded-[9px]! px-2.5! gap-2! font-normal! data-[highlighted]:bg-(--g-accent)! data-[highlighted]:text-white!';
+
+/**
+ * One material for every menu (the system menu, its submenus, context menus, a dropdown's list):
+ * the kit's surface card, frosted harder and tinted more than its default (its `blur` and `tint`
+ * props), so that words and icons behind a menu turn to colour instead of showing through it.
+ */
+const MENU_CARD = { ...SURFACE_CARD, tint: 0.76, blur: 24 };
+/** A dark menu is charcoal glass, as a Mac's is: tinted black at this strength it came out darker than the windows under it. */
+const MENU_DARK = '#28282a';
 
 function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
   const choices = items.some((entry) => !isDivider(entry) && entry.checked !== undefined);
@@ -475,8 +666,8 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
               <GlassMenuSubTrigger disabled={entry.disabled} className={ROW}>{icon}<span className="truncate">{entry.label}</span></GlassMenuSubTrigger>
               <GlassMenuSubContent
                 className="[--list-height:var(--available-height)]"
-                // Reduced transparency: the submenu's card solid too (the kit's own card, at full tint).
-                {...(reduced ? { render: <GlassCard {...SURFACE_CARD} tint={1} blur={0} className={`${MENU_SURFACE} [--list-height:var(--available-height)]`} /> } : {})}
+                // The parent's card, not the kit's larger submenu (24 px corners, 15 px words); solid under reduced transparency.
+                {...{ render: <GlassCard {...MENU_CARD} {...(reduced ? { tint: 1, blur: 0 } : {})} className={`${MENU_SURFACE} [--list-height:var(--available-height)]`} /> }}
               >
                 {/* Never the card itself (its glass is drawn past its box): a long list scrolls inside it. */}
                 <div className={MENU_LIST}>
@@ -525,9 +716,9 @@ export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', 
   // through); a macOS menu follows the appearance instead: white glass in light, black in dark.
   const { colorScheme } = useTheme();
   const reduced = useReducedTransparency();
-  const tint = { '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties;
+  const tint = { '--glass-tint': colorScheme === 'dark' ? MENU_DARK : '#ffffff' } as CSSProperties;
   // Reduced transparency: the card's tint at full strength, nothing seen through it.
-  const card = reduced ? { ...SURFACE_CARD, tint: 1, blur: 0 } : SURFACE_CARD;
+  const card = reduced ? { ...MENU_CARD, tint: 1, blur: 0 } : MENU_CARD;
   return (
     <KitRoot className="contents">
       <Menu open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
@@ -599,8 +790,8 @@ export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria
   const { colorScheme } = useTheme();
   const reduced = useReducedTransparency();
   const current = options.find((option) => option.value === value);
-  const tint = { '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties;
-  const card = reduced ? { ...SURFACE_CARD, tint: 1, blur: 0 } : SURFACE_CARD;
+  const tint = { '--glass-tint': colorScheme === 'dark' ? MENU_DARK : '#ffffff' } as CSSProperties;
+  const card = reduced ? { ...MENU_CARD, tint: 1, blur: 0 } : MENU_CARD;
   return (
     <Menu>
       <MenuTrigger
@@ -699,6 +890,8 @@ export function KitLauncher({ groups, rank, onRun }: {
   // Recent repeats what the other layers hold: it answers only once its own layer is chosen, as
   // lok's launcher never mixed recent items into a search.
   const [layer, setLayer] = useState<string | null>(null);
+  // What was last searched for, so the empty state can name it as lok's own launcher does.
+  const [asked, setAsked] = useState('');
   useEffect(() => {
     root.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
   }, []);
@@ -714,12 +907,15 @@ export function KitLauncher({ groups, rank, onRun }: {
       value: group.name,
       label: group.name,
       icon: LAYER_ICONS[group.name] ?? <LayoutGrid />,
-      search: async (query) => (group.name === 'Recent' && layer !== 'Recent' ? [] : (query.trim() ? rank(query, group.items) : [...group.items]).map(toItem)),
+      search: async (query) => {
+        setAsked(query.trim());
+        return (group.name === 'Recent' && layer !== 'Recent' ? [] : (query.trim() ? rank(query, group.items) : [...group.items]).map(toItem));
+      },
     }));
   return (
     <KitRoot className="contents">
       {/* Spotlight follows the appearance; the field would otherwise take its tone from the page under it. */}
-      <div ref={root} className="glass-launcher" style={{ '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties}>
+      <div ref={root} className="glass-launcher" style={{ '--glass-tint': colorScheme === 'dark' ? MENU_DARK : '#ffffff' } as CSSProperties}>
         <GlassSearch
           label="Search"
           // Constant: the layer's chip names the layer, and a changed placeholder is drawn twice.
@@ -728,8 +924,9 @@ export function KitLauncher({ groups, rank, onRun }: {
           arrive
           tempo="quick"
           layersAfter={0}
-          {...(reduced ? { tint: 1, blur: 0 } : {})}
-          empty="Nothing matches"
+          // The menus' material: over a white window the kit's clearer card had no edge, and beside it the wallpaper showed through sharp.
+          {...(reduced ? { tint: 1, blur: 0 } : { tint: MENU_CARD.tint, blur: MENU_CARD.blur })}
+          empty={asked ? `Nothing matches “${asked}”` : 'Nothing matches'}
           limit={14}
           className="w-full"
           onLayerChange={setLayer}
