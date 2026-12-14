@@ -215,11 +215,12 @@ const backdropStates = new WeakMap<object, BackdropState>();
 /** The glass that pictures the page: a handful (the Dock, an open menu, a clear dropdown). */
 const backdropViews = new Set<BackdropView>();
 /**
- * A changing page is pictured again this often at most: the kit's own interval, or longer when a
+ * A changing page is pictured again this often at most: just past the kit's own 120 ms (inside
+ * it the kit hands back the picture it has, and the gate would count that as taken), longer when a
  * picture is dear (an image grid scrolled under the Dock cost 15–40 ms a picture, a stall each
  * time): pictures may take an eighth of the main thread, no more.
  */
-const BACKDROP_EVERY_MS = 120;
+const BACKDROP_EVERY_MS = 130;
 const BACKDROP_COST_SHARE = 8;
 /** A glass that only moves or grows (the Dock swelling under the pointer) is pictured at most every other frame. */
 const BACKDROP_OWN_MS = 30;
@@ -279,8 +280,11 @@ function gateBackdrop(view: BackdropView, refraction: { paint: BackdropPaint; li
     const moving = win ? motion.windows.has(win) : motion.outside || under.some((each) => motion.windows.has(each));
     const live = near && liveMediaUnder(view, box, now);
     // The glass itself changed: almost at once. The page behind it changed: at the gate's pace.
-    const reshaped = key !== held.key || near !== held.near;
-    const behind = moving || live || held.midAnimation || changed || held.pending;
+    // A window coming under the glass or leaving it is a change behind it, taken at the gate's
+    // pace: asked for sooner, the kit's painter (which keeps a picture 120 ms while its glass
+    // stays put) answered with the old one, and a window pulled away briskly stayed in the Dock.
+    const reshaped = key !== held.key;
+    const behind = moving || live || held.midAnimation || changed || held.pending || near !== held.near;
     if (!held.force && !reshaped && !behind) return false;
     // A picture put off is still owed: what asked for it may have left by the next look.
     held.pending = true;
