@@ -50,6 +50,42 @@
     flex: none;
 }
 
+/* The public score rides on the kind line, pushed to its far end. */
+.shelf-card-score {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.shelf-card-about {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.shelf-card-about > .shelf-card-kind {
+    margin-top: -5px;
+}
+
+/* lok's own part sits under a rule: rating and date on one line, the note below. */
+.shelf-card-mine {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.shelf-card-mine-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.shelf-card-comment {
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
 /* A cover that has no picture shows its kind, faint and large. */
 .shelf-cover-placeholder {
     width: 100%;

@@ -199,41 +199,24 @@ const ShelfContent: React.FC<ShelfContentProps> = ({ type, page, onDataLoaded })
                         </div>
                     </HoverCardTrigger>
                     <HoverCardContent side="right" className="shelf-card w-72 text-sm">
-                        <div className="space-y-2">
-                            <div className="min-w-0">
-                                <h4 className="font-bold leading-tight">{shelfItem.item.display_title}</h4>
-                                <p className="shelf-card-kind text-xs text-muted-foreground">
-                                    <ShelfCategoryIcon category={shelfItem.item.category} />
-                                    <span>{getCategoryLabel(shelfItem.item.category)}</span>
-                                </p>
-                            </div>
-
-                            {shelfItem.item.rating && (
-                                <div className="text-xs">
-                                    <span className="text-yellow-500">★</span> {shelfItem.item.rating.toFixed(1)}
-                                    <span className="text-muted-foreground ml-1">({shelfItem.item.rating_count})</span>
-                                </div>
-                            )}
-
-                            {shelfItem.rating_grade && (
-                                <div className="text-xs bg-secondary/50 px-2 py-1">
-                                    My rating: <span className="font-bold">{shelfItem.rating_grade}/10</span>
-                                </div>
-                            )}
+                        {/* Two parts, never interleaved: what the work is, then what lok made of it. */}
+                        <div className="shelf-card-about">
+                            <h4 className="font-bold leading-tight">{shelfItem.item.display_title}</h4>
+                            <p className="shelf-card-kind text-xs text-muted-foreground">
+                                <ShelfCategoryIcon category={shelfItem.item.category} />
+                                <span>{getCategoryLabel(shelfItem.item.category)}</span>
+                                {shelfItem.item.rating && (
+                                    <span className="shelf-card-score">
+                                        <span className="text-yellow-500">★</span> {shelfItem.item.rating.toFixed(1)}
+                                        <span className="ml-1">({shelfItem.item.rating_count})</span>
+                                    </span>
+                                )}
+                            </p>
 
                             {shelfItem.item.brief && (
                                 <p className="text-xs text-muted-foreground line-clamp-3">{shelfItem.item.brief}</p>
                             )}
 
-                            {shelfItem.comment_text && (
-                                <div className="text-xs italic border-l-2 border-primary/50 pl-2">
-                                    "{shelfItem.comment_text}"
-                                </div>
-                            )}
-
-                            <div className="text-xs text-muted-foreground">Added: {formatDate(shelfItem.created_time)}</div>
-
-                            {/* External links row */}
                             <div className="flex flex-wrap gap-1">
                                 {getExternalLinks(shelfItem.item).map((link) => (
                                     <RetroButton
@@ -249,6 +232,16 @@ const ShelfContent: React.FC<ShelfContentProps> = ({ type, page, onDataLoaded })
                                     </RetroButton>
                                 ))}
                             </div>
+                        </div>
+
+                        <div className="shelf-card-mine text-xs">
+                            <div className="shelf-card-mine-head">
+                                <span className="font-bold">
+                                    {shelfItem.rating_grade ? `My rating: ${shelfItem.rating_grade}/10` : 'On my shelf'}
+                                </span>
+                                <span className="text-muted-foreground">Added {formatDate(shelfItem.created_time)}</span>
+                            </div>
+                            {shelfItem.comment_text && <p className="shelf-card-comment">{shelfItem.comment_text}</p>}
                         </div>
                     </HoverCardContent>
                 </HoverCard>
