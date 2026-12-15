@@ -508,21 +508,1017 @@ html[data-theme="xp"][data-layout]:not(#_) .console-layout * {
     font-size: 12px;
 }
 
-html[data-theme="xp"][data-layout]:not(#_) .config-content {
-    background: #f4f3ee;
-}
-
-html[data-theme="xp"][data-layout]:not(#_) .config-section-title {
-    background: #f4f3ee;
-}
-
-html[data-theme="xp"][data-layout]:not(#_) .arena-file-card {
-    border-color: #d0d0bf;
-}
-
 html[data-theme="xp"][data-layout]:not(#_) .lok-reader-entry-list > .lok-reader-entry,
 html[data-theme="xp"][data-layout]:not(#_) .lok-reader-entry-list > .lok-reader-entry + .lok-reader-entry {
     border-color: #d0d0bf;
+}
+
+/* ---------- Toolbars (rebar bands with flat, hot-tracked buttons) ---------- */
+
+/*
+ * Explorer and IE draw toolbar buttons flat: no frame until the pointer is over them, then a pale
+ * raised frame; a checked button (Folders, a view mode) is a white well. Tabs are not buttons.
+ */
+html[data-theme="xp"][data-layout]:not(#_) .window-toolbar :is(.retro-button:not([role="tab"]), button.arena-toolbar-control),
+html[data-theme="xp"][data-layout]:not(#_) .media-player-playlist-header .retro-button {
+    padding: 0 7px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    box-shadow: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .window-toolbar :is(.retro-button:not([role="tab"]), button.arena-toolbar-control):hover:not(:disabled, [data-active="true"], [aria-pressed="true"]),
+html[data-theme="xp"][data-layout]:not(#_) .media-player-playlist-header .retro-button:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fefefd 0%, #f6f5ee 60%, #e6e3d4 100%);
+    border: 1px solid #cecec3;
+    box-shadow: inset -1px -1px #d8d5c6, 1px 1px #f6f5ee;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .window-toolbar :is(.retro-button:not([role="tab"]), button.arena-toolbar-control):active:not(:disabled),
+html[data-theme="xp"][data-layout]:not(#_) .media-player-playlist-header .retro-button:active:not(:disabled) {
+    background: linear-gradient(180deg, #dcdad0 0%, #e6e4da 12%, #eeede5 100%);
+    border: 1px solid #9d9d92;
+    box-shadow: inset 1px 1px #c9c7ba;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .window-toolbar :is(.retro-button:not([role="tab"]), button.arena-toolbar-control):is([data-active="true"], [aria-pressed="true"]) {
+    background: #fefefd;
+    border: 1px solid #9d9d92;
+    box-shadow: inset 1px 1px #e3e1d6;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .window-toolbar :is(.retro-button:not([role="tab"]), button.arena-toolbar-control):disabled {
+    color: #aca899;
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+}
+
+/* The gripper at the head of each band. */
+html[data-theme="xp"][data-layout]:not(#_) .app-toolbar-row:not(.app-tab-bar) {
+    padding-left: 11px;
+    background:
+        repeating-linear-gradient(180deg, #a8a594 0 2px, transparent 2px 4px) 4px 50% / 2px calc(100% - 10px) no-repeat,
+        repeating-linear-gradient(180deg, #ffffff 0 2px, transparent 2px 4px) 5px calc(50% + 1px) / 2px calc(100% - 10px) no-repeat,
+        var(--c-toolbar-bg);
+}
+
+/* ---------- Status bars ---------- */
+
+/*
+ * A Luna status bar is flat: a shaded line along the top, panes divided by etched lines, and the
+ * size grip in the corner. Footers that hold controls (a transport row, a composer) are bands, not
+ * status bars, and get no grip.
+ */
+html[data-theme="xp"][data-layout]:not(#_) .window-footer {
+    padding: 0;
+    background: linear-gradient(180deg, #c5c2b8 0, #c5c2b8 1px, #f4f3ea 1px, #f4f3ea 2px, #ece9d8 5px);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .window-footer .app-footer-row {
+    min-height: 22px;
+    padding: 3px 6px 2px;
+    background: transparent;
+    box-shadow: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .window-footer:not(:has(.media-player-controls, .clock-footer, .console-command-row, .ask-ai-composer)) {
+    padding-right: 15px;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13'%3E%3Cg fill='%23fff'%3E%3Crect x='10' y='10' width='2' height='2'/%3E%3Crect x='6' y='10' width='2' height='2'/%3E%3Crect x='2' y='10' width='2' height='2'/%3E%3Crect x='10' y='6' width='2' height='2'/%3E%3Crect x='6' y='6' width='2' height='2'/%3E%3Crect x='10' y='2' width='2' height='2'/%3E%3C/g%3E%3Cg fill='%23b8b4a2'%3E%3Crect x='9' y='9' width='2' height='2'/%3E%3Crect x='5' y='9' width='2' height='2'/%3E%3Crect x='1' y='9' width='2' height='2'/%3E%3Crect x='9' y='5' width='2' height='2'/%3E%3Crect x='5' y='5' width='2' height='2'/%3E%3Crect x='9' y='1' width='2' height='2'/%3E%3C/g%3E%3C/svg%3E") right 1px bottom 1px / 13px 13px no-repeat,
+        linear-gradient(180deg, #c5c2b8 0, #c5c2b8 1px, #f4f3ea 1px, #f4f3ea 2px, #ece9d8 5px);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .draggable-window.is-maximized .window-footer {
+    padding-right: 0;
+    background: linear-gradient(180deg, #c5c2b8 0, #c5c2b8 1px, #f4f3ea 1px, #f4f3ea 2px, #ece9d8 5px);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .app-footer-note,
+html[data-theme="xp"][data-layout]:not(#_) .chance-footer span,
+html[data-theme="xp"][data-layout]:not(#_) .calculator-status {
+    color: #000000;
+}
+
+/* The second pane of a status bar starts at an etched divider. */
+html[data-theme="xp"][data-layout]:not(#_) .window-footer .app-footer-row > :is(span, div:not(.app-footer-actions)) + span {
+    padding-left: 8px;
+    border-left: 1px solid #c5c2b8;
+    box-shadow: inset 1px 0 #ffffff;
+}
+
+/* ---------- Radio buttons ---------- */
+
+/*
+ * An exclusive choice in a dialog is a row of radio buttons, not pushed-in buttons. Choices in a
+ * toolbar stay toolbar buttons (checked wells, above).
+ */
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    --c-joined-gap: 0px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"],
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"]:hover:not(:disabled, [data-active="true"], [aria-pressed="true"]),
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"]:active:not(:disabled),
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"]:is([data-active="true"], [aria-pressed="true"]),
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"]:disabled,
+html[data-theme="xp"][data-layout]:not(#_) .chance-chip,
+html[data-theme="xp"][data-layout]:not(#_) .chance-chip:hover,
+html[data-theme="xp"][data-layout]:not(#_) .chance-chip[aria-pressed="true"] {
+    position: relative;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 17px;
+    margin: 0;
+    padding: 1px 2px 1px 18px;
+    justify-content: flex-start;
+    color: #000000;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: var(--c-font-size);
+    font-weight: 400;
+    opacity: 1;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"]:disabled {
+    color: #aca899;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"]::before,
+html[data-theme="xp"][data-layout]:not(#_) .chance-chip::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    background: linear-gradient(135deg, #dcdcd7 0%, #ffffff 100%);
+    border: 1px solid #1d5281;
+    border-radius: 50%;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"]:hover:not(:disabled)::before,
+html[data-theme="xp"][data-layout]:not(#_) .chance-chip:hover::before {
+    box-shadow: inset -2px -2px #f8b636, inset 2px 2px #fedf9c;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"][aria-checked="true"]::before,
+html[data-theme="xp"][data-layout]:not(#_) .chance-chip[aria-pressed="true"]::before {
+    background: url("./icons/radio-dot.svg") center / 5px 5px no-repeat, linear-gradient(135deg, #dcdcd7 0%, #ffffff 100%);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"]:disabled::before {
+    background: #ffffff;
+    border-color: #cac8bb;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"][aria-checked="true"]:disabled::before {
+    background: url("./icons/radio-dot-disabled.svg") center / 5px 5px no-repeat, #ffffff;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .app-segmented:not(.window-toolbar *) > .retro-button[role="radio"]:focus-visible,
+html[data-theme="xp"][data-layout]:not(#_) .chance-chip:focus-visible {
+    outline-offset: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-chips {
+    gap: 4px 14px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-setup-label {
+    margin-right: 0;
+    color: #000000;
+}
+
+/* ---------- Chance ---------- */
+
+/*
+ * History is a report-view list: a column header, a white client area in the field border, the
+ * newest row selected the way an unfocused list shows it (face colour), and Clear as a push
+ * button under the list beside the summary line.
+ */
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: 7px;
+    border: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-head {
+    display: contents;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-title {
+    grid-area: 1 / 1 / 2 / 3;
+    height: 20px;
+    padding: 0 7px;
+    color: #000000;
+    background: linear-gradient(180deg, #ffffff 0%, #ebeadb 100%);
+    border: 1px solid #7f9db9;
+    border-bottom: 0;
+    box-shadow: inset 0 -1px #cbc7b8, inset 0 -2px #d6d2c2, inset 0 -3px #e2dece;
+    font-size: var(--c-font-size);
+    line-height: 16px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-list,
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-empty {
+    grid-area: 2 / 1 / 3 / 3;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+    border-top: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-list {
+    gap: 0;
+    padding: 1px 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-empty {
+    padding: 8px;
+    color: #808080;
+    text-align: center;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-summary {
+    grid-area: 3 / 1 / 4 / 2;
+    align-self: center;
+    padding: 6px 6px 0 1px;
+    color: #000000;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-entry {
+    min-height: 19px;
+    padding: 2px 7px;
+    border: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-entry[data-latest] {
+    background: #ece9d8;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) :is(.chance-history-total, .chance-wheel-history-result, .moon-history-name, .chance-wheel-history-preset),
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-entry[data-latest] :is(.chance-history-total, .chance-wheel-history-result, .moon-history-name) {
+    color: #000000;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+    font-weight: 400;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-lines {
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-clear,
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-clear:hover,
+html[data-theme="xp"][data-layout]:not(#_) .chance-wheel-reset,
+html[data-theme="xp"][data-layout]:not(#_) .chance-wheel-reset:hover:not(:disabled) {
+    min-width: 60px;
+    height: 21px;
+    padding: 0 10px;
+    color: #000000;
+    background: var(--xp-button);
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    font-size: var(--c-font-size);
+    font-weight: 400;
+    text-decoration: none;
+    cursor: default;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-clear {
+    grid-area: 3 / 2 / 4 / 3;
+    justify-self: end;
+    margin-top: 6px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) :is(.chance-history-clear, .chance-wheel-reset):hover:not(:disabled) {
+    box-shadow: var(--xp-hover);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) :is(.chance-history-clear, .chance-wheel-reset):active:not(:disabled) {
+    background: var(--xp-button-pressed);
+    box-shadow: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-history-clear[data-armed] {
+    box-shadow: var(--xp-focus);
+    font-weight: 700;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-wheel-reset:disabled {
+    color: #a1a192;
+    background: #f4f4f0;
+    border-color: #c9c7ba;
+    opacity: 1;
+}
+
+/* Moon blocks: questions are list-view groups, a bold heading over a line that fades out. */
+html[data-theme="xp"][data-layout]:not(#_) .moon-history-question {
+    gap: 0;
+    padding: 4px 0 4px;
+    border-left: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .moon-history-question + .moon-history-question {
+    margin-top: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .moon-history-head {
+    margin: 0 7px 2px;
+    padding: 2px 0 4px;
+    background: linear-gradient(90deg, #70a7fb 0%, #ffffff 100%) left bottom / 100% 1px no-repeat;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .moon-history-outcome,
+html[data-theme="xp"][data-layout]:not(#_) .moon-history-question[data-current] .moon-history-outcome {
+    color: #000000;
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .moon-history-throws {
+    gap: 0;
+}
+
+/* The wheel's options are a list box; the winner is its selection. */
+html[data-theme="xp"][data-layout]:not(#_) .chance-wheel-options {
+    padding: 1px;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-wheel-option {
+    min-height: 20px;
+    padding: 0 0 0 5px;
+    border: 0;
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-wheel-option[data-winner] {
+    color: #ffffff;
+    background: #316ac5;
+    font-weight: 400;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-wheel-remove {
+    width: 20px;
+    height: 18px;
+    font-size: 13px;
+    cursor: default;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-wheel-list-head {
+    align-items: center;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .chance-wheel-list-title {
+    color: #000000;
+    font-size: var(--c-font-size);
+}
+
+@container (max-width: 620px) {
+    html[data-theme="xp"][data-layout]:not(#_) .chance-history-panel {
+        border: 0;
+        padding-top: 0;
+    }
+}
+
+/* ---------- Config ---------- */
+
+/*
+ * The category list is Explorer's task pane, as Control Panel shows it: the blue gradient pane,
+ * one task box (a header rounded at the top, named by the list's own label) and link items. The
+ * open category is plain bold text, since it is where you are, not somewhere to go.
+ */
+html[data-theme="xp"][data-layout]:not(#_) .config-layout {
+    grid-template-columns: 196px minmax(0, 1fr);
+    background: #ffffff;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar {
+    gap: 0;
+    margin: 0;
+    padding: 12px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #7ba2e7 0%, #6375d6 100%);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar::before {
+    content: attr(aria-label);
+    flex: 0 0 auto;
+    height: 25px;
+    padding: 0 12px;
+    overflow: hidden;
+    color: #215dc6;
+    background: linear-gradient(90deg, #ffffff 0%, #ffffff 30%, #c6d3f7 100%);
+    border-radius: 4px 4px 0 0;
+    font-size: var(--c-font-size);
+    font-weight: 700;
+    line-height: 25px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar .config-category-button,
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar .config-category-button:hover:not(:disabled, [data-active="true"]),
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar .config-category-button:active:not(:disabled),
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar .config-category-button[data-active="true"] {
+    width: 100%;
+    height: 22px;
+    min-height: 22px;
+    margin: 0;
+    padding: 0 12px;
+    gap: 6px;
+    color: #215dc6;
+    background: #d6dff7;
+    border: 0;
+    border-right: 1px solid #ffffff;
+    border-left: 1px solid #ffffff;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: var(--c-font-size);
+    font-weight: 400;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar .config-category-button:first-child {
+    height: 30px;
+    min-height: 30px;
+    padding-top: 8px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar .config-category-button:last-child {
+    height: 31px;
+    min-height: 31px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ffffff;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar .config-category-button:hover:not(:disabled, [data-active="true"]) {
+    color: #428eff;
+    cursor: pointer;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar .config-category-button:hover:not(:disabled, [data-active="true"]) > span {
+    text-decoration: underline;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-sidebar .config-category-button[data-active="true"] {
+    color: #000000;
+    font-weight: 700;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-content,
+html[data-theme="xp"][data-layout]:not(#_) .config-section-title {
+    background: #ffffff;
+}
+
+@container (max-width: 430px) {
+    html[data-theme="xp"][data-layout]:not(#_) .config-layout {
+        grid-template-columns: 104px minmax(0, 1fr);
+    }
+
+    html[data-theme="xp"][data-layout]:not(#_) .config-sidebar {
+        padding: 6px;
+    }
+
+    /* Too narrow for the box's heading: the box closes with a plain top edge. */
+    html[data-theme="xp"][data-layout]:not(#_) .config-sidebar::before {
+        height: 1px;
+        padding: 0;
+        background: #ffffff;
+        border-radius: 0;
+        font-size: 0;
+    }
+
+    html[data-theme="xp"][data-layout]:not(#_) .config-sidebar .config-category-button {
+        padding-right: 6px;
+        padding-left: 6px;
+    }
+}
+
+/* Themes and wallpapers are a thumbnails view: a framed picture with its name under it. */
+html[data-theme="xp"][data-layout]:not(#_) .theme-picker {
+    gap: 10px 8px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .theme-picker-option,
+html[data-theme="xp"][data-layout]:not(#_) .theme-picker-option:hover:not(:disabled, [data-active="true"], [aria-pressed="true"]),
+html[data-theme="xp"][data-layout]:not(#_) .theme-picker-option:active:not(:disabled),
+html[data-theme="xp"][data-layout]:not(#_) .theme-picker-option:is([data-active="true"], [aria-pressed="true"]) {
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    color: #000000;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .theme-picker-option .theme-swatch {
+    border: 1px solid #aca899;
+    box-shadow: 0 0 0 2px #ffffff;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .theme-picker-option[data-active="true"] .theme-swatch {
+    border-color: #316ac5;
+    box-shadow: 0 0 0 2px #316ac5;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .theme-picker-label {
+    max-width: 100%;
+    justify-content: center;
+    gap: 4px;
+    padding: 1px 4px 2px;
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .theme-picker-label strong {
+    font-weight: 400;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .theme-picker-option[data-active="true"] .theme-picker-label {
+    color: #ffffff;
+    background: #316ac5;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-wallpaper-option {
+    padding: 2px;
+    background: #ffffff;
+    border: 1px solid #aca899;
+    box-shadow: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-wallpaper-option[data-active="true"] {
+    border-color: #316ac5;
+    box-shadow: 0 0 0 2px #316ac5;
+}
+
+/* Facts (version, counters) are a two-column report list in one white well. */
+html[data-theme="xp"][data-layout]:not(#_) :is(.config-system-info, .config-stats-grid) {
+    display: block;
+    padding: 1px 0;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) :is(.config-system-info, .config-stats-grid) > div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 2px 7px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) :is(.config-system-info, .config-stats-grid) dt {
+    flex: 0 0 40%;
+    color: #000000;
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) :is(.config-system-info, .config-stats-grid) dd {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-request-list {
+    gap: 2px 14px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .config-request-list span {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    font-size: var(--c-font-size);
+}
+
+/* ---------- List views ---------- */
+
+/* Report view has no grid lines and no hover; only the selection is coloured. */
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-table td {
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-table tbody tr:hover:not([data-selected="true"]) td {
+    background: var(--block-bg);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-list-thumbnail {
+    background: transparent;
+}
+
+/* Thumbnails view: a framed picture, the name centred under it, the selection a blue frame. */
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-card,
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-card[data-selected="true"] {
+    background: transparent;
+    border: 0;
+    outline: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-card:not(.arena-file-skeleton-card) .arena-file-grid-preview {
+    padding: 2px;
+    background: #ffffff;
+    border: 1px solid #c9c7ba;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-card[data-selected="true"] .arena-file-grid-preview {
+    padding: 0;
+    border: 3px solid #316ac5;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-card-text,
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-card-small .arena-file-card-text {
+    margin-top: 3px;
+    padding: 1px 3px 2px;
+    background: transparent;
+    border: 0;
+    text-align: center;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-item-title {
+    font-weight: 400;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-card[data-selected="true"] .arena-file-card-text {
+    color: #ffffff;
+    background: #316ac5;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .arena-file-card[data-selected="true"] .arena-file-item-meta {
+    color: #ffffff;
+}
+
+/* World clocks: rows of a list, without rules between them. */
+html[data-theme="xp"][data-layout]:not(#_) .clock-row {
+    min-height: 24px;
+    padding: 1px 4px 1px 8px;
+    border-bottom: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-row:hover,
+html[data-theme="xp"][data-layout]:not(#_) .clock-row:focus-within {
+    background: transparent;
+}
+
+/* Notes: a list box in the side pane; the open note is its selection. */
+html[data-theme="xp"][data-layout]:not(#_) .notepad-list {
+    gap: 0;
+    padding: 1px;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .notepad-list:empty {
+    display: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .notepad-list-item,
+html[data-theme="xp"][data-layout]:not(#_) .notepad-list-item:hover {
+    padding: 3px 6px 4px;
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .notepad-list-item[data-active] {
+    color: #ffffff;
+    background: #316ac5;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .notepad-list-title {
+    font-size: var(--c-font-size);
+    font-weight: 400;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .notepad-list-item[data-active] .notepad-list-meta {
+    color: #ffffff;
+}
+
+@container (min-width: 521px) {
+    html[data-theme="xp"][data-layout]:not(#_) .notepad-list {
+        flex: 1 1 auto;
+    }
+}
+
+/* Playlist: the kind is a column of text, not a badge. */
+html[data-theme="xp"][data-layout]:not(#_) .media-player-track-kind {
+    padding: 0;
+    color: #808080;
+    background: transparent;
+    border: 0;
+    font-family: var(--font-ui);
+    font-size: var(--c-text-small);
+    text-transform: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .media-player-track[data-selected] {
+    outline: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .media-player-track[data-selected] :is(small, .media-player-track-kind, .media-player-track-time, .media-player-track-index) {
+    color: #ffffff;
+}
+
+/* ---------- Drop-down lists ---------- */
+
+/* A combo box's list: a black line, no shadow, no check column, tight rows. */
+html[data-theme="xp"][data-layout]:not(#_) .select-list {
+    padding: 0;
+    border: 1px solid #000000;
+    box-shadow: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .select-list .select-list-option {
+    min-height: 17px;
+    padding: 1px 4px;
+    border: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .select-list .menu-item-check {
+    display: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .select-list-group {
+    padding: 2px 4px 1px;
+    color: #000000;
+    font-size: var(--c-font-size);
+    font-style: italic;
+    font-weight: 700;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .select-list [role="group"] .select-list-option {
+    padding-left: 14px;
+}
+
+/* ---------- Dialogs drawn as panels (Search, the calendar) ---------- */
+
+/*
+ * Both are dialogs and say so (role and label), so they take a dialog's frame: the Luna border and
+ * a caption bar that shows the dialog's own name.
+ */
+html[data-theme="xp"][data-layout]:not(#_) :is(.launcher-panel, .calendar-panel) {
+    padding: 0 3px 3px;
+    overflow: visible;
+    background: #ece9d8;
+    border: 0;
+    border-radius: 8px 8px 0 0;
+    box-shadow: var(--xp-frame), 2px 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) :is(.launcher-panel, .calendar-panel)::before {
+    content: attr(aria-label);
+    display: block;
+    flex: 0 0 auto;
+    height: 26px;
+    margin: 0 -3px;
+    padding: 0 8px;
+    overflow: hidden;
+    color: #ffffff;
+    background: var(--c-title-bg);
+    border-radius: 7px 7px 0 0;
+    font-family: var(--c-title-font);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 26px;
+    text-overflow: ellipsis;
+    text-shadow: 1px 1px #0f1089;
+    white-space: nowrap;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calendar-panel {
+    padding: 0 11px 11px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calendar-panel::before {
+    margin: 0 -11px 10px;
+}
+
+/* Search: an edit field over a list box, like Run's Open box and its history. */
+html[data-theme="xp"][data-layout]:not(#_) .launcher-field {
+    height: 23px;
+    margin: 10px 8px 6px;
+    padding: 0 4px;
+    gap: 5px;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .launcher-input {
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .launcher-shortcut {
+    padding: 0;
+    color: #808080;
+    border: 0;
+    font-size: var(--c-text-small);
+    opacity: 1;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .launcher-results {
+    margin: 0 8px 8px;
+    padding: 1px;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .launcher-results .menu-item-button {
+    min-height: 20px;
+    padding: 1px 6px;
+    border: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .launcher-item-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* Results are grouped as a list view groups them: a bold heading over a fading rule. */
+html[data-theme="xp"][data-layout]:not(#_) .launcher-group-title {
+    margin: 4px 6px 2px;
+    padding: 2px 0 4px;
+    color: #000000;
+    background: linear-gradient(90deg, #70a7fb 0%, #ffffff 100%) left bottom / 100% 1px no-repeat;
+    font-size: var(--c-font-size);
+    font-weight: 700;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .launcher-item-group {
+    color: #808080;
+    font-size: var(--c-font-size);
+    opacity: 1;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .menu-item-button:is([data-highlighted], :hover) .launcher-item-group {
+    color: inherit;
+}
+
+/* ---------- Tips ---------- */
+
+/* An info tip: pale yellow in a black line. (Shelf's item card.) */
+html[data-theme="xp"][data-layout]:not(#_) .menu-surface[data-side][data-state] {
+    padding: 6px 8px;
+    color: #000000;
+    background: #ffffe1;
+    border: 1px solid #000000;
+    border-radius: 0;
+    box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.35);
+    font-size: var(--c-font-size);
+}
+
+/* Notifications are balloon tips over the notification area. */
+html[data-theme="xp"][data-layout]:not(#_) [data-sonner-toast] {
+    padding: 8px 10px 9px !important;
+    color: #000000 !important;
+    background: #ffffe1 !important;
+    border: 1px solid #000000 !important;
+    border-radius: 7px !important;
+    box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* ---------- Setup wizard ---------- */
+
+/* The steps run down Setup's blue side panel: done, current (bold), still to come. */
+html[data-theme="xp"][data-layout]:not(#_) .oobe-steps {
+    padding: 12px 0;
+    color: #ffffff;
+    background: linear-gradient(180deg, #5a7edc 0%, #5073d6 40%, #3f5fc4 100%);
+    border-right: 1px solid #2a45a0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-brand {
+    padding: 6px 16px 16px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-brand strong {
+    color: #ffffff;
+    font-family: "Franklin Gothic Medium", "Trebuchet MS", Tahoma, sans-serif;
+    font-size: 22px;
+    font-style: italic;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-brand span {
+    color: #d6dff7;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-step,
+html[data-theme="xp"][data-layout]:not(#_) .oobe-step[data-active="true"],
+html[data-theme="xp"][data-layout]:not(#_) .oobe-step:disabled {
+    min-height: 26px;
+    padding: 0 12px;
+    color: #c9d6f6;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-size: var(--c-font-size);
+    opacity: 1;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-step[data-complete="true"] {
+    color: #ffffff;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-step[data-active="true"] {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-step:disabled {
+    color: #a9bbea;
+}
+
+/* A wizard's button row sits under an etched line. */
+html[data-theme="xp"][data-layout]:not(#_) .oobe-footer {
+    border-top: 1px solid #aca899;
+    box-shadow: inset 0 1px #ffffff;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-step-count {
+    color: #d8e4f8;
+}
+
+/* The setup wizard's Off / On pairs are radio buttons too. */
+html[data-theme="xp"][data-layout]:not(#_) .oobe-segmented {
+    gap: 4px 16px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-segmented button,
+html[data-theme="xp"][data-layout]:not(#_) .oobe-segmented button:hover:not(:disabled, [data-active="true"], [aria-pressed="true"]),
+html[data-theme="xp"][data-layout]:not(#_) .oobe-segmented button:active:not(:disabled),
+html[data-theme="xp"][data-layout]:not(#_) .oobe-segmented button:is([data-active="true"], [aria-pressed="true"]),
+html[data-theme="xp"][data-layout]:not(#_) .oobe-segmented button:disabled {
+    position: relative;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 17px;
+    margin: 0;
+    padding: 1px 2px 1px 18px;
+    justify-content: flex-start;
+    color: #000000;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-weight: 400;
+    text-align: left;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-segmented button::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    background: linear-gradient(135deg, #dcdcd7 0%, #ffffff 100%);
+    border: 1px solid #1d5281;
+    border-radius: 50%;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-segmented button:hover:not(:disabled)::before {
+    box-shadow: inset -2px -2px #f8b636, inset 2px 2px #fedf9c;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .oobe-segmented button[data-active="true"]::before {
+    background: url("./icons/radio-dot.svg") center / 5px 5px no-repeat, linear-gradient(135deg, #dcdcd7 0%, #ffffff 100%);
+}
+
+/* The month is a white well, as in Date and Time Properties. */
+html[data-theme="xp"][data-layout]:not(#_) .calendar-panel .grid {
+    padding: 4px;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+}
+
+/* A pane that takes focus for its keys shows no focus rectangle; only controls do. */
+html[data-theme="xp"][data-layout]:not(#_) :is(.chance-layout, .calculator-root):focus-visible {
+    outline: 0;
+}
+
+/* A link in running text is a hyperlink: blue and underlined. */
+html[data-theme="xp"][data-layout]:not(#_) .chance-ask-link {
+    color: #0000ff;
 }
 
 /*
