@@ -210,11 +210,11 @@ export const THEMES: Readonly<Record<ThemeId, ThemeDefinition>> = {
     layout: 'lok',
     chrome: 'classic',
     schemes: ['light', 'dark'],
-    themeColor: { light: '#1d4f86', dark: '#0e2240' },
+    themeColor: { light: '#1284ee', dark: '#1284ee' },
     menuLabel: 'lok',
     credit: { label: 'Liquid Glass UI by Bilal Gürşen', url: 'https://github.com/bilalgursen/liquid-glass', license: 'MIT' },
     loadStyles: () => Promise.all([import('@/themes/classic.css'), import('@/themes/glass/theme.css')]),
-    wallpaper: new URL('../themes/glass/wallpaper.webp', import.meta.url).href,
+    wallpaper: new URL('../themes/glass/golden-gate.webp', import.meta.url).href,
   },
 };
 

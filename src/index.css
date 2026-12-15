@@ -3177,8 +3177,8 @@ a:hover .animate-marquee-if-overflow {
 
 /* Glass */
 .theme-swatch[data-swatch="glass"] {
-    --swatch-desktop: #1d4f86;
-    background-image: radial-gradient(120% 90% at 18% 12%, #57b3e8 0, transparent 55%), radial-gradient(90% 80% at 86% 88%, #ff8a5c 0, transparent 50%), linear-gradient(160deg, #1d63b0, #12365f);
+    --swatch-desktop: #1284ee;
+    background-image: radial-gradient(90% 80% at 12% 92%, #e8402a 0, transparent 52%), linear-gradient(180deg, #1284ee, #7fb4f2 45%, #1a5fd8);
 }
 
 .theme-swatch[data-swatch="glass"] .theme-swatch-window {

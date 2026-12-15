@@ -27,7 +27,7 @@ interface WebBrowserProps {
   onPropsChange?: (props: Partial<WebBrowserProps>) => void;
 }
 
-export const WebBrowser: React.FC<WebBrowserProps> = ({ initialUrl = "https://lok.nekoweb.org", onPropsChange }) => {
+export const WebBrowser: React.FC<WebBrowserProps> = ({ initialUrl = "https://leonwong.xyz", onPropsChange }) => {
   const [currentUrlInput, setCurrentUrlInput] = useState<string>(initialUrl);
   const [iframeSrc, setIframeSrc] = useState<string>(initialUrl);
   const [history, setHistory] = useState<string[]>([initialUrl]);

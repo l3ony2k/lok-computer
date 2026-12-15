@@ -18,7 +18,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-10',
     title: 'Glass',
     notes: [
-      'A new theme, Glass: a modern Mac in light and dark, with a menu bar, traffic-light windows, a Dock and its own wallpaper.',
+      'A new theme, Glass: a modern Mac in light and dark, with a menu bar, traffic-light windows, a Dock and a wallpaper.',
       'Its controls are Liquid Glass UI’s own: buttons, segmented controls and tabs, switches, sliders, dropdowns, menus, the Dock, the launcher, alerts and notifications are real liquid glass that bends what lies behind it.',
       'Point at a Dock item for its window’s name; the first item opens the launcher, whose kinds of result bud off the empty field as droplets.',
       'Glass honours reduced transparency and reduced motion, and has its own screen for when you type rm -rf /.',
@@ -26,6 +26,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Glass stays smooth with many windows open: controls in windows no longer redraw on every mouse move, and the Dock re-reads what is behind it only when that changes.',
       'Guestbook, Fedi, Bsky and Are.na show one message per loading, empty or failed state, with a retry where a load failed.',
       'A share link opens its windows on top of the ones you had, and reloading it reuses them instead of adding copies.',
+      'Glass has a new wallpaper, Basic Apple Guy’s macOS Golden Gate, a Launchpad rocket on the Dock, traffic lights in macOS 27’s colours that brighten while pressed, evenly spaced toolbars, and rounded pictures, cards and avatars.',
+      'Web opens on leonwong.xyz.',
       'Under the hood: lok now runs on React 19.',
     ],
   },

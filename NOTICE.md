@@ -52,7 +52,7 @@ The skins in `src/themes/` adapt styles, glyphs and values from these projects. 
 | `src/themes/7/harmony.webp`, `public/theme-previews/harmony.webp` | Harmony, the Windows 7 wallpaper | Microsoft |
 | `src/themes/cs16/background.webp`, `public/theme-previews/cs16.webp` | Counter-Strike 1.6 menu background | Valve |
 | `src/themes/cs16/icons/steam.svg` | Steam logo | Valve |
-| `src/themes/glass/wallpaper.webp` | The Glass theme's abstract wallpaper, made for lok.computer with an image model | Leon Wong; all rights reserved like the rest of the site's own artwork |
+| `src/themes/glass/golden-gate.webp` | macOS Golden Gate, the Glass theme's wallpaper ([post](https://basicappleguy.com/basicappleblog/macos-golden-gate)), resized | Basic Apple Guy; the post states no licence, used with credit in About |
 | `src/assets/oneko.gif`, `src/assets/oneko-dark.gif` | Neko sprite sheet | From [oneko.js](https://github.com/adryd325/oneko.js) by adryd (MIT); the original Neko is by Masayuki Koba |
 | `src/assets/buttons/*` (except the site's own, listed above) | 88×31 buttons for other sites and services | Their respective sites and makers |
 | `src/assets/tarot/*.webp` | The 78 cards and the Roses & Lilies back of the Rider–Waite–Smith tarot (art by Pamela Colman Smith, devised by A. E. Waite, published by William Rider & Son, 1909), cropped and converted by `scripts/tarot-cards.mjs` | Public domain; scans of a 1909 first printing by Saskia Jansen, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)) |

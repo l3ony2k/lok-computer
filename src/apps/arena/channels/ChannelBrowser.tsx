@@ -4,6 +4,8 @@ import { useUserChannels } from "@/hooks/useUserChannels";
 import { APP_CONFIG } from "@/config/constants";
 import { useApplicationLauncher } from "@/hooks/useApplicationLauncher";
 import { usePersistedState } from "@/hooks/useStorage";
+import { RetroButton } from "@/components/ui/RetroButton";
+import { useGlassKit } from "@/lib/glassKit";
 import {
   ArenaFileView,
 } from "../components/ArenaFileView";
@@ -28,6 +30,8 @@ export const ChannelBrowser: React.FC<{ username?: string }> = ({ username = APP
   const loading = channelsQuery.isPending;
   const loadError = channelsQuery.isError ? "Failed to load channels" : null;
   const [address, setAddress] = useState("");
+  // Glass draws its buttons with the kit; the other themes keep the toolbar's own control.
+  const glass = useGlassKit() !== null;
   const [selectedChannel, setSelectedChannel] = useState<ArenaChannel | null>(null);
   const [fileState, setFileState] = usePersistedState<ArenaFileViewState>({
     key: VIEW_STATE_KEY,
@@ -82,7 +86,9 @@ export const ChannelBrowser: React.FC<{ username?: string }> = ({ username = APP
               autoCorrect="off"
               spellCheck={false}
             />
-            <button type="button" className="arena-toolbar-control" onClick={goToAddress}>Go</button>
+            {glass
+              ? <RetroButton type="button" size="sm" onClick={goToAddress}>Go</RetroButton>
+              : <button type="button" className="arena-toolbar-control" onClick={goToAddress}>Go</button>}
           </div>
         </div>
       }

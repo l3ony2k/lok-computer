@@ -55,12 +55,19 @@ html[data-theme="glass"][data-layout]:not(#_) {
     --g-window-shadow-inactive: var(--g-window-ring), 0 6px 18px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(0, 0, 0, 0.12);
     --g-menu-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 8px 28px rgba(0, 0, 0, 0.2);
     /* Sampled from macOS 27: the fill, then the lighter colour near the bottom. */
-    --g-tl-close: #f2584e;
-    --g-tl-close-low: #f06a60;
-    --g-tl-min: #fff400;
-    --g-tl-min-low: #ffff4c;
-    --g-tl-zoom: #00bc00;
-    --g-tl-zoom-low: #4cc336;
+    /* At rest, and lit: a light brightens while it is pressed (sampled from macOS 27). */
+    --g-tl-close: #f1544a;
+    --g-tl-close-top: #f76559;
+    --g-tl-close-lit: #ff7464;
+    --g-tl-close-lit-top: #ff8776;
+    --g-tl-min: #fdbf00;
+    --g-tl-min-top: #fec500;
+    --g-tl-min-lit: #fffe00;
+    --g-tl-min-lit-top: #ffff26;
+    --g-tl-zoom: #00bb00;
+    --g-tl-zoom-top: #3ac000;
+    --g-tl-zoom-lit: #1fdc1f;
+    --g-tl-zoom-lit-top: #5cea4a;
     --g-tl-off: #d4d4d6;
     --g-chevrons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4.5' fill='%230a7aff'/%3E%3Cpath d='M5.2 6.6 8 4l2.8 2.6M5.2 9.4 8 12l2.8-2.6' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --g-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m3.6 7.3 2.3 2.3 4.6-5.2' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -125,8 +132,9 @@ html[data-theme="glass"][data-layout]:not(#_) {
     --log-prefix-registry: #c93400;
     --selection-bg: rgba(10, 122, 255, 0.26);
     --selection-fg: inherit;
-    --desktop-bg: #1d4f86;
-    --desktop-pattern: radial-gradient(120% 90% at 18% 12%, #57b3e8 0, transparent 55%), radial-gradient(90% 80% at 86% 88%, #ff8a5c 0, transparent 50%), linear-gradient(160deg, #1d63b0, #12365f);
+    --desktop-bg: #1284ee;
+    /* The stand-in until the picture decodes: its sky, with the hill's red at the lower left. */
+    --desktop-pattern: radial-gradient(90% 80% at 12% 92%, #e8402a 0, transparent 52%), linear-gradient(180deg, #1284ee, #7fb4f2 45%, #1a5fd8);
     --desktop-pattern-size: 100% 100%;
     --desktop-pattern-repeat: no-repeat;
     --desktop-label-color: #ffffff;
@@ -174,7 +182,7 @@ html[data-theme="glass"][data-layout]:not(#_) {
     --c-btn-shadow-default: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(10, 80, 200, 0.3);
     --c-btn-fg-disabled: var(--g-label);
     --c-btn-text-shadow-disabled: none;
-    --c-joined-gap: 6px;
+    --c-joined-gap: 8px;
     --c-toast-width: 320px;
     --c-toast-title-weight: 600;
     --c-toast-padding: 12px 14px;
@@ -329,7 +337,7 @@ html[data-theme="glass"][data-layout].dark:not(#_) {
     --g-window-shadow: var(--g-window-ring), 0 10px 24px rgba(0, 0, 0, 0.3), 0 28px 64px rgba(0, 0, 0, 0.45);
     --g-window-shadow-inactive: var(--g-window-ring), 0 6px 18px rgba(0, 0, 0, 0.24), 0 16px 40px rgba(0, 0, 0, 0.3);
     --g-menu-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 8px 28px rgba(0, 0, 0, 0.45);
-    --g-tl-off: #4a4a4d;
+    --g-tl-off: #3b3b3c;
     --g-chevrons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4.5' fill='%230a84ff'/%3E%3Cpath d='M5.2 6.6 8 4l2.8 2.6M5.2 9.4 8 12l2.8-2.6' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
     --retro-window: 240 3% 12%;
@@ -362,7 +370,7 @@ html[data-theme="glass"][data-layout].dark:not(#_) {
     --vis-public-color: #30d158;
     --vis-private-color: #ff6961;
     --selection-bg: rgba(10, 132, 255, 0.4);
-    --desktop-bg: #0e2240;
+    --desktop-bg: #1284ee;
 
     --c-btn-fg-on: #5eaeff;
     --c-btn-bg-hover: color-mix(in srgb, var(--g-control) 88%, #ffffff);
@@ -569,10 +577,9 @@ html[data-theme="glass"][data-layout]:not(#_) .window-surface[data-window-surfac
 }
 
 /*
- * The lights as macOS 27 draws them: 14px beads 24px apart in saturated red,
- * yellow and green, a little lighter towards the bottom where light passes
- * through, a bright hairline along the top and bottom edges, no dark outline.
- * The glyphs show on all three while the pointer is on the group (or on the one with keyboard focus).
+ * The lights as macOS 27 draws them: 14px beads 24px apart in red, amber and green, a little
+ * lighter at the top, a pale rim, no dark outline. The glyphs show on all three while the pointer
+ * is on the group (or on the one with keyboard focus); the one being pressed lights up.
  */
 html[data-theme="glass"][data-layout]:not(#_) .window-control,
 html[data-theme="glass"][data-layout]:not(#_) .window-control:hover:not(:disabled),
@@ -584,52 +591,59 @@ html[data-theme="glass"][data-layout]:not(#_) .window-control:active:not(:disabl
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: linear-gradient(var(--g-tl) 40%, var(--g-tl-low)) content-box;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+    background: linear-gradient(var(--g-tl-top), var(--g-tl) 55%) content-box;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .window-control[data-window-control="close"] {
     --g-tl: var(--g-tl-close);
-    --g-tl-low: var(--g-tl-close-low);
-    --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m4.6 4.6 4.8 4.8m0-4.8-4.8 4.8' stroke='%238c1a10' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    --g-tl-top: var(--g-tl-close-top);
+    --g-tl-lit: var(--g-tl-close-lit);
+    --g-tl-lit-top: var(--g-tl-close-lit-top);
+    --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m4.6 4.6 4.8 4.8m0-4.8-4.8 4.8' stroke='%23c40c00' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
     order: 0;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .window-control[data-window-control="minimize"] {
     --g-tl: var(--g-tl-min);
-    --g-tl-low: var(--g-tl-min-low);
+    --g-tl-top: var(--g-tl-min-top);
+    --g-tl-lit: var(--g-tl-min-lit);
+    --g-tl-lit-top: var(--g-tl-min-lit-top);
     --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7h6' stroke='%23f84300' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
     order: 1;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .window-control:is([data-window-control="maximize"], [data-window-control="restore"]) {
     --g-tl: var(--g-tl-zoom);
-    --g-tl-low: var(--g-tl-zoom-low);
-    --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.3 4.3h4L4.3 8.3zM9.7 9.7h-4l4-4z' fill='%23005a00'/%3E%3C/svg%3E");
+    --g-tl-top: var(--g-tl-zoom-top);
+    --g-tl-lit: var(--g-tl-zoom-lit);
+    --g-tl-lit-top: var(--g-tl-zoom-lit-top);
+    --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.3 4.3h4L4.3 8.3zM9.7 9.7h-4l4-4z' fill='%23006e00'/%3E%3C/svg%3E");
     order: 2;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .window-control[data-window-control="restore"] {
-    --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7.5 3v3.5H11zM6.5 11V7.5H3z' fill='%23005a00'/%3E%3C/svg%3E");
+    --g-tl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7.5 3v3.5H11zM6.5 11V7.5H3z' fill='%23006e00'/%3E%3C/svg%3E");
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .window-controls:hover .window-control:not(:disabled),
 html[data-theme="glass"][data-layout]:not(#_) .window-control:focus-visible:not(:disabled) {
-    background: var(--g-tl-glyph) center / 14px 14px no-repeat, linear-gradient(var(--g-tl) 40%, var(--g-tl-low));
+    background: var(--g-tl-glyph) center / 14px 14px no-repeat, linear-gradient(var(--g-tl-top), var(--g-tl) 55%);
     /* On touch the light is padded out to a larger target; the bead stays in the content box. */
     background-clip: content-box;
     background-origin: content-box;
 }
 
-html[data-theme="glass"][data-layout]:not(#_) .window-control:active:not(:disabled) {
-    filter: brightness(0.85);
+html[data-theme="glass"][data-layout]:not(#_) .window-controls .window-control:active:not(:disabled) {
+    --g-tl: var(--g-tl-lit);
+    --g-tl-top: var(--g-tl-lit-top);
 }
 
 /* An inactive window's lights are grey beads until pointed at. */
 html[data-theme="glass"][data-layout]:not(#_) .window-surface[data-window-surface-id]:not([data-active]) .window-controls:not(:hover) .window-control {
     --g-tl: var(--g-tl-off);
-    --g-tl-low: var(--g-tl-off);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+    --g-tl-top: var(--g-tl-off);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
 /* The client area sits flush under the title bar; the window's corners clip it. */
@@ -1386,17 +1400,91 @@ html[data-theme="glass"][data-layout]:not(#_) .window-surface:not([data-active])
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] td:first-child {
-    border-radius: 6px 0 0 6px;
+    border-radius: 8px 0 0 8px;
+}
+
+/*
+ * The list as Finder draws one: rows inset from the window's sides so the selection is a rounded
+ * bar, the kind column part of its row (no darker strip, and blue with the rest when selected),
+ * times to the minute, and narrow enough for a default window that nothing scrolls sideways.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-list-scroller {
+    padding-inline: 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table {
+    min-width: min(100%, 640px);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table td.arena-file-thumbnail-cell {
+    background: var(--block-bg);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table .arena-file-list-thumbnail,
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table .arena-file-list-thumbnail span {
+    background: transparent;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table .arena-file-list-thumbnail img {
+    border-radius: 4px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] > td.arena-file-thumbnail-cell,
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] > td.arena-file-thumbnail-cell * {
+    color: var(--c-hl-fg);
+    background: var(--c-hl-bg);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] > td.arena-file-thumbnail-cell img {
+    background: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-date-seconds {
+    display: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-list-title {
+    max-width: 0;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/*
+ * Glass rounds what the other skins keep square: pictures, covers, cards and avatars inside a
+ * window take a corner in proportion to their size (people are circles, as on a Mac). The 88×31
+ * buttons and Weather's character drawings stay as they are: their pixels are the point.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .about-project,
+html[data-theme="glass"][data-layout]:not(#_) .window-content-area .max-w-lg > img.mb-6,
+html[data-theme="glass"][data-layout]:not(#_) #guestbooks___guestbook-form-container,
+html[data-theme="glass"][data-layout]:not(#_) :is(.lok-reader-media-item, .lok-reader-media-placeholder) {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-content-area .aspect-\[2\/3\] {
+    border-radius: 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .lok-reader-layout img.w-10,
+html[data-theme="glass"][data-layout]:not(#_) .lok-reader-identity-inner .w-20 {
+    border-radius: 50%;
+}
+
+/* Tiles are rounded cards; their picture is cut by the card's corners. */
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-card {
+    border-radius: 12px;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] td:last-child {
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 8px 8px 0;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .arena-file-card[data-selected="true"] {
     outline: 2px solid var(--g-accent);
     outline-offset: 1px;
-    border-radius: 8px;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .media-player-track[data-selected] {
@@ -1445,7 +1533,15 @@ html[data-theme="glass"][data-layout]:not(#_) .app-footer-row {
  * taller than the control, so a scroller clips it and shows a bar under the row. The row clips
  * its sides only.
  */
+/*
+ * One rhythm for every toolbar: 32 px controls 8 px apart, rows 8 px apart, 12 px in from the
+ * window's sides (where the traffic lights start). A field and the button that submits it are
+ * neighbours at that same 8 px; only buttons of one kind share a capsule (ControlGroup).
+ */
 html[data-theme="glass"][data-layout]:not(#_) .app-toolbar-row {
+    gap: 8px;
+    min-height: 40px;
+    padding: 4px 12px;
     /* Sideways at its own edge: the row spans the window, so glass drawn past it (the last
        button's canvas) would widen the window's content by a pixel and give it a scrollbar.
        Downwards the shadows stay visible: they fall on the content below. */
@@ -1458,6 +1554,24 @@ html[data-theme="glass"][data-layout]:not(#_) .app-toolbar-row {
    Only this row wraps: in a wrapping row a stretchy field claims its whole width before it would
    shrink, so rows that fit by shrinking their field keep to one line. Its field may shrink to
    120 px before the row breaks. */
+html[data-theme="glass"][data-layout]:not(#_) .app-toolbar-stack {
+    padding-bottom: 6px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :is(.app-joined-control, .arena-address-group, .app-control-group) {
+    gap: 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :is(.app-joined-control, .arena-address-group, .app-control-group) > * + * {
+    margin-left: 0;
+}
+
+/* The kit's buttons carry a 2 px margin for their rim; in a toolbar the row's padding is that
+   room, and the margin would make button-to-button gaps wider than field-to-button ones. */
+html[data-theme="glass"][data-layout]:not(#_) :is(.app-toolbar-row, .app-footer-row) .lg-kit > * {
+    margin: 0;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .app-toolbar-row:has(> .arena-file-toolbar-spacer) {
     flex-wrap: wrap;
     row-gap: 8px;

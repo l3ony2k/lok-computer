@@ -94,6 +94,10 @@ const AboutThis = () => {
           <a href="https://vale.rocks/portfolio/88x31-buttons-badges" className="underline text-blue-700 dark:text-blue-300">
             vale.rocks' 88x31 buttons
           </a>
+          ,{" "}
+          <a href="https://basicappleguy.com/basicappleblog/macos-golden-gate" className="underline text-blue-700 dark:text-blue-300">
+            Basic Apple Guy
+          </a>
           .
         </p>
 

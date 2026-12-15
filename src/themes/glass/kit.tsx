@@ -24,6 +24,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { Check, ChevronsUpDown, Folder, History, LayoutGrid, Power } from 'lucide-react';
 import { CustomIcon } from '@/components/window/CustomIcon';
 import { openLauncher } from '@/lib/launcher';
+import launchpadIcon from '@/assets/icons/launchpad.png';
 import { useResizeObserver } from '@/hooks/useResizeObserver';
 import { GlassToaster, toast as kitToast } from './liquid-glass/glass-toast';
 import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/react/menu';
@@ -735,7 +736,7 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
         style={{ ...tint, '--dock-count': windows.length + 1 } as CSSProperties}
       >
         <GlassButtonGroupItem aria-label="Apps" data-dock-label="Apps" onClick={() => openLauncher()} className={item} data-dock-apps="">
-          <LayoutGrid aria-hidden="true" className="glass-dock-icon" strokeWidth={1.5} />
+          <img src={launchpadIcon} alt="" aria-hidden="true" draggable={false} className="glass-dock-icon" />
         </GlassButtonGroupItem>
         {windows.length > 0 && <GlassButtonGroupSeparator />}
         {windows.map((window, index) => (

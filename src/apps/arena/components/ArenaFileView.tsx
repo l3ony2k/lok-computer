@@ -89,6 +89,13 @@ const formatFileDate = (value?: string | null, dateOnly = false) => {
   return dateOnly ? day : `${day} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 };
 
+/** A list cell's date and time; the seconds are their own span, so a skin with a calmer list (Glass) can leave them out. */
+const FileDateTime = ({ value }: { value?: string | null }) => {
+  const text = formatFileDate(value);
+  if (text.length < 19) return <>{text}</>;
+  return <>{text.slice(0, 16)}<span className="arena-file-date-seconds">{text.slice(16)}</span></>;
+};
+
 const getPreviewImageUrl = (item: ArenaItem) => (
   item.image?.square?.src
   ?? item.image?.small?.src
@@ -405,8 +412,8 @@ const ArenaFileTable = ({ items, state, selectedId, onSelect, onOpen, onStateCha
               <td className="arena-file-thumbnail-cell"><div className="arena-file-list-thumbnail"><PreviewImage item={item} /></div></td>
               <td className={`arena-file-list-title ${item.kind === "channel" ? getVisibilityClass(item.visibility) : ""}`} title={getFileTitle(item)}>{getFileTitle(item)}</td>
               <td className="arena-file-type-cell">{item.kind}</td>
-              <td className="arena-file-added-cell">{formatFileDate(getFileAddedAt(item))}</td>
-              <td className="arena-file-updated-cell">{formatFileDate(item.updatedAt)}</td>
+              <td className="arena-file-added-cell"><FileDateTime value={getFileAddedAt(item)} /></td>
+              <td className="arena-file-updated-cell"><FileDateTime value={item.updatedAt} /></td>
               <td className="arena-file-author-cell">{getFileAuthor(item)}</td>
               <td className="arena-file-comments-cell">{item.commentCount || "—"}</td>
             </tr>
