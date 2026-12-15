@@ -137,12 +137,14 @@ describe('form controls', () => {
   /**
    * On/off settings go through components/ui/Toggle and setting sliders through
    * components/ui/RangeInput: every theme skins the native inputs they render, and Glass
-   * draws Liquid Glass UI's Switch, Checkbox and RangeSlider instead. Media's seek bar shows
+   * draws Liquid Glass UI's Switch and RangeSlider (and a Mac's small checkbox) instead. Media's seek bar shows
    * buffering as well as its value and stays a native input.
    */
   it('builds every checkbox with Toggle and every setting slider with RangeInput', async () => {
     const allowed: Record<string, RegExp> = {
       'src/components/ui/Toggle.tsx': /type="checkbox"/,
+      // Toggle's own Glass rendering: the Mac's small checkbox.
+      'src/themes/glass/kit.tsx': /type="checkbox" className="glass-check"/,
       'src/components/ui/RangeInput.tsx': /type="range"/,
       'src/apps/media/MediaPlayerApp.tsx': /type="range"/,
     };
