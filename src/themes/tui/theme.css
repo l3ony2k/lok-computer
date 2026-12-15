@@ -200,7 +200,7 @@ html[data-theme="tui"][data-layout]:not(#_) {
     --c-menu-divider-light: 0;
     --c-hl-bg: var(--vga-green);
     --c-hl-fg: var(--vga-black);
-    --c-hl-border: 0;
+    --c-hl-border: 1px solid transparent; /* a width the resting row also has, so a highlight never resizes it */
     --c-hl-radius: 0;
     --c-hover-bg: transparent;
 
@@ -790,4 +790,9 @@ html[data-theme="tui"][data-layout]:not(#_) .calendar-panel svg {
 
 html[data-theme="tui"][data-layout]:not(#_) img:not(.desktop-icon-image img, .window-menu-button img) {
     image-rendering: pixelated;
+}
+
+/* A footer's note is read on the blue panel: the muted grey of other themes is too dim there. */
+html[data-theme="tui"][data-layout]:not(#_) .app-footer-note {
+    color: var(--text-color);
 }

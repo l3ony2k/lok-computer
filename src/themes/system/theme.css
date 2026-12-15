@@ -607,6 +607,12 @@ html[data-theme="system"][data-layout]:not(#_) .menu-item-button {
     border: 0;
 }
 
+/* The highlighted row keeps its size: the shared layer gives it a border the resting row lacks. */
+html[data-theme="system"][data-layout]:not(#_) .menu-item-button:is(:hover, [data-highlighted]),
+html[data-theme="system"][data-layout]:not(#_) .menu-item-shell.has-submenu:hover > .menu-item-button {
+    border: 0;
+}
+
 html[data-theme="system"][data-layout]:not(#_) .menu-item-button:is(:hover:not(:where([data-follow-pointer] *)), [data-highlighted]):not(:disabled, [aria-disabled="true"]) svg,
 html[data-theme="system"][data-layout]:not(#_) .menu-item-shell.has-submenu:hover > .menu-item-button svg {
     color: #ffffff;
@@ -703,4 +709,18 @@ html[data-theme="system"][data-layout]:not(#_) .media-player-stage {
 
 html[data-theme="system"][data-layout]:not(#_) .calendar-panel svg {
     color: #000000;
+}
+
+/*
+ * The status line runs from frame to frame. The shared layer pads the footer and draws the line on
+ * the row inside it, which left the rule 6 px short at each end and 2 px under the panes above.
+ */
+html[data-theme="system"][data-layout]:not(#_) .window-footer {
+    padding: 0;
+    background: var(--c-status-bg);
+    border-top: 1px solid #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .window-footer > .app-footer-row {
+    box-shadow: none;
 }

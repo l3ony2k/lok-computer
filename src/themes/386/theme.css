@@ -198,7 +198,7 @@ html[data-theme="386"][data-layout]:not(#_) {
     --c-menu-divider-light: 0;
     --c-hl-bg: var(--dos-black);
     --c-hl-fg: var(--dos-gray);
-    --c-hl-border: 0;
+    --c-hl-border: 1px solid transparent; /* a width the resting row also has, so a highlight never resizes it */
     --c-hl-radius: 0;
     --c-hover-bg: transparent;
 

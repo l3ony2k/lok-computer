@@ -1550,3 +1550,9 @@ html[data-theme="palm"][data-layout]:not(#_) .about-changelog-entry time {
     font-size: inherit;
     color: #000000;
 }
+
+/* The highlighted menu row keeps its size: the shared layer gives it a border the resting row lacks. */
+html[data-theme="palm"][data-layout]:not(#_) .menu-item-button:is(:hover, [data-highlighted]),
+html[data-theme="palm"][data-layout]:not(#_) .menu-item-shell.has-submenu:hover > .menu-item-button {
+    border: 0;
+}
