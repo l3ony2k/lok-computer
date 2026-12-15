@@ -642,6 +642,26 @@ html[data-chrome="classic"]:not(#_) .app-tab-bar .retro-button[data-active="true
     box-shadow: var(--c-tab-shadow-on);
 }
 
+/*
+ * The strip sits on its page: the toolbar's own bottom line is the page's top edge, drawn in the
+ * tab colours, and the selected tab reaches down over it. (The base layer forbids a border on the
+ * strip itself, and its row height left a band of window colour between the tabs and the page.)
+ */
+html[data-chrome="classic"]:not(#_) .window-toolbar:has(> .app-tab-bar) {
+    border-bottom: var(--c-tab-panel-border);
+    box-shadow: none;
+}
+
+html[data-chrome="classic"]:not(#_) .window-toolbar > .app-tab-bar {
+    min-height: 0;
+    box-shadow: var(--c-tab-panel-shadow, none);
+}
+
+/* The page is the selected tab's own colour, so tab and page read as one sheet. */
+html[data-chrome="classic"]:not(#_) .window-toolbar:has(> .app-tab-bar) + .window-content-area {
+    background: var(--c-tab-bg-on);
+}
+
 /* Config sidebar reads as a selection list rather than a stack of buttons. */
 html[data-chrome="classic"]:not(#_) .config-sidebar {
     align-items: stretch;
