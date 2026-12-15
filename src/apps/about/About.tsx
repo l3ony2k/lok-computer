@@ -311,10 +311,13 @@ export const About: React.FC<AboutProps> = ({ initialTab, onPropsChange }) => {
     }
   };
 
+  // A link or a saved state may name a tab that does not exist (/about?tab=changelog): show the first.
+  const shownTab = ABOUT_TABS.some((tab) => tab.id === activeTab) ? activeTab : ABOUT_TABS[0].id;
+
   return (
     <WindowLayout
       toolbar={
-        <TabStrip tabs={ABOUT_TABS} selected={activeTab} onSelect={handleTabChange} label="About" />
+        <TabStrip tabs={ABOUT_TABS} selected={shownTab} onSelect={handleTabChange} label="About" />
       }
       footer={
         <div className="app-footer-row app-footer-note">
@@ -325,9 +328,9 @@ export const About: React.FC<AboutProps> = ({ initialTab, onPropsChange }) => {
       hasPadding={false}
     >
       <div className="text-sm">
-        {activeTab === "about-this" && <AboutThis />}
-        {activeTab === "about-me" && <AboutMe />}
-        {activeTab === "projects" && <Projects />}
+        {shownTab === "about-this" && <AboutThis />}
+        {shownTab === "about-me" && <AboutMe />}
+        {shownTab === "projects" && <Projects />}
       </div>
     </WindowLayout>
   );

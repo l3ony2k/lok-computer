@@ -332,6 +332,12 @@ html[data-chrome="classic"]:not(#_) :where(.retro-button, button.arena-toolbar-c
     padding: 0 8px;
 }
 
+/* A square icon button keeps its glyph: the text padding above squeezed a 12 px "+" to a dot. */
+html[data-chrome="classic"]:not(#_) .retro-button.p-1 {
+    min-width: var(--c-control-height);
+    padding: 0;
+}
+
 /*
  * Toolbar buttons are block boxes with a fixed line-height in the base
  * stylesheet. Skins with thick (border-image) edges leave a content box

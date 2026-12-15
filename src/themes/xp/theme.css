@@ -244,6 +244,12 @@ html[data-theme="xp"][data-layout]:not(#_) .window-surface > .flex-1 {
     margin: 0 3px;
 }
 
+/* A dialog's panes stand inside the frame's three blue lines, like a window's content area. */
+html[data-theme="xp"][data-layout]:not(#_) .system-dialog > :is(.system-dialog-body, .system-dialog-actions),
+html[data-theme="xp"][data-layout]:not(#_) .oobe-window > :not(.window-titlebar) {
+    margin: 0 3px;
+}
+
 html[data-theme="xp"][data-layout]:not(#_) .window-control,
 html[data-theme="xp"][data-layout]:not(#_) .window-control:hover:not(:disabled) {
     width: 21px;
@@ -916,7 +922,7 @@ html[data-theme="xp"][data-layout]:not(#_) .config-sidebar {
 }
 
 html[data-theme="xp"][data-layout]:not(#_) .config-sidebar::before {
-    content: attr(aria-label);
+    content: "Settings";
     flex: 0 0 auto;
     height: 25px;
     padding: 0 12px;
