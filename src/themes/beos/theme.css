@@ -378,8 +378,11 @@ html[data-theme="beos"][data-layout]:not(#_) .window-title {
 
 html[data-theme="beos"][data-layout]:not(#_) .window-surface > .window-content-area,
 html[data-theme="beos"][data-layout]:not(#_) .window-surface > .flex-1 {
-    outline: 1px solid var(--be-frame);
-    box-shadow: inset 1px 1px #ffffff, inset -1px -1px #989898, 2px 2px 0 rgba(0, 0, 0, 0.3);
+    /*
+     * The frame line is a spread shadow, not an outline: an outline on a scrolling box makes
+     * Chrome keep a second window-sized layer for it (ten windows: 345 MB of layers against 227).
+     */
+    box-shadow: 0 0 0 1px var(--be-frame), inset 1px 1px #ffffff, inset -1px -1px #989898, 2px 2px 0 rgba(0, 0, 0, 0.3);
 }
 
 /*
