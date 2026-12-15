@@ -454,3 +454,684 @@ html[data-theme="98"][data-layout]:not(#_) .lok-reader-entry-list > .lok-reader-
 html[data-theme="98"][data-layout]:not(#_) .lok-reader-entry-list > .lok-reader-entry + .lok-reader-entry {
     border-color: #808080;
 }
+
+/* ==========================================================================
+ * Native detail: each surface drawn as the Windows 98 control it stands for.
+ * ========================================================================== */
+
+html[data-theme="98"][data-layout]:not(#_) {
+    /* Two-pixel edges as border images, for boxes that scroll: a scrollbar then
+       sits inside the bevel instead of on top of an inset shadow. */
+    --w98-sunken-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h6v6H0z'/%3E%3Cpath fill='%23808080' d='M0 0h5v1H1v4H0z'/%3E%3Cpath fill='%23dfdfdf' d='M1 1h4v4H1z'/%3E%3Cpath fill='%230a0a0a' d='M1 1h3v1H2v2H1z'/%3E%3C/svg%3E");
+    --w98-page-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%230a0a0a' d='M0 0h6v6H0z'/%3E%3Cpath fill='%23fff' d='M0 0h1v5H0z'/%3E%3Cpath fill='%23808080' d='M1 0h4v5H1z'/%3E%3Cpath fill='%23dfdfdf' d='M1 0h1v4H1z'/%3E%3C/svg%3E");
+    --w98-etched: inset 0 1px #808080, inset 0 2px #ffffff;
+}
+
+/* A default button has the black frame, not bold type. */
+html[data-theme="98"][data-layout]:not(#_) :where(.retro-button[data-variant="primary"], .arena-detail-action-primary) {
+    font-weight: 400;
+}
+
+/* ---------- Property-sheet pages ---------- */
+
+/* The page under a tab strip: face grey, raised on the three sides the strip
+   does not draw. White is kept for the wells and fields that sit on it. */
+html[data-theme="98"][data-layout]:not(#_) .app-window-layout > .window-toolbar:has(> .app-tab-bar) + .window-content-area {
+    background: #c0c0c0;
+    box-shadow: none;
+    border-style: solid;
+    border-width: 0 2px 2px;
+    border-image: var(--w98-page-img) 0 2 2 2;
+}
+
+/* ---------- Chance ---------- */
+
+/* Labels on the face are black; grey text there would read as disabled. */
+html[data-theme="98"][data-layout]:not(#_) .chance-window {
+    --log-muted: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-layout:focus-visible {
+    outline: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-footer span {
+    color: #000000;
+}
+
+/* Quick sets and presets: push buttons that stay down. */
+html[data-theme="98"][data-layout]:not(#_) .chance-chip {
+    min-width: 40px;
+    min-height: 23px;
+    padding: 0 8px;
+    color: #000000;
+    background: #c0c0c0;
+    border: 0;
+    box-shadow: var(--w98-raised);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-chip:active {
+    box-shadow: var(--w98-pressed);
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-chip[aria-pressed="true"] {
+    color: #000000;
+    background: var(--w98-dither);
+    box-shadow: var(--w98-pressed);
+    font-weight: 400;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-setup-label {
+    color: #000000;
+}
+
+/* History: a label, a push button and a list box. */
+html[data-theme="98"][data-layout]:not(#_) .chance-history-panel {
+    padding: 8px 8px 8px 0;
+    border: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-history-head {
+    min-height: 23px;
+    padding: 0 0 5px 1px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-history-title,
+html[data-theme="98"][data-layout]:not(#_) .chance-wheel-list-title {
+    color: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-history-clear,
+html[data-theme="98"][data-layout]:not(#_) .chance-wheel-reset {
+    min-width: 50px;
+    height: 23px;
+    padding: 0 8px;
+    color: #000000;
+    background: #c0c0c0;
+    box-shadow: var(--w98-raised);
+    font-size: 11px;
+    font-weight: 400;
+    text-decoration: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-history-clear:active,
+html[data-theme="98"][data-layout]:not(#_) .chance-wheel-reset:active:not(:disabled) {
+    box-shadow: var(--w98-pressed);
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-history-clear[data-armed] {
+    box-shadow: var(--w98-default);
+    font-weight: 400;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-wheel-reset:disabled {
+    color: #808080;
+    text-shadow: 1px 1px 0 #ffffff;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-history-summary {
+    padding: 0 0 5px 1px;
+    color: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-history-list,
+html[data-theme="98"][data-layout]:not(#_) .chance-history-empty {
+    flex: 1 1 auto;
+    gap: 0;
+    padding: 1px;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-history-empty {
+    padding: 3px 5px;
+    color: #808080;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-history-entry {
+    padding: 3px 4px;
+    border: 0;
+}
+
+/* Nothing in the list takes focus, so its selection is the unfocused one. */
+html[data-theme="98"][data-layout]:not(#_) .chance-history-entry[data-latest] {
+    background: #c0c0c0;
+    border: 0;
+}
+
+@container (max-width: 620px) {
+    html[data-theme="98"][data-layout]:not(#_) .chance-history-panel {
+        padding: 0 8px 8px;
+        border: 0;
+    }
+}
+
+/* The Wheel's options: a list box whose winner is the selection. */
+html[data-theme="98"][data-layout]:not(#_) .chance-wheel-options {
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-wheel-option {
+    border: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-wheel-option[data-winner] {
+    color: #ffffff;
+    background: #000080;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-wheel-option[data-winner] :where(.chance-wheel-option-text, .chance-wheel-remove) {
+    color: #ffffff;
+}
+
+/* ---------- Type on the pixel grid ---------- */
+
+/*
+ * The DOS face is drawn for 16px only. Apps ask for the code font at 9-15px for
+ * readouts, times and counts, where it lands between pixels, so those read in
+ * MS Sans Serif like any dialog text; the fixed-pitch face is kept for the
+ * surfaces that are terminals or plain-text files, always at 16px.
+ */
+html[data-theme="98"][data-layout]:not(#_) {
+    --w98-fixed: "Perfect DOS VGA 437", "Lucida Console", "Courier New", monospace;
+    --font-code: var(--font-ui);
+}
+
+html[data-theme="98"][data-layout]:not(#_) :where(.console-layout, .weather-output) {
+    --font-code: var(--w98-fixed);
+}
+
+html[data-theme="98"][data-layout]:not(#_) .start-button-label {
+    font-size: 11px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-wheel-slice[data-winner] {
+    fill: #000080;
+}
+
+/* ---------- Client wells ---------- */
+
+/* An app's view is a sunken well. The edge is a border, not an inset shadow:
+   panes with their own background used to paint over the shadow. */
+html[data-theme="98"][data-layout]:not(#_) .app-window-layout > .window-content-area {
+    box-shadow: none;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+/* Dialog-like apps have no well of their own: their controls sit on the face. */
+html[data-theme="98"][data-layout]:not(#_) .app-window-layout.console-layout > .window-content-area,
+html[data-theme="98"][data-layout]:not(#_) .app-window-layout.config-window-layout > .window-content-area,
+html[data-theme="98"][data-layout]:not(#_) .app-window-layout.clock-window > .window-content-area,
+html[data-theme="98"][data-layout]:not(#_) .app-window-layout.notepad-window > .window-content-area,
+html[data-theme="98"][data-layout]:not(#_) .calculator-root .app-window-layout > .window-content-area {
+    border: 0;
+    border-image: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .app-window-layout:is(.clock-window, .notepad-window) > .window-content-area,
+html[data-theme="98"][data-layout]:not(#_) .calculator-root .app-window-layout > .window-content-area {
+    background: #c0c0c0;
+}
+
+/* ---------- Toolbars ---------- */
+
+/* Toolbar buttons are flat until the pointer is over them, then a one-pixel
+   raised edge; pressed and checked ones a one-pixel sunken edge. */
+html[data-theme="98"][data-layout]:not(#_) .window-toolbar {
+    --c-btn-bg: transparent;
+    --c-btn-shadow: none;
+    --c-btn-bg-hover: transparent;
+    --c-btn-shadow-hover: inset 1px 1px #ffffff, inset -1px -1px #808080;
+    --c-btn-bg-active: transparent;
+    --c-btn-shadow-active: inset 1px 1px #808080, inset -1px -1px #ffffff;
+    --c-btn-shadow-on: inset 1px 1px #808080, inset -1px -1px #ffffff;
+    --c-btn-shadow-default: none;
+}
+
+/* A push button joined to a field (Go, Add, Search) keeps its full bevel. */
+html[data-theme="98"][data-layout]:not(#_) .window-toolbar :where(.app-joined-control, .arena-address-group) {
+    --c-btn-bg: #c0c0c0;
+    --c-btn-shadow: var(--w98-raised);
+    --c-btn-bg-hover: #c0c0c0;
+    --c-btn-shadow-hover: var(--w98-raised);
+    --c-btn-bg-active: #c0c0c0;
+    --c-btn-shadow-active: var(--w98-pressed);
+    --c-btn-shadow-on: var(--w98-pressed);
+    --c-btn-shadow-default: var(--w98-default);
+}
+
+html[data-theme="98"][data-layout]:not(#_) .window-toolbar :where(span, p) {
+    color: #000000;
+}
+
+/* ---------- Status bars ---------- */
+
+/* A status bar is a row of sunken panes; the first takes the spare width. */
+html[data-theme="98"][data-layout]:not(#_) .app-footer-row {
+    min-height: 20px;
+    padding: 0;
+    gap: 2px;
+    box-shadow: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .app-footer-row > span:not(.app-readout) {
+    flex: 1 1 auto;
+    align-self: stretch;
+    min-width: 0;
+    padding: 3px 4px 2px;
+    color: #000000;
+    box-shadow: var(--w98-status);
+    line-height: 15px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .app-footer-row > span:not(.app-readout) ~ span:not(.app-readout) {
+    flex: 0 0 auto;
+}
+
+/* A footer that holds fields is a row of controls, not a status bar. */
+html[data-theme="98"][data-layout]:not(#_) .app-footer-row:has(input, select, textarea) {
+    padding: 2px 4px;
+}
+
+/* ---------- Links ---------- */
+
+html[data-theme="98"][data-layout]:not(#_) .window-content-area a.underline {
+    color: #0000ff;
+}
+
+/* ---------- Config ---------- */
+
+/* A list box of pages and group boxes of settings carry text only; line
+   icons are not part of this system's dialogs. */
+html[data-theme="98"][data-layout]:not(#_) .config-category-button > svg,
+html[data-theme="98"][data-layout]:not(#_) .config-section-title > svg,
+html[data-theme="98"][data-layout]:not(#_) .config-content .retro-button > svg {
+    display: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .config-sidebar {
+    gap: 0;
+    padding: 3px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .config-sidebar .config-category-button,
+html[data-theme="98"][data-layout]:not(#_) .config-sidebar .config-category-button:hover:not(:disabled, [data-active="true"]),
+html[data-theme="98"][data-layout]:not(#_) .config-sidebar .config-category-button:active:not(:disabled) {
+    height: 17px;
+    min-height: 17px;
+    padding: 0 3px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .config-sidebar .config-category-button:focus-visible {
+    outline: 1px dotted #ffff7f;
+    outline-offset: -1px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .config-help-text {
+    color: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .config-choice-label {
+    font-size: 11px;
+}
+
+/* Read-only facts are static text, "Label: value", not fields. */
+html[data-theme="98"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) > div {
+    display: flex;
+    gap: 5px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) dt {
+    color: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) dt::after {
+    content: ":";
+}
+
+/* ---------- Are.na list view ---------- */
+
+/* Details view has no grid lines. */
+html[data-theme="98"][data-layout]:not(#_) .arena-file-table td {
+    border-color: transparent;
+}
+
+/* ---------- Clock ---------- */
+
+html[data-theme="98"][data-layout]:not(#_) .clock-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #c0c0c0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-window {
+    --log-muted: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-local {
+    background: transparent;
+    border: 0;
+    box-shadow: var(--w98-etched);
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 6px 4px;
+    padding: 1px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row {
+    min-height: 0;
+    padding-block: 0;
+    border: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row:hover,
+html[data-theme="98"][data-layout]:not(#_) .clock-row:focus-within {
+    background: transparent;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row-remove {
+    border: 0;
+    font-size: 11px;
+}
+
+/* ---------- Calculator ---------- */
+
+html[data-theme="98"][data-layout]:not(#_) .calculator-root:focus-visible {
+    outline: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .calculator-display {
+    margin: 6px 6px 0;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+/* Calc's key caps: blue digits, red operators and functions. */
+html[data-theme="98"][data-layout]:not(#_) .calculator-key[data-kind="digit"] {
+    color: #0000ff;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .calculator-key:is([data-kind="operator"], [data-kind="function"]) {
+    color: #ff0000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .calculator-status {
+    color: #000000;
+}
+
+/* ---------- Notepad ---------- */
+
+html[data-theme="98"][data-layout]:not(#_) .notepad-sidebar {
+    gap: 6px;
+    padding: 6px;
+    border: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .notepad-list {
+    flex: 1 1 auto;
+    padding: 1px;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .notepad-list-item {
+    border: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .notepad-list-item:hover:not([data-active]) {
+    background: transparent;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .notepad-list-item[data-active] {
+    color: #ffffff;
+    background: #000080;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .notepad-list-item[data-active] :where(.notepad-list-title, .notepad-list-meta) {
+    color: #ffffff;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .notepad-editor-pane {
+    margin: 6px 6px 6px 0;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+/* ---------- Guestbook, Links, Document ---------- */
+
+html[data-theme="98"][data-layout]:not(#_) #guestbooks___guestbook-messages-container p:first-child :where(b, a) {
+    font-size: 11px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .guestbook-composer-pane label {
+    color: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .app-window-layout > .window-content-area > pre {
+    font-family: var(--w98-fixed);
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* ---------- Shelf ---------- */
+
+/* The hover card is an info tip. */
+html[data-theme="98"][data-layout]:not(#_) [data-radix-popper-content-wrapper] > .menu-surface {
+    padding: 5px 7px;
+    color: #000000;
+    background: #ffffe1;
+    border: 1px solid #000000;
+    box-shadow: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .app-footer-row > span:empty {
+    padding: 0;
+    box-shadow: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .app-footer-row .text-muted-foreground {
+    color: #000000;
+}
+
+/* Weather is a terminal listing at 12px, below the DOS face's one size; the
+   system's TrueType console face takes it. */
+html[data-theme="98"][data-layout]:not(#_) .weather-output {
+    --font-code: "Lucida Console", "Courier New", monospace;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .media-player-track-kind {
+    border: 0;
+}
+
+/* ---------- Menus ---------- */
+
+/* The cascade arrow is the solid black triangle. */
+html[data-theme="98"][data-layout]:not(#_) .menu-item-shell.has-submenu > .menu-item-button > svg:last-child {
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M6 4h1v7H6zM7 5h1v5H7zM8 6h1v3H8zM9 7h1v1H9z'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M6 4h1v7H6zM7 5h1v5H7zM8 6h1v3H8zM9 7h1v1H9z'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .menu-item-shell.has-submenu > .menu-item-button > svg:last-child > * {
+    display: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .menu-item-shortcut,
+html[data-theme="98"][data-layout]:not(#_) .launcher-shortcut {
+    font-size: 11px;
+}
+
+/* The banner's type at twice its native size, so it stays on the pixel grid. */
+html[data-theme="98"][data-layout]:not(#_) .app-menu-banner {
+    width: 26px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .app-menu-banner span {
+    font-size: 22px;
+    line-height: 1;
+}
+
+/* A dropdown's list: white, a single black line, rows as tall as the text. */
+html[data-theme="98"][data-layout]:not(#_) .menu-surface[role="listbox"] {
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #000000;
+    box-shadow: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .menu-surface[role="listbox"] .menu-item-button {
+    min-height: 15px;
+    padding: 0 3px;
+    border: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .menu-surface[role="listbox"] .menu-item-check {
+    display: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .menu-surface[role="listbox"] [role="group"] > .menu-item-button {
+    padding-left: 13px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .menu-surface[role="listbox"] [role="group"] > :not(.menu-item-button) {
+    padding: 1px 3px;
+    color: #000000;
+    font-weight: 700;
+}
+
+/* ---------- Launcher ---------- */
+
+/* A small dialog: an edit field over a list box. */
+html[data-theme="98"][data-layout]:not(#_) .launcher-scrim {
+    background: transparent;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .launcher-field {
+    margin: 5px 5px 4px;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .launcher-results {
+    margin: 0 5px 5px;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+/* ---------- Calendar ---------- */
+
+html[data-theme="98"][data-layout]:not(#_) .calendar-panel .grid-cols-7 {
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+/* ---------- Toasts and setup ---------- */
+
+html[data-theme="98"][data-layout]:not(#_) [data-sonner-toast] [data-description] {
+    color: #000000 !important;
+}
+
+/* Wizard dividers are etched: a grey line with a white one beside it. */
+html[data-theme="98"][data-layout]:not(#_) .oobe-steps {
+    box-shadow: 1px 0 #ffffff;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .oobe-footer {
+    box-shadow: inset 0 1px #ffffff;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .oobe-page p,
+html[data-theme="98"][data-layout]:not(#_) .oobe-footer > span {
+    color: #000000;
+}
+
+/* ---------- Are.na tiles, Images ---------- */
+
+html[data-theme="98"][data-layout]:not(#_) :is(.arena-file-card-small, .arena-file-card-medium) .arena-channel-card-title {
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+html[data-theme="98"][data-layout]:not(#_) :is(.image-viewer-message, .image-viewer-dropzone) {
+    color: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .notepad-layout {
+    gap: 6px;
+    padding: 6px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .notepad-sidebar {
+    padding: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .notepad-editor-pane {
+    margin: 0;
+}
+
+/* A picker's list: the chosen row is the selection, not a boxed bold row. */
+html[data-theme="98"][data-layout]:not(#_) .chance-picker-list .chance-picker-option:hover {
+    background: transparent;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-picker-list .chance-picker-option[aria-pressed="true"] {
+    color: #ffffff;
+    background: #000080;
+    border-color: transparent;
+    font-weight: 400;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .calculator-tape-header {
+    color: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-wheel-label {
+    font-family: Arial, sans-serif;
+}
+
+html[data-theme="98"][data-layout]:not(#_) :where(.chance-item-remove, .chance-wheel-remove) {
+    font-size: 11px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-card {
+    font-family: Arial, sans-serif;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-count-value {
+    font-size: 11px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-deck-control :where(input, span) {
+    font-size: 11px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .window-content-area a > span.absolute {
+    font-size: 11px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .chance-history-total {
+    font-size: 11px;
+}
