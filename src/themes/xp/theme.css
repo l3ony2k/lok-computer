@@ -1527,6 +1527,52 @@ html[data-theme="xp"][data-layout]:not(#_) .chance-ask-link {
     color: #0000ff;
 }
 
+/* ---------- About: the changelog is a grouped list, a bold heading over a fading rule per release ---------- */
+
+html[data-theme="xp"][data-layout]:not(#_) .about-changelog-entry + .about-changelog-entry {
+    border-top: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) :is(.about-changelog-version, .about-changelog-entry time) {
+    font-family: inherit;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .about-changelog-entry {
+    padding: 6px 0 10px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .about-changelog-entry header {
+    margin-bottom: 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid;
+    border-image: linear-gradient(to right, #70a4e3, rgba(112, 164, 227, 0)) 1;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .about-changelog-version {
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+    font-weight: 700;
+    color: #0c327d;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .about-changelog-entry[data-current="true"] .about-changelog-version {
+    color: #0c327d;
+    background: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .about-changelog-entry strong {
+    color: #0c327d;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .about-changelog-entry time {
+    color: #7f7f7f;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .about-changelog-entry ul {
+    list-style: disc;
+}
+
 /*
  * The window frame does not clip. Its corners are round at the top only, and a clip with unequal
  * corners takes Chrome off its fast path: one window-sized GPU mask per window (ten windows: 355 MB

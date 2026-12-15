@@ -631,6 +631,28 @@ html[data-theme="98"][data-layout]:not(#_) .chance-wheel-option[data-winner] :wh
 
 /* ---------- Type on the pixel grid ---------- */
 
+/* ---------- Are.na tiles ---------- */
+
+/* A tile's picture sits in a sunken well. The edge is a border, as on the client
+   wells: a picture that fills the tile painted over the inset shadow. */
+html[data-theme="98"][data-layout]:not(#_) .arena-file-card:not(.arena-file-skeleton-card) .arena-file-grid-preview {
+    box-shadow: none;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+/* Connections and comments open as list boxes. */
+html[data-theme="98"][data-layout]:not(#_) .arena-detail-expand-list {
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+/* The selected tile's caption is highlight text throughout, its small line too. */
+html[data-theme="98"][data-layout]:not(#_) .arena-file-card[data-selected="true"] .arena-file-item-meta {
+    color: inherit;
+}
+
 /*
  * The DOS face is drawn for 16px only. Apps ask for the code font at 9-15px for
  * readouts, times and counts, where it lands between pixels, so those read in
@@ -1134,4 +1156,45 @@ html[data-theme="98"][data-layout]:not(#_) .window-content-area a > span.absolut
 
 html[data-theme="98"][data-layout]:not(#_) .chance-history-total {
     font-size: 11px;
+}
+
+/* ---------- About: the changelog is a column of group boxes, one per release ---------- */
+
+html[data-theme="98"][data-layout]:not(#_) .about-changelog-entry + .about-changelog-entry {
+    border-top: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) :is(.about-changelog-version, .about-changelog-entry time) {
+    font-family: inherit;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .about-changelog-entry {
+    margin: 12px 0 16px;
+    padding: 0 10px 8px;
+    border: 1px solid #808080;
+    box-shadow: 1px 1px 0 #ffffff, inset 1px 1px 0 #ffffff;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .about-changelog-entry header {
+    position: relative;
+    top: -7px;
+    margin-bottom: 0;
+    gap: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .about-changelog-entry header > * {
+    padding: 0 3px;
+    background: var(--c-face);
+    font-size: 11px;
+    color: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .about-changelog-version {
+    border: 0;
+    font-weight: 700;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .about-changelog-entry[data-current="true"] .about-changelog-version {
+    color: #000000;
+    background: var(--c-face);
 }

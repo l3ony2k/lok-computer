@@ -1302,3 +1302,75 @@ html[data-theme="beos"][data-layout]:not(#_) .media-player-track {
         margin: 0 8px 8px;
     }
 }
+
+/* ---------- Are.na and Ask AI with live data ---------- */
+
+/* The detail panel's buttons are links underneath: they keep a BButton's black label
+   (white while pressed), not the navigation blue of a link in text. */
+html[data-theme="beos"][data-layout]:not(#_) a.arena-detail-action {
+    color: var(--text-color);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) a.arena-detail-action:active {
+    color: #ffffff;
+}
+
+/* Connections and comments open in a well, like the other lists. */
+html[data-theme="beos"][data-layout]:not(#_) .arena-detail-expand-list {
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+/* The selected tile's small line is read on the selection grey. */
+html[data-theme="beos"][data-layout]:not(#_) .arena-file-card[data-selected="true"] .arena-file-item-meta {
+    color: inherit;
+}
+
+/* Selection is grey here, which made the leading bar look like the lesser ones:
+   Ask AI's bars fill with BStatusBar's blue. */
+html[data-theme="beos"][data-layout]:not(#_) .ask-ai-window {
+    --ask-ai-bar: #3296ff;
+}
+
+/* The code face draws the note's middle dot as another glyph; the marker is set in the text face. */
+html[data-theme="beos"][data-layout]:not(#_) .ask-ai-notes li::before {
+    font-family: inherit;
+}
+
+/* ---------- About: each release is a bold label over an etched line ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) .about-changelog-entry + .about-changelog-entry {
+    border-top: 0;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) :is(.about-changelog-version, .about-changelog-entry time) {
+    font-family: inherit;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .about-changelog-entry {
+    padding: 6px 0 10px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .about-changelog-entry header {
+    margin-bottom: 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #9a9a9a;
+    box-shadow: 0 1px 0 #ffffff;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .about-changelog-version {
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+    font-weight: 700;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .about-changelog-entry[data-current="true"] .about-changelog-version {
+    color: inherit;
+    background: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .about-changelog-entry time {
+    font-size: inherit;
+    color: #505050;
+}

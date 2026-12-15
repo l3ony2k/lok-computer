@@ -2102,3 +2102,98 @@ html[data-theme="glass"][data-layout]:not(#_) .window-layer {
 html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-maximized {
     height: calc(100% - var(--taskbar-height) - var(--safe-bottom)) !important;
 }
+
+/*
+ * Ask AI and Are.na with live data.
+ * The selected tile's small line is read on the accent, like its title.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .arena-file-card[data-selected="true"] .arena-file-item-meta {
+    color: inherit;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .arena-detail-expand-list {
+    border-radius: 8px;
+}
+
+/* The kit wraps the Copy button in a span, which took the disclosure triangle meant for the label. */
+html[data-theme="glass"][data-layout]:not(#_) .ask-ai-json > summary > .lg-kit::before {
+    content: none;
+}
+
+/* Tags are capsules and meters are rounded tracks, as the rest of the skin is. */
+html[data-theme="glass"][data-layout]:not(#_) :where(.ask-ai-type, .ask-ai-confidence, .ask-ai-certainty, .ask-ai-tag) {
+    padding-inline: 7px;
+    border-radius: 999px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :where(.ask-ai-meter, .ask-ai-noul-track) {
+    border-radius: 999px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .ask-ai-noul-fill {
+    border-radius: 999px 0 0 999px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .ask-ai-score-level {
+    border-radius: 4px;
+}
+
+/* ---------- About: release notes, a capsule for the version and hairlines between releases ---------- */
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry {
+    padding: 14px 0;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry:first-child {
+    padding-top: 2px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry + .about-changelog-entry {
+    border-top: 0.5px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry header {
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-version {
+    padding: 1px 8px;
+    border: 0;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry[data-current="true"] .about-changelog-version {
+    color: #ffffff;
+    background: var(--g-accent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry time {
+    font-family: inherit;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.6;
+    color: inherit;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry ul {
+    list-style: disc;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry li + li {
+    margin-top: 4px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry li::marker {
+    color: color-mix(in srgb, currentColor 45%, transparent);
+}

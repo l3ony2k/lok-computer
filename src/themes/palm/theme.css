@@ -1507,3 +1507,46 @@ html[data-theme="palm"][data-layout]:not(#_) select.arena-toolbar-control {
 html[data-theme="palm"][data-layout]:not(#_) .calculator-root:focus-visible {
     outline: 0;
 }
+
+/* The selected tile's caption is inverted throughout, its small line too. */
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-card[data-selected="true"] .arena-file-item-meta {
+    color: inherit;
+}
+
+/* ---------- About: each release is a bold label on a dotted rule; the running one is inverted ---------- */
+
+html[data-theme="palm"][data-layout]:not(#_) .about-changelog-entry + .about-changelog-entry {
+    border-top: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.about-changelog-version, .about-changelog-entry time) {
+    font-family: inherit;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .about-changelog-entry {
+    padding: 4px 0 8px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .about-changelog-entry header {
+    margin-bottom: 4px;
+    padding-bottom: 2px;
+    border-bottom: 1px dotted #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .about-changelog-version {
+    padding: 0 3px;
+    border: 1px solid #000000;
+    font-size: inherit;
+    color: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .about-changelog-entry[data-current="true"] .about-changelog-version {
+    color: var(--palm-paper);
+    background: #000000;
+    border-color: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .about-changelog-entry time {
+    font-size: inherit;
+    color: #000000;
+}

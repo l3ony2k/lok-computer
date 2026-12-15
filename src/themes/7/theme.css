@@ -1489,3 +1489,58 @@ html[data-theme="7"][data-layout]:not(#_) .arena-file-card .arena-file-item-titl
 html[data-theme="7"][data-layout]:not(#_) .image-viewer-stage {
     background: #eef3fa;
 }
+
+/* ---------- About: the changelog is Explorer's grouped view, a blue label and a rule per release ---------- */
+
+html[data-theme="7"][data-layout]:not(#_) .about-changelog-entry + .about-changelog-entry {
+    border-top: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :is(.about-changelog-version, .about-changelog-entry time) {
+    font-family: inherit;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .about-changelog-entry {
+    padding: 6px 0 12px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .about-changelog-entry header {
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .about-changelog-entry header::after {
+    content: "";
+    order: 3;
+    flex: 1 1 24px;
+    height: 1px;
+    background: linear-gradient(to right, #e2e2e2, rgba(226, 226, 226, 0));
+}
+
+html[data-theme="7"][data-layout]:not(#_) .about-changelog-entry time {
+    order: 4;
+    margin-left: 0;
+    color: #6d6d6d;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .about-changelog-version {
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+    color: #6d6d6d;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .about-changelog-entry[data-current="true"] .about-changelog-version {
+    color: #1e3287;
+    background: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .about-changelog-entry strong {
+    font-size: 15px;
+    font-weight: 400;
+    color: #1e3287;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .about-changelog-entry ul {
+    list-style: disc;
+}
