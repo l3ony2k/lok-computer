@@ -1645,6 +1645,56 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-toggle {
     min-height: 36px;
 }
 
+/* A checkbox row: the box first, then its words, as close as a Mac sets them. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-toggle[data-kind="checkbox"] {
+    display: inline-flex;
+    justify-content: flex-start;
+    gap: 6px;
+    width: auto;
+    min-height: 24px;
+    font-size: 13px;
+    cursor: default;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) input.glass-check {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 0;
+    border-radius: 5px;
+    background: var(--g-fill-press) center / 12px 12px no-repeat;
+    box-shadow: inset 0 0 0 0.5px var(--g-hairline-strong), inset 0 1px 1px rgba(0, 0, 0, 0.08);
+    transition: background-color 120ms ease;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) input.glass-check:checked {
+    background-color: var(--g-accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3 5 8.7l4.4-5.2' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) input.glass-check:active:not(:disabled) {
+    filter: brightness(0.9);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .window-surface:not([data-active]) input.glass-check:checked {
+    background-color: #8e8e93;
+}
+
+/* The stepper is one capsule: fewer, the count, more. */
+html[data-theme="glass"][data-layout]:not(#_) .chance-count-value {
+    min-width: 28px;
+    padding-inline: 2px;
+    border: 0;
+    font-size: 13px;
+    font-weight: 600;
+    align-self: center;
+    text-align: center;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .glass-toggle[data-disabled] {
     opacity: 0.45;
 }

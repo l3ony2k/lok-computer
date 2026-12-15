@@ -4,6 +4,8 @@ import { Minus, Plus } from 'lucide-react';
 import { RetroButton } from '@/components/ui/RetroButton';
 import { Segmented } from '@/components/ui/Segmented';
 import { Toggle } from '@/components/ui/Toggle';
+import { ControlGroup } from '@/components/ui/ControlGroup';
+import { useGlassKit } from '@/lib/glassKit';
 import { AskLine, ChanceTable, TableItem } from './ChanceTable';
 import { CoinView } from './CoinView';
 import { DieView } from './DieView';
@@ -192,6 +194,8 @@ export const CoinTab = ({ table }: { table: ReturnType<typeof useCoinTable> }) =
 // ---------- Cards ----------
 
 export const CardsTab = ({ table }: { table: ReturnType<typeof useCardTable> }) => {
+  // Glass joins the stepper into one capsule, as a Mac's is; the other themes keep the framed count.
+  const glass = useGlassKit() !== null;
   const { deck, draws, hand, drawCount, deal, slotCount } = table;
   const stageRef = useRef<HTMLDivElement>(null);
   const deckColumnRef = useRef<HTMLDivElement>(null);
@@ -217,6 +221,17 @@ export const CardsTab = ({ table }: { table: ReturnType<typeof useCardTable> }) 
       label="Cards"
       result={deck.length === 0 ? <span className="chance-result-note">The deck is empty. Shuffle for a fresh one.</span> : undefined}
       actionLead={
+        glass ? (
+          <ControlGroup label="Cards per draw">
+            <RetroButton size="icon" aria-label="Draw fewer cards" onClick={table.fewer} disabled={drawCount <= 1}>
+              <Minus className="w-3 h-3" />
+            </RetroButton>
+            <span className="chance-count-value" aria-live="polite">{drawCount}</span>
+            <RetroButton size="icon" aria-label="Draw more cards" onClick={table.more} disabled={drawCount >= MAX_CARDS}>
+              <Plus className="w-3 h-3" />
+            </RetroButton>
+          </ControlGroup>
+        ) : (
         <div className="app-joined-control chance-count" role="group" aria-label="Cards per draw">
           <RetroButton size="icon" aria-label="Draw fewer cards" onClick={table.fewer} disabled={drawCount <= 1}>
             <Minus className="w-3 h-3" />
@@ -226,6 +241,7 @@ export const CardsTab = ({ table }: { table: ReturnType<typeof useCardTable> }) 
             <Plus className="w-3 h-3" />
           </RetroButton>
         </div>
+        )
       }
       action={{ label: `Draw ${drawCount === 1 ? 'a card' : `${drawCount} cards`}`, onClick: table.draw, disabled: deck.length === 0 }}
       history={{

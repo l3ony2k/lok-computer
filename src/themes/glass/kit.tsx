@@ -17,7 +17,6 @@ import { GlassSelect } from './liquid-glass/glass-select';
 import { GlassSearch, type GlassSearchItem, type GlassSearchLayer } from './liquid-glass/glass-search';
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from './liquid-glass/glass-dialog';
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from './liquid-glass/glass-button-group';
-import { Checkbox } from './liquid-glass/controls/Checkbox';
 import { Switch } from './liquid-glass/controls/Switch';
 import { RangeSlider } from './liquid-glass/controls/RangeSlider';
 import { useTheme } from '@/hooks/useTheme';
@@ -635,8 +634,8 @@ export function KitGroupItem({ size: _size, active, variant: _variant, className
 }
 
 /**
- * Toggle: the words on the row's leading edge, the kit's Switch (or Checkbox) on its trailing
- * edge. The <label> around both names the control and lets a press on the words flip it.
+ * Toggle: the words on the row's leading edge, the kit's Switch on its trailing edge (a
+ * checkbox is a small native box before its words). The <label> around both names the control and lets a press on the words flip it.
  */
 export function KitToggle({ checked, onChange, kind, disabled, className, children }: {
   checked: boolean;
@@ -647,7 +646,18 @@ export function KitToggle({ checked, onChange, kind, disabled, className, childr
   children: ReactNode;
 }) {
   const { colorScheme } = useTheme();
-  const Control = kind === 'switch' ? Switch : Checkbox;
+  // A checkbox is the Mac's own: a small box before its words, filled with the accent when
+  // ticked (theme.css draws it on the native input). The kit's Checkbox is a 28 px slab of
+  // glass, which beside a line of 13 px text reads as a button, not a tick.
+  if (kind === 'checkbox') {
+    return (
+      <label className={`glass-toggle ${className ?? ''}`} data-kind="checkbox" data-disabled={disabled || undefined}>
+        <input type="checkbox" className="glass-check" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+        <span className="glass-toggle-text">{children}</span>
+      </label>
+    );
+  }
+  const Control = Switch;
   return (
     <KitRoot>
       <label className={`glass-toggle ${className ?? ''}`} data-kind={kind} data-disabled={disabled || undefined}>
