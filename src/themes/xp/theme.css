@@ -524,3 +524,13 @@ html[data-theme="xp"][data-layout]:not(#_) .lok-reader-entry-list > .lok-reader-
 html[data-theme="xp"][data-layout]:not(#_) .lok-reader-entry-list > .lok-reader-entry + .lok-reader-entry {
     border-color: #d0d0bf;
 }
+
+/*
+ * The window frame does not clip. Its corners are round at the top only, and a clip with unequal
+ * corners takes Chrome off its fast path: one window-sized GPU mask per window (ten windows: 355 MB
+ * of layers against 268 MB), enough with many windows open for panes to blink or go blank. Nothing
+ * needs the clip: the title bar rounds its own top corners and the content area clips itself.
+ */
+html[data-theme="xp"][data-layout]:not(#_) .draggable-window > .window-surface {
+    overflow: visible;
+}
