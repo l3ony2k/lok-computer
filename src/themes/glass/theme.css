@@ -712,9 +712,14 @@ html[data-theme="glass"][data-layout]:not(#_) .window-transition-ghost[data-dire
     }
 }
 
-/* Continuous corners where the browser draws them (a squircle, as a Mac's are); round ones elsewhere. */
+/*
+ * Continuous corners where the browser draws them (a squircle, as a Mac's are); round ones
+ * elsewhere. Never on a window: Chrome clips a round-cornered window on its fast path, but a
+ * superellipse needs a mask the size of the window, two more GPU surfaces per window (110 MB at
+ * ten windows), and with many windows open the compositor ran out and dropped whole panes.
+ */
 @supports (corner-shape: squircle) {
-    html[data-theme="glass"][data-layout]:not(#_) :is(.window-surface, .window-transition-ghost, .config-section, .system-dialog, .calendar-panel, .window-snap-preview) {
+    html[data-theme="glass"][data-layout]:not(#_) :is(.config-section, .system-dialog, .calendar-panel, .window-snap-preview) {
         corner-shape: superellipse(1.4);
     }
 }
@@ -1129,12 +1134,16 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-item[data-dock-label]:
     line-height: 18px;
     color: var(--g-label);
     background: var(--g-glass-thick);
-    -webkit-backdrop-filter: var(--g-glass-blur);
-    backdrop-filter: var(--g-glass-blur);
     box-shadow: var(--g-menu-shadow);
     opacity: 0;
     pointer-events: none;
     transition: opacity 120ms ease;
+}
+
+/* The blur only while the label shows: a hidden one still cost a compositor layer per Dock item. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-dock-item[data-dock-label]:is(:hover, :focus-visible)::before {
+    -webkit-backdrop-filter: var(--g-glass-blur);
+    backdrop-filter: var(--g-glass-blur);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .glass-dock-item[data-dock-label]:is(:hover, :focus-visible)::before {
