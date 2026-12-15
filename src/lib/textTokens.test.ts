@@ -35,13 +35,12 @@ describe('text colour tokens', () => {
   });
 
   it('never fades text with an opacity class', async () => {
-    // State variants (disabled:, hover:) fade whole controls; a decorative emoji
-    // placeholder (noto-emoji) is not text anyone reads.
+    // State variants (disabled:, hover:) fade whole controls.
     const forbidden = /(?<![\w:-])opacity-\d+\b/;
     const offenders: string[] = [];
     for (const { file, lines } of await sources('src/**/*.tsx')) {
       lines.forEach((line, index) => {
-        if (forbidden.test(line) && !line.includes('noto-emoji')) offenders.push(`${file}:${index + 1}: ${line.trim()}`);
+        if (forbidden.test(line)) offenders.push(`${file}:${index + 1}: ${line.trim()}`);
       });
     }
     expect(offenders).toEqual([]);

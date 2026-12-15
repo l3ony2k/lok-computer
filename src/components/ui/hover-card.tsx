@@ -28,7 +28,7 @@ const HoverCardContent = React.forwardRef<
       collisionPadding={collisionPadding}
       collisionBoundary={root === document.body ? undefined : root}
       className={cn(
-        "menu-surface z-[var(--z-menu)] w-64 p-4 text-popover-foreground outline-none",
+        "menu-surface hover-card z-[var(--z-menu)] w-64 p-4 text-popover-foreground outline-none",
         className
       )}
       {...props}

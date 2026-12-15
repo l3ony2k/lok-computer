@@ -13,21 +13,8 @@ import { APP_CONFIG } from '@/config/constants';
 import { CACHE_TTL } from '@/lib/storage';
 import { usePersistedState } from '@/hooks/useStorage';
 import { cachedRequest } from '@/lib/cachedRequest';
+import { ShelfCategoryIcon } from './categoryIcons';
 import './shelf.css';
-
-// Noto Emoji draws the category glyphs and comes from Google Fonts. As an
-// `@import` in shelf.css it held back that stylesheet, and with it this chunk
-// and the boot screen's module warm-up, until Google answered: the desktop
-// waited out the whole warm-up limit wherever the host is unreachable. A
-// <link> asks for the same stylesheet at the same moment (when this module
-// loads) and holds nothing back; the glyphs swap in when the font arrives.
-const NOTO_EMOJI_STYLESHEET = 'https://fonts.googleapis.com/css2?family=Noto+Emoji:wght@400&display=swap';
-if (typeof document !== 'undefined' && !document.querySelector(`link[href="${NOTO_EMOJI_STYLESHEET}"]`)) {
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = NOTO_EMOJI_STYLESHEET;
-  document.head.appendChild(link);
-}
 
 type ShelfType = 'wishlist' | 'progress' | 'complete' | 'dropped';
 const SHELF_TYPES: ShelfType[] = ['wishlist', 'progress', 'complete', 'dropped'];
@@ -69,20 +56,6 @@ const SHELF_TABS: { id: ShelfType; label: string }[] = SHELF_TYPES.map((value) =
 }));
 
 const PAGE_SIZE = 50;
-
-// Category to Noto Emoji Unicode mapping (black & white compatible)
-const getCategorySymbol = (category: string): string => {
-    const symbols: Record<string, string> = {
-        movie: '🎬',
-        book: '📖',
-        tv: '📺',
-        music: '♪',
-        game: '🎮',
-        podcast: '🔈',
-        performance: '🎭',
-    };
-    return symbols[category] || '📄';
-};
 
 // Spoken name of the category mark on each cover
 const getCategoryLabel = (category: string): string => {
@@ -206,18 +179,18 @@ const ShelfContent: React.FC<ShelfContentProps> = ({ type, page, onDataLoaded })
                                         loading="lazy"
                                     />
                                 ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-2xl opacity-30 noto-emoji">
-                                        {getCategorySymbol(shelfItem.item.category)}
+                                    <div className="shelf-cover-placeholder">
+                                        <ShelfCategoryIcon category={shelfItem.item.category} size={36} />
                                     </div>
                                 )}
                                 {/* The shelves mix books, films and TV, so every cover carries its kind */}
                                 <span
-                                    className="shelf-category-tag noto-emoji"
+                                    className="shelf-category-tag"
                                     role="img"
                                     aria-label={getCategoryLabel(shelfItem.item.category)}
                                     title={getCategoryLabel(shelfItem.item.category)}
                                 >
-                                    {getCategorySymbol(shelfItem.item.category)}
+                                    <ShelfCategoryIcon category={shelfItem.item.category} />
                                 </span>
                             </div>
                             <p className="shelf-caption text-xs text-center group-hover:text-primary transition-colors">
@@ -225,14 +198,14 @@ const ShelfContent: React.FC<ShelfContentProps> = ({ type, page, onDataLoaded })
                             </p>
                         </div>
                     </HoverCardTrigger>
-                    <HoverCardContent side="right" className="w-72 text-sm">
+                    <HoverCardContent side="right" className="shelf-card w-72 text-sm">
                         <div className="space-y-2">
-                            <div className="flex items-start gap-2">
-                                <span className="text-lg noto-emoji">{getCategorySymbol(shelfItem.item.category)}</span>
-                                <div className="flex-1 min-w-0">
-                                    <h4 className="font-bold leading-tight">{shelfItem.item.display_title}</h4>
-                                    <p className="text-xs text-muted-foreground capitalize">{shelfItem.item.type}</p>
-                                </div>
+                            <div className="min-w-0">
+                                <h4 className="font-bold leading-tight">{shelfItem.item.display_title}</h4>
+                                <p className="shelf-card-kind text-xs text-muted-foreground">
+                                    <ShelfCategoryIcon category={shelfItem.item.category} />
+                                    <span>{getCategoryLabel(shelfItem.item.category)}</span>
+                                </p>
                             </div>
 
                             {shelfItem.item.rating && (
