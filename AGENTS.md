@@ -157,7 +157,7 @@ Values that differ between lok.computer and a fork are build settings in `src/co
 
 ### Versioning
 
-`package.json` is the only version source. Vite injects it into boot HTML and generates `/system-version.json`; do not duplicate version strings elsewhere (the OpenAPI document's `info.version` is bumped by hand). To test an update, leave an older client open, bump `package.json`, and use Config › System › Check for updates. Cloudflare cache headers keep HTML and the version manifest fresh while hashed assets stay immutable. When the version changes, add an entry to `src/apps/about/changelog.ts` (shown in About › Changelog) and a detailed entry at the top of `docs/development-log.md` (the README is the project's public front page, not a log).
+`package.json` is the only version source. Vite injects it into boot HTML and generates `/system-version.json`; do not duplicate version strings elsewhere (the OpenAPI document's `info.version` is bumped by hand). To test an update, leave an older client open, bump `package.json`, and use Config › System › Check for updates. Cloudflare cache headers keep HTML and the version manifest fresh while hashed assets stay immutable. When the version changes, add an entry to `src/apps/about/changelog.ts` (About's Changelog tab) and a detailed entry at the top of `docs/development-log.md` (the README is the project's public front page, not a log).
 
 ### Licensing
 

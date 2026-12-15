@@ -7,6 +7,7 @@ const ABOUT_TABS = [
   { id: "about-this", label: "About this" },
   { id: "about-me", label: "About me" },
   { id: "projects", label: "Projects" },
+  { id: "changelog", label: "Changelog" },
 ] as const;
 import { usePersistedState } from "@/hooks/useStorage";
 import { SYSTEM_VERSION } from "@/lib/system";
@@ -155,20 +156,16 @@ const AboutThis = () => {
           . Thank you for putting them in the public domain.
         </p>
 
-        <Changelog />
       </div>
     </div>
   );
 };
 
 // ============================================
-// Changelog (collapsed at the end of About this)
+// Changelog
 // ============================================
 const Changelog = () => (
-  <details className="about-changelog mt-6">
-    <summary>
-      <span>Changelog</span>
-    </summary>
+  <div className="max-w-lg mx-auto p-4">
     <ol className="about-changelog-list">
       {CHANGELOG.map((entry) => (
         <li key={`${entry.version}-${entry.date}`} className="about-changelog-entry" data-current={entry.version === SYSTEM_VERSION || undefined}>
@@ -185,7 +182,7 @@ const Changelog = () => (
         </li>
       ))}
     </ol>
-  </details>
+  </div>
 );
 
 // ============================================
@@ -331,6 +328,7 @@ export const About: React.FC<AboutProps> = ({ initialTab, onPropsChange }) => {
         {shownTab === "about-this" && <AboutThis />}
         {shownTab === "about-me" && <AboutMe />}
         {shownTab === "projects" && <Projects />}
+        {shownTab === "changelog" && <Changelog />}
       </div>
     </WindowLayout>
   );

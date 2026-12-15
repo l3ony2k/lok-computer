@@ -922,7 +922,7 @@ html[data-theme="xp"][data-layout]:not(#_) .config-sidebar {
 }
 
 html[data-theme="xp"][data-layout]:not(#_) .config-sidebar::before {
-    content: "Settings";
+    content: "Categories";
     flex: 0 0 auto;
     height: 25px;
     padding: 0 12px;

@@ -84,7 +84,17 @@ const Submenu: React.FC<MenuListProps & { onMouseEnter: () => void }> = ({ items
   );
 };
 
-const MenuItem: React.FC<{ item: MenuItemEntry; onClose: () => void; submenuClassName?: string; reserveIconSlot: boolean }> = ({ item, onClose, submenuClassName, reserveIconSlot }) => {
+interface MenuItemProps {
+  item: MenuItemEntry;
+  onClose: () => void;
+  submenuClassName?: string;
+  reserveIconSlot: boolean;
+  /** Another item of this list has just opened its own submenu. */
+  yieldSubmenu: boolean;
+  onSubmenuOpen: () => void;
+}
+
+const MenuItem: React.FC<MenuItemProps> = ({ item, onClose, submenuClassName, reserveIconSlot, yieldSubmenu, onSubmenuOpen }) => {
   const [isSubMenuOpen, setIsSubMenuOpen] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [overflowDistance, setOverflowDistance] = useState(0);
@@ -111,10 +121,21 @@ const MenuItem: React.FC<{ item: MenuItemEntry; onClose: () => void; submenuClas
     }
   };
 
+  // The close delay forgives a diagonal path to the submenu, but two submenus never show at once:
+  // when a sibling opens its own, this one goes without waiting.
+  useEffect(() => {
+    if (!yieldSubmenu) return;
+    cancelSubMenuClose();
+    setIsSubMenuOpen(false);
+  }, [yieldSubmenu]);
+
   const handleMouseEnter = () => {
     cancelSubMenuClose();
     setIsHovering(true);
-    if (hasSubItems) setIsSubMenuOpen(true);
+    if (hasSubItems) {
+      setIsSubMenuOpen(true);
+      onSubmenuOpen();
+    }
   };
 
   const handleMouseLeave = () => {
@@ -138,6 +159,7 @@ const MenuItem: React.FC<{ item: MenuItemEntry; onClose: () => void; submenuClas
       // also fires a synthetic mouseenter first, which would have opened and
       // then closed it, and a click on a hovered parent keeps it open anyway.
       setIsSubMenuOpen(true);
+      onSubmenuOpen();
     }
   };
 
@@ -205,12 +227,14 @@ const MenuItem: React.FC<{ item: MenuItemEntry; onClose: () => void; submenuClas
 export const MenuList: React.FC<MenuListProps> = ({ items, onClose, submenuClassName }) => {
   // Labels line up when some entries carry an icon or a check and others do not.
   const reserveIconSlot = items.some((item) => !isDivider(item) && (item.icon || item.checked !== undefined));
+  // The item whose submenu opened last; the others close theirs at once.
+  const [submenuOwner, setSubmenuOwner] = useState<number | null>(null);
   return (
     <>
       {items.map((item, index) => (
         isDivider(item)
           ? <div key={`divider-${index}`} className="menu-divider border-t border-border" role="separator" />
-          : <MenuItem key={`${item.label}-${index}`} item={item} onClose={onClose} submenuClassName={submenuClassName} reserveIconSlot={reserveIconSlot} />
+          : <MenuItem key={`${item.label}-${index}`} item={item} onClose={onClose} submenuClassName={submenuClassName} reserveIconSlot={reserveIconSlot} yieldSubmenu={submenuOwner !== null && submenuOwner !== index} onSubmenuOpen={() => setSubmenuOwner(index)} />
       ))}
     </>
   );

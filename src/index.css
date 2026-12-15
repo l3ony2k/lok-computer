@@ -615,6 +615,8 @@
     .app-submenu {
         width: min(260px, max(180px, calc(100cqw - 235px)));
         max-height: min(420px, calc(100cqh - 60px));
+        /* Only down: a theme's wide scrollbar must not make the list scroll sideways too. */
+        overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
     }
@@ -4911,36 +4913,6 @@ a:hover .animate-marquee-if-overflow {
     width: 34%;
     height: auto;
     image-rendering: pixelated;
-}
-
-.about-changelog {
-    border: 1px solid var(--internal-border);
-}
-
-.about-changelog > summary {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 8px;
-    font-weight: 700;
-    list-style: none;
-}
-
-.about-changelog > summary::-webkit-details-marker {
-    display: none;
-}
-
-.about-changelog > summary > span::before {
-    content: "▸ ";
-}
-
-.about-changelog[open] > summary > span::before {
-    content: "▾ ";
-}
-
-.about-changelog[open] > summary {
-    border-bottom: 1px solid var(--internal-border);
 }
 
 .about-changelog-list {
