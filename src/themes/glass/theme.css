@@ -1749,8 +1749,67 @@ html[data-theme="glass"][data-layout]:not(#_) .retro-button.chance-add {
     padding: 0;
 }
 
+/*
+ * History is an inspector, as beside a Mac document: the sidebar's grouped grey, a small bold
+ * section title, Clear as an accent text button, and rows with the unfocused-selection capsule
+ * on the newest instead of a drawn box.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .chance-history-panel {
+    background: var(--g-grouped);
+    border-left: 0;
+    box-shadow: inset 1px 0 var(--g-hairline);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .chance-history-head {
+    padding: 12px 14px 4px 16px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :is(.chance-history-title, .chance-wheel-list-title) {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--g-label-2);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :is(.chance-history-clear, .chance-wheel-reset) {
+    font-size: 12px;
+    color: var(--g-accent);
+    text-decoration: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :is(.chance-history-clear, .chance-wheel-reset):hover:not(:disabled) {
+    color: var(--g-accent);
+    opacity: 0.7;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .chance-wheel-reset:disabled {
+    color: var(--g-label-2);
+    opacity: 0.5;
+}
+
+/* Armed, Clear asks in the destructive red. */
+html[data-theme="glass"][data-layout]:not(#_) .chance-history-clear[data-armed] {
+    color: #ff3b30;
+    font-weight: 600;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :is(.chance-history-summary, .chance-history-empty) {
+    padding: 0 16px 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .chance-history-list {
+    gap: 1px;
+    padding: 0 8px 12px;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .chance-history-entry {
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 0;
     border-radius: 8px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .chance-history-entry[data-latest] {
+    background: var(--g-fill-hover);
 }
 
 /* The wheel's options read as one inset grouped list (it scrolls on its own; keep its overflow). */
@@ -1770,11 +1829,68 @@ html[data-theme="glass"][data-layout]:not(#_) .chance-wheel-option[data-winner] 
     background: var(--g-accent);
 }
 
+/*
+ * Guestbook messages are a plain Mac list: name and date on one line, the message under it, a
+ * hairline between entries. No card and no grey title band on each one.
+ */
 html[data-theme="glass"][data-layout]:not(#_) #guestbooks___guestbook-messages-container > div {
-    overflow: hidden;
+    margin: 0;
+    padding: 10px 4px;
+    background: none;
     border: 0;
-    border-radius: 10px;
-    box-shadow: 0 0 0 0.5px var(--g-hairline);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) #guestbooks___guestbook-messages-container > div + div {
+    box-shadow: 0 -0.5px 0 var(--g-hairline-strong);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) #guestbooks___guestbook-messages-container > div p:first-child {
+    padding: 0 0 2px;
+    background: none;
+    border: 0;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) #guestbooks___guestbook-messages-container blockquote {
+    padding: 0;
+    font-size: 13px;
+}
+
+/* A reply is indented under its message, with the quote bar a Mac mail thread uses. */
+html[data-theme="glass"][data-layout]:not(#_) #guestbooks___guestbook-messages-container > div.guestbook-message-reply {
+    margin-left: 16px;
+    padding: 0 0 10px 10px;
+    box-shadow: inset 2px 0 var(--g-hairline-strong);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .guestbook-message-reply p b:first-child::after {
+    padding: 1px 6px;
+    color: var(--g-label-2);
+    background: var(--g-fill-hover);
+    border: 0;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+/* Media's clock times are plain tabular figures beside the scrubber, not boxed readouts. */
+html[data-theme="glass"][data-layout]:not(#_) .media-player-time {
+    min-width: 0;
+    padding: 0 2px;
+    color: var(--g-label-2);
+    background: none;
+    border: 0;
+    box-shadow: none;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Clock's caption is sentence case in the secondary label colour, not a tracked capital line. */
+html[data-theme="glass"][data-layout]:not(#_) .clock-caption {
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--g-label-2);
 }
 
 /* ---------- Toasts and dialogs ---------- */
