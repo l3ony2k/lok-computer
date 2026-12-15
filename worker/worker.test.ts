@@ -69,6 +69,7 @@ describe("public Worker discovery", () => {
       "/api/fedi/account?username=lok",
       "/api/fedi/statuses?accountId=1",
       "/api/neodb/shelf",
+      "/api/neodb/reviews",
     ]) {
       const response = await request(path, { method: "POST" });
 
@@ -351,6 +352,38 @@ describe("NeoDB shelf proxy", () => {
 
       expect(response.status).toBe(200);
       expect(calls).toEqual(["https://neodb.social/api/user/someone%20else/shelf/complete?page=1&page_size=20"]);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  test("passes only public reviews, cut down to what the Shelf shows", async () => {
+    const realFetch = globalThis.fetch;
+    const calls: string[] = [];
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      calls.push(String(input));
+      return new Response(JSON.stringify({
+        pages: 2,
+        count: 3,
+        data: [
+          { visibility: 0, item: { uuid: "a1", title: "Heathers" }, title: "Long one", body: "Text", created_time: "2026-01-01T00:00:00Z", url: "/review/x", owner: { handle: "lok" } },
+          { visibility: 1, item: { uuid: "b2" }, title: "Followers only", body: "hidden" },
+          { visibility: 2, item: { uuid: "c3" }, title: "Private", body: "hidden" },
+        ],
+      }), { headers: { "content-type": "application/json" } });
+    }) as typeof fetch;
+    try {
+      const response = await worker.fetch(new Request("https://lok.computer/api/neodb/reviews?page=2"), { NEODB_ACCESS_TOKEN: "token" }, {});
+
+      expect(response.status).toBe(200);
+      expect(calls).toEqual(["https://neodb.social/api/me/review/?page=2&page_size=50"]);
+      expect(await response.json()).toEqual({
+        pages: 2,
+        data: [{ item_uuid: "a1", title: "Long one", body: "Text", created_time: "2026-01-01T00:00:00Z", url: "/review/x" }],
+      });
+
+      const bad = await worker.fetch(new Request("https://lok.computer/api/neodb/reviews?page=x"), { NEODB_ACCESS_TOKEN: "token" }, {});
+      expect(bad.status).toBe(400);
     } finally {
       globalThis.fetch = realFetch;
     }

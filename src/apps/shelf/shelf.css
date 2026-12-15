@@ -50,40 +50,192 @@
     flex: none;
 }
 
-/* The public score rides on the kind line, pushed to its far end. */
-.shelf-card-score {
-    margin-left: auto;
-    white-space: nowrap;
+/* A cover is a button: it opens the item's own window. */
+.shelf-cover-button {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
 }
 
-.shelf-card-about {
+.shelf-cover-button:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+}
+
+/* lok's side of a cover, on the corner opposite the kind: the rating out of ten, and a note mark
+   when there is a comment or a long review to read. */
+.shelf-grid .shelf-take-tag {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: 18px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    color: hsl(var(--foreground));
+    background: var(--block-bg);
+    border-top: 1px solid hsl(var(--border));
+    border-left: 1px solid hsl(var(--border));
+}
+
+/* The previewed cover wears the selection ring. */
+.shelf-cover-button[aria-pressed="true"] > span:first-child {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 1px;
+}
+
+/* Covers and preview, side by side or stacked: each half scrolls on its own. */
+.shelf-split-pane {
+    height: 100%;
+    overflow: auto;
+}
+
+.shelf-preview-pane {
+    padding: 12px;
+}
+
+/* ---------- One entry: the preview pane and the item's own window ---------- */
+
+.shelf-item-pane {
+    container-type: inline-size;
+}
+
+.shelf-item-about {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.shelf-item-cover {
+    flex: none;
+    width: 120px;
+    aspect-ratio: 2 / 3;
+    padding: 0;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--secondary));
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.shelf-item-cover > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.shelf-item-facts {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     min-width: 0;
 }
 
-.shelf-card-about > .shelf-card-kind {
-    margin-top: -5px;
+.shelf-item-title {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
-/* lok's own part sits under a rule: rating and date on one line, the note below. */
-.shelf-card-mine {
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+.shelf-item-facts > .shelf-card-kind {
+    margin-top: -2px;
 }
 
-.shelf-card-mine-head {
+.shelf-item-brief {
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+}
+
+.shelf-item-brief[data-open] {
+    display: block;
+    white-space: pre-line;
+}
+
+.shelf-item-more {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* lok's own part sits under a rule: the rating, the short note, then the long review. */
+.shelf-item-mine-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
 }
 
-.shelf-card-comment {
-    margin-top: 4px;
+.shelf-item-mine {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.shelf-item-comment,
+.shelf-review-body {
     overflow-wrap: anywhere;
+    line-height: 1.55;
+}
+
+.shelf-item-review {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.shelf-item-comment + .shelf-item-review {
+    padding-top: 8px;
+    border-top: 1px dotted color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.shelf-review-body > * + * {
+    margin-top: 0.7em;
+}
+
+.shelf-review-body :is(ul, ol) {
+    padding-left: 1.4em;
+    list-style: revert;
+}
+
+.shelf-review-body blockquote {
+    padding-left: 10px;
+    border-left: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.shelf-review-body a {
+    text-decoration: underline;
+}
+
+/* A narrow pane keeps a small cover beside the facts rather than a tall one above them. */
+@container (max-width: 300px) {
+    .shelf-item-cover {
+        width: 72px;
+    }
+
+    .shelf-item-about {
+        gap: 10px;
+    }
 }
 
 /* A cover that has no picture shows its kind, faint and large. */

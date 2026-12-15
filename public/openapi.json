@@ -386,6 +386,45 @@
         }
       }
     },
+    "/api/neodb/reviews": {
+      "get": {
+        "operationId": "listNeoDbReviews",
+        "summary": "List Lok's public NeoDB reviews",
+        "description": "Returns one page of Lok's public long-form reviews on NeoDB, each with the uuid of the item it is about. Followers-only and private reviews are never returned.",
+        "tags": ["Media"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "One-based results page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of public reviews.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NeoDbReviewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
+        }
+      }
+    },
     "/api/neodb/shelf": {
       "get": {
         "operationId": "listNeoDbShelf",
@@ -658,6 +697,27 @@
                 "description": {
                   "type": "string"
                 }
+              }
+            }
+          }
+        }
+      },
+      "NeoDbReviewPage": {
+        "type": "object",
+        "required": ["pages", "data"],
+        "properties": {
+          "pages": { "type": "integer" },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["item_uuid", "title", "body"],
+              "properties": {
+                "item_uuid": { "type": "string", "description": "The uuid of the shelf item the review is about." },
+                "title": { "type": "string" },
+                "body": { "type": "string", "description": "The review text, in Markdown." },
+                "created_time": { "type": ["string", "null"], "format": "date-time" },
+                "url": { "type": ["string", "null"], "description": "The review's path on neodb.social." }
               }
             }
           }

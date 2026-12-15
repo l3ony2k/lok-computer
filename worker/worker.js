@@ -32,7 +32,7 @@ import { handleSiteRequest } from './site.ts';
  *
  * NeoDB Configuration:
  * - NEODB_ACCESS_TOKEN: NeoDB access token
- * - NEODB_USERNAME: NeoDB user whose shelf is read (e.g., lok)
+ * - NEODB_USERNAME: NeoDB user whose shelf is read (e.g., lok); the reviews are the token owner's
  *
  * Fedi and NeoDB proxies:
  * - PROXY_RATE_LIMITER: rate limiting binding shared by the proxy routes (wrangler.toml)
@@ -109,6 +109,27 @@ const onlyPublicStatuses = (data) =>
     status.visibility === 'public' || status.visibility === 'unlisted');
 
 /**
+ * NeoDB's long reviews, cut down to what the Shelf shows. Only public ones
+ * (visibility 0) pass; followers-only and private reviews stop here.
+ * @param {unknown} data
+ */
+const onlyPublicReviews = (data) => {
+  const page = /** @type {{ data?: Array<Record<string, any>>, pages?: number }} */ (data);
+  return {
+    pages: page.pages ?? 1,
+    data: (page.data ?? [])
+      .filter((review) => review.visibility === 0 && review.item?.uuid)
+      .map((review) => ({
+        item_uuid: review.item.uuid,
+        title: review.title ?? '',
+        body: review.body ?? '',
+        created_time: review.created_time ?? null,
+        url: review.url ?? null,
+      })),
+  };
+};
+
+/**
  * The credentialed read-only proxies, by exact path. Each names only what
  * differs: its settings, the upstream URL, and the provider's own headers.
  * @type {Record<string, (request: Request, env: Env) => Promise<Response>>}
@@ -163,6 +184,21 @@ const PROXY_ROUTES = {
       }
       return `https://neodb.social/api/user/${encodeURIComponent(config.NEODB_USERNAME)}/shelf/${shelfType}?page=${encodeURIComponent(page)}&page_size=${encodeURIComponent(pageSize)}`;
     },
+  }),
+
+  // One page of the token owner's public long reviews (the shelf carries only the short note).
+  '/api/neodb/reviews': (request, env) => proxyJson(request, {
+    service: 'NeoDB',
+    limiter: env.PROXY_RATE_LIMITER,
+    config: { NEODB_ACCESS_TOKEN: env.NEODB_ACCESS_TOKEN },
+    token: (config) => config.NEODB_ACCESS_TOKEN,
+    headers: { Accept: 'application/json' },
+    upstream: (url) => {
+      const page = url.searchParams.get('page') || '1';
+      if (!/^[1-9]\d{0,3}$/.test(page)) return { invalid: 'Invalid page. Must be a positive integer' };
+      return `https://neodb.social/api/me/review/?page=${page}&page_size=50`;
+    },
+    transform: onlyPublicReviews,
   }),
 };
 

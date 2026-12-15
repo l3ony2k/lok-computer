@@ -16,4 +16,5 @@ export const APP_CONFIG = {
     /** The Are.na account the desktop browses, warms at boot, and deep-links to by default. */
     ARENA_USERNAME: DEPLOYMENT.VITE_ARENA_USERNAME,
     NEODB_SHELF_ENDPOINT: '/api/neodb/shelf',
+    NEODB_REVIEWS_ENDPOINT: '/api/neodb/reviews',
 };

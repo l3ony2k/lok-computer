@@ -17,7 +17,7 @@ Browser App
             ├── /api/jev/plan → planner LLM (plan, ask for input, or refuse)
             ├── /api/jev → planner LLM + TypeSafe Jev (best answer + analytics)
             ├── /api/fedi/* → Fediverse (Mastodon/GoToSocial)
-            └── /api/neodb/shelf → NeoDB
+            └── /api/neodb/* → NeoDB
 ```
 
 ## Why a Worker?
@@ -91,7 +91,14 @@ NeoDB shelf items.
 /api/neodb/shelf?type=wishlist&page=1&page_size=20
 ```
 
-The three proxies share the `PROXY_RATE_LIMITER` binding in `wrangler.toml` (60 requests per minute per client IP, checked before configuration) and answer 429 `{ error }` once it is spent; without the binding, as in tests, there is no limit.
+### GET /api/neodb/reviews
+The token owner's public long reviews, one page of 50: `{ pages, data: [{ item_uuid, title, body, created_time, url }] }`. Followers-only and private reviews are dropped in the Worker.
+
+```
+/api/neodb/reviews?page=1
+```
+
+The four proxies share the `PROXY_RATE_LIMITER` binding in `wrangler.toml` (60 requests per minute per client IP, checked before configuration) and answer 429 `{ error }` once it is spent; without the binding, as in tests, there is no limit.
 
 ---
 

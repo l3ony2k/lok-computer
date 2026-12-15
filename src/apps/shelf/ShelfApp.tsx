@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { WindowLayout } from '@/components/window/WindowLayout';
-import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
 import { RetroButton } from '@/components/ui/RetroButton';
 import { TabStrip } from '@/components/ui/TabStrip';
 import { ControlGroup } from '@/components/ui/ControlGroup';
@@ -14,35 +13,14 @@ import { CACHE_TTL } from '@/lib/storage';
 import { usePersistedState } from '@/hooks/useStorage';
 import { cachedRequest } from '@/lib/cachedRequest';
 import { ShelfCategoryIcon } from './categoryIcons';
+import { useShelfReviews } from './reviews';
+import { SHELF_ITEM_TYPE, getCategoryLabel, type ShelfItem } from './shelfItem';
+import { ShelfItemDetail } from './ShelfItemDetail';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import './shelf.css';
 
 type ShelfType = 'wishlist' | 'progress' | 'complete' | 'dropped';
 const SHELF_TYPES: ShelfType[] = ['wishlist', 'progress', 'complete', 'dropped'];
-
-interface ShelfItem {
-    shelf_type: string;
-    visibility: number;
-    post_id: number;
-    item: {
-        type: string;
-        title: string;
-        description: string;
-        cover_image_url: string | null;
-        rating: number | null;
-        rating_count: number;
-        tags: string[];
-        brief: string;
-        uuid: string;
-        url: string;
-        category: string;
-        display_title: string;
-        external_resources?: { url: string }[];
-    };
-    created_time: string;
-    comment_text: string | null;
-    rating_grade: number | null;
-    tags: string[];
-}
 
 interface ShelfResponse {
     data: ShelfItem[];
@@ -57,52 +35,18 @@ const SHELF_TABS: { id: ShelfType; label: string }[] = SHELF_TYPES.map((value) =
 
 const PAGE_SIZE = 50;
 
-// Spoken name of the category mark on each cover
-const getCategoryLabel = (category: string): string => {
-    const labels: Record<string, string> = {
-        movie: 'Film',
-        book: 'Book',
-        tv: 'TV',
-        music: 'Music',
-        game: 'Game',
-        podcast: 'Podcast',
-        performance: 'Performance',
-    };
-    return labels[category] || 'Item';
-};
-
-// Extract external links from item
-const getExternalLinks = (item: ShelfItem['item']) => {
-    const links: { label: string; url: string }[] = [];
-
-    // Always add NeoDB link
-    links.push({ label: 'neodb', url: `https://neodb.social${item.url}` });
-
-    // Parse external resources for IMDB, TMDB, Douban
-    if (item.external_resources) {
-        item.external_resources.forEach(res => {
-            const url = res.url;
-            if (url.includes('imdb.com')) {
-                links.push({ label: 'imdb', url });
-            } else if (url.includes('themoviedb.org') || url.includes('tmdb.org')) {
-                links.push({ label: 'tmdb', url });
-            } else if (url.includes('douban.com')) {
-                links.push({ label: 'douban', url });
-            }
-        });
-    }
-
-    return links;
-};
-
 interface ShelfContentProps {
     type: ShelfType;
     page: number;
     onDataLoaded: (type: ShelfType, pages: number, count: number) => void;
+    selectedId: number | null;
+    /** A click: show the entry in the preview pane. */
+    onSelect: (entry: ShelfItem, grid: HTMLElement | null) => void;
 }
 
-const ShelfContent: React.FC<ShelfContentProps> = ({ type, page, onDataLoaded }) => {
+const ShelfContent: React.FC<ShelfContentProps> = ({ type, page, onDataLoaded, selectedId, onSelect }) => {
     const openApplication = useApplicationLauncher();
+    const reviews = useShelfReviews().data;
 
     const { data, isLoading, isError, error, refetch } = useQuery({
         queryKey: ['neodbShelf', type, page],
@@ -130,8 +74,6 @@ const ShelfContent: React.FC<ShelfContentProps> = ({ type, page, onDataLoaded })
         if (data) onDataLoaded(type, data.pages, data.count);
     }, [data, onDataLoaded, type]);
 
-    const formatDate = (dateString: string) => new Date(dateString).toLocaleDateString();
-
     if (isLoading) {
         return (
             <StateMessage minHeight="h-48">
@@ -154,110 +96,72 @@ const ShelfContent: React.FC<ShelfContentProps> = ({ type, page, onDataLoaded })
 
     return (
         <div className="shelf-grid">
-            {data.data.map((shelfItem) => (
-                <HoverCard key={shelfItem.post_id} openDelay={200} closeDelay={100}>
-                    <HoverCardTrigger asChild>
-                        <div
-                            className="cursor-pointer group min-w-0"
-                            onClick={() => {
-                                if (shelfItem.item.cover_image_url) {
-                                    openApplication('ImageViewer', {
-                                        title: shelfItem.item.display_title,
-                                        width: 600,
-                                        height: 800,
-                                        props: { imageUrl: shelfItem.item.cover_image_url },
-                                    });
-                                }
-                            }}
-                        >
-                            <div className="relative aspect-[2/3] bg-secondary border border-border overflow-hidden mb-1">
-                                {shelfItem.item.cover_image_url ? (
-                                    <img
-                                        src={shelfItem.item.cover_image_url}
-                                        alt={shelfItem.item.display_title}
-                                        className="w-full h-full object-cover transition-transform"
-                                        loading="lazy"
-                                    />
-                                ) : (
-                                    <div className="shelf-cover-placeholder">
-                                        <ShelfCategoryIcon category={shelfItem.item.category} size={36} />
-                                    </div>
-                                )}
-                                {/* The shelves mix books, films and TV, so every cover carries its kind */}
-                                <span
-                                    className="shelf-category-tag"
-                                    role="img"
-                                    aria-label={getCategoryLabel(shelfItem.item.category)}
-                                    title={getCategoryLabel(shelfItem.item.category)}
-                                >
-                                    <ShelfCategoryIcon category={shelfItem.item.category} />
+            {data.data.map((shelfItem) => {
+                const title = shelfItem.item.display_title;
+                // A cover says when lok wrote about it: the short note, or a long review.
+                const written = Boolean(shelfItem.comment_text || reviews?.[shelfItem.item.uuid]);
+                return (
+                    <button
+                        key={shelfItem.post_id}
+                        type="button"
+                        className="shelf-cover-button group min-w-0"
+                        aria-pressed={selectedId === shelfItem.post_id}
+                        onClick={(event) => onSelect(shelfItem, event.currentTarget.closest<HTMLElement>('.shelf-grid'))}
+                        onDoubleClick={() => openApplication(SHELF_ITEM_TYPE, { title, props: { entry: shelfItem } })}
+                    >
+                        <span className="relative block aspect-[2/3] bg-secondary border border-border overflow-hidden mb-1">
+                            {shelfItem.item.cover_image_url ? (
+                                <img
+                                    src={shelfItem.item.cover_image_url}
+                                    alt=""
+                                    className="w-full h-full object-cover"
+                                    loading="lazy"
+                                />
+                            ) : (
+                                <span className="shelf-cover-placeholder">
+                                    <ShelfCategoryIcon category={shelfItem.item.category} size={36} />
                                 </span>
-                            </div>
-                            <p className="shelf-caption text-xs text-center group-hover:text-primary transition-colors">
-                                {shelfItem.item.display_title}
-                            </p>
-                        </div>
-                    </HoverCardTrigger>
-                    <HoverCardContent side="right" className="shelf-card w-72 text-sm">
-                        {/* Two parts, never interleaved: what the work is, then what lok made of it. */}
-                        <div className="shelf-card-about">
-                            <h4 className="font-bold leading-tight">{shelfItem.item.display_title}</h4>
-                            <p className="shelf-card-kind text-xs text-muted-foreground">
-                                <ShelfCategoryIcon category={shelfItem.item.category} />
-                                <span>{getCategoryLabel(shelfItem.item.category)}</span>
-                                {shelfItem.item.rating && (
-                                    <span className="shelf-card-score">
-                                        <span className="text-yellow-500">★</span> {shelfItem.item.rating.toFixed(1)}
-                                        <span className="ml-1">({shelfItem.item.rating_count})</span>
-                                    </span>
-                                )}
-                            </p>
-
-                            {shelfItem.item.brief && (
-                                <p className="text-xs text-muted-foreground line-clamp-3">{shelfItem.item.brief}</p>
                             )}
-
-                            <div className="flex flex-wrap gap-1">
-                                {getExternalLinks(shelfItem.item).map((link) => (
-                                    <RetroButton
-                                        key={link.label}
-                                        size="sm"
-                                        className="text-xs"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            window.open(link.url, '_blank');
-                                        }}
-                                    >
-                                        {link.label}
-                                    </RetroButton>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="shelf-card-mine text-xs">
-                            <div className="shelf-card-mine-head">
-                                <span className="font-bold">
-                                    {shelfItem.rating_grade ? `My rating: ${shelfItem.rating_grade}/10` : 'On my shelf'}
+                            {/* The shelves mix books, films and TV, so every cover carries its kind */}
+                            <span className="shelf-category-tag" title={getCategoryLabel(shelfItem.item.category)}>
+                                <ShelfCategoryIcon category={shelfItem.item.category} />
+                            </span>
+                            {(shelfItem.rating_grade || written) && (
+                                <span className="shelf-take-tag" title={written ? 'lok wrote about this' : undefined}>
+                                    {shelfItem.rating_grade && <span>{shelfItem.rating_grade}</span>}
+                                    {written && <ShelfCategoryIcon category="note" />}
                                 </span>
-                                <span className="text-muted-foreground">Added {formatDate(shelfItem.created_time)}</span>
-                            </div>
-                            {shelfItem.comment_text && <p className="shelf-card-comment">{shelfItem.comment_text}</p>}
-                        </div>
-                    </HoverCardContent>
-                </HoverCard>
-            ))}
+                            )}
+                        </span>
+                        <span className="shelf-caption text-xs text-center group-hover:text-primary transition-colors">
+                            {title}
+                            <span className="sr-only">
+                                , {getCategoryLabel(shelfItem.item.category)}
+                                {shelfItem.rating_grade ? `, rated ${shelfItem.rating_grade} of 10` : ''}
+                                {written ? ', with notes' : ''}
+                            </span>
+                        </span>
+                    </button>
+                );
+            })}
         </div>
     );
 };
 
 // App state interface
+type PreviewMode = 'off' | 'horizontal' | 'vertical';
+const PREVIEW_MODES: PreviewMode[] = ['off', 'horizontal', 'vertical'];
+// Below this width the covers and the preview cannot sit side by side.
+const SIDE_BY_SIDE_MIN = 560;
+
 interface ShelfAppState {
     activeTab: ShelfType;
     page: number;
+    previewMode: PreviewMode;
 }
 
 const APP_STATE_KEY = 'app:shelf';
-const DEFAULT_STATE: ShelfAppState = { activeTab: 'wishlist', page: 1 };
+const DEFAULT_STATE: ShelfAppState = { activeTab: 'wishlist', page: 1, previewMode: 'off' };
 
 interface ShelfAppProps {
     initialTab?: ShelfType;
@@ -276,6 +180,7 @@ export const ShelfApp: React.FC<ShelfAppProps> = ({ initialTab, initialPage, onP
             return {
                 activeTab: SHELF_TYPES.includes(saved.activeTab as ShelfType) ? saved.activeTab as ShelfType : fallback.activeTab,
                 page: typeof saved.page === 'number' && Number.isInteger(saved.page) && saved.page > 0 ? saved.page : fallback.page,
+                previewMode: PREVIEW_MODES.includes(saved.previewMode as PreviewMode) ? saved.previewMode as PreviewMode : fallback.previewMode,
             };
         },
     });
@@ -299,7 +204,7 @@ export const ShelfApp: React.FC<ShelfAppProps> = ({ initialTab, initialPage, onP
 
     // Reset page when tab changes
     const handleTabChange = (tab: ShelfType) => {
-        setPersistedState({ activeTab: tab, page: 1 });
+        setPersistedState((prev) => ({ ...prev, activeTab: tab, page: 1 }));
         // Sync to window props for share URL
         if (onPropsChange) {
             onPropsChange({ initialTab: tab, initialPage: 1 });
@@ -317,6 +222,16 @@ export const ShelfApp: React.FC<ShelfAppProps> = ({ initialTab, initialPage, onP
         });
     };
 
+    // The previewed entry: a click on a cover picks it, and opens the pane if it was closed.
+    const [selected, setSelected] = useState<ShelfItem | null>(null);
+    const previewMode = persistedState.previewMode;
+    const setPreviewMode = (mode: PreviewMode) => setPersistedState((prev) => ({ ...prev, previewMode: mode }));
+    const handleSelect = (entry: ShelfItem, grid: HTMLElement | null) => {
+        setSelected(entry);
+        if (previewMode === 'off') setPreviewMode((grid?.clientWidth ?? 0) >= SIDE_BY_SIDE_MIN ? 'horizontal' : 'vertical');
+    };
+    const cyclePreview = () => setPreviewMode(PREVIEW_MODES[(PREVIEW_MODES.indexOf(previewMode) + 1) % PREVIEW_MODES.length]);
+
     const handleDataLoaded = React.useCallback((type: ShelfType, pages: number, count: number) => {
         setPaginationByTab((current) => {
             const existing = current[type];
@@ -324,6 +239,16 @@ export const ShelfApp: React.FC<ShelfAppProps> = ({ initialTab, initialPage, onP
             return { ...current, [type]: { pages, count } };
         });
     }, []);
+
+    const covers = (
+        <ShelfContent
+            type={activeTab}
+            page={page}
+            onDataLoaded={handleDataLoaded}
+            selectedId={selected?.post_id ?? null}
+            onSelect={handleSelect}
+        />
+    );
 
     return (
         <WindowLayout
@@ -333,6 +258,14 @@ export const ShelfApp: React.FC<ShelfAppProps> = ({ initialTab, initialPage, onP
             footer={
                 <div className="app-footer-row">
                     <div className="flex items-center space-x-2">
+                        <RetroButton
+                            size="sm"
+                            active={previewMode !== 'off'}
+                            onClick={cyclePreview}
+                            title={previewMode === 'off' ? 'Show the preview beside the covers' : previewMode === 'horizontal' ? 'Move the preview below the covers' : 'Hide the preview'}
+                        >
+                            Preview
+                        </RetroButton>
                         {paginationByTab[activeTab] && (
                             <span className="text-xs text-muted-foreground">Total: {paginationInfo.count} items</span>
                         )}
@@ -347,8 +280,23 @@ export const ShelfApp: React.FC<ShelfAppProps> = ({ initialTab, initialPage, onP
                 </div>
             }
             hasPadding={false}
+            isScrollable={previewMode === 'off'}
         >
-            <ShelfContent type={activeTab} page={page} onDataLoaded={handleDataLoaded} />
+            {previewMode === 'off' ? covers : (
+                <ResizablePanelGroup direction={previewMode} className="h-full w-full">
+                    <ResizablePanel defaultSize={50} minSize={20}>
+                        <div className="shelf-split-pane scrollable-area">{covers}</div>
+                    </ResizablePanel>
+                    <ResizableHandle className="arena-preview-resize-handle" />
+                    <ResizablePanel defaultSize={50} minSize={25}>
+                        <div className="shelf-split-pane shelf-preview-pane scrollable-area">
+                            {selected
+                                ? <ShelfItemDetail key={selected.post_id} entry={selected} />
+                                : <StateMessage>Select a cover to preview it</StateMessage>}
+                        </div>
+                    </ResizablePanel>
+                </ResizablePanelGroup>
+            )}
         </WindowLayout>
     );
 };

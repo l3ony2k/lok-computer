@@ -47,6 +47,7 @@ export const APP_MODULE_LOADERS = {
     AskAI: () => import('@/apps/ask-ai/AskAiApp'),
     Guestbook: () => import('@/apps/guestbook/GuestbookApp'),
     Shelf: () => import('@/apps/shelf/ShelfApp'),
+    ShelfItem: () => import('@/apps/shelf/ShelfItemApp'),
     Links: () => import('@/apps/links/LinksApp'),
     MediaPlayer: () => import('@/apps/media/MediaPlayerApp'),
     Notepad: () => import('@/apps/notepad/NotepadApp'),
@@ -95,6 +96,9 @@ export const GuestbookApp = lazy(() =>
 
 export const ShelfApp = lazy(() =>
     APP_MODULE_LOADERS.Shelf().then(m => ({ default: m.ShelfApp })));
+
+export const ShelfItemApp = lazy(() =>
+    APP_MODULE_LOADERS.ShelfItem().then(m => ({ default: m.ShelfItemApp })));
 
 export const LinksApp = lazy(() =>
     APP_MODULE_LOADERS.Links().then(m => ({ default: m.LinksApp })));

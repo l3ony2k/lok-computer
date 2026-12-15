@@ -15,6 +15,7 @@ import {
   LinksApp,
   MediaPlayerApp,
   ShelfApp,
+  ShelfItemApp,
   AskAiApp,
   WeatherApp,
   WebBrowser,
@@ -242,6 +243,16 @@ export const APPLICATIONS = {
     loader: APP_MODULE_LOADERS.ChannelExplorer,
     defaultWidth: ARENA_WINDOW_DEFAULTS.channelExplorer.width,
     defaultHeight: ARENA_WINDOW_DEFAULTS.channelExplorer.height,
+  },
+  // One shelf entry, opened from a cover in the Shelf; not on the desktop.
+  ShelfItem: {
+    componentType: 'ShelfItem',
+    name: 'Shelf Item',
+    iconType: 'shelf',
+    component: ShelfItemApp,
+    loader: APP_MODULE_LOADERS.ShelfItem,
+    defaultWidth: 460,
+    defaultHeight: 560,
   },
   BlockViewer: {
     componentType: 'BlockViewer',
