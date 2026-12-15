@@ -15,6 +15,20 @@ import { usePersistedState } from '@/hooks/useStorage';
 import { cachedRequest } from '@/lib/cachedRequest';
 import './shelf.css';
 
+// Noto Emoji draws the category glyphs and comes from Google Fonts. As an
+// `@import` in shelf.css it held back that stylesheet, and with it this chunk
+// and the boot screen's module warm-up, until Google answered: the desktop
+// waited out the whole warm-up limit wherever the host is unreachable. A
+// <link> asks for the same stylesheet at the same moment (when this module
+// loads) and holds nothing back; the glyphs swap in when the font arrives.
+const NOTO_EMOJI_STYLESHEET = 'https://fonts.googleapis.com/css2?family=Noto+Emoji:wght@400&display=swap';
+if (typeof document !== 'undefined' && !document.querySelector(`link[href="${NOTO_EMOJI_STYLESHEET}"]`)) {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = NOTO_EMOJI_STYLESHEET;
+  document.head.appendChild(link);
+}
+
 type ShelfType = 'wishlist' | 'progress' | 'complete' | 'dropped';
 const SHELF_TYPES: ShelfType[] = ['wishlist', 'progress', 'complete', 'dropped'];
 

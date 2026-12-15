@@ -1,9 +1,9 @@
 /*
  * Shelf styles, code-split with the app chunk. Noto Emoji is only used for
- * the category glyphs here, so the font request starts when Shelf opens
- * instead of blocking the entry stylesheet.
+ * the category glyphs here; ShelfApp.tsx asks Google Fonts for it with a
+ * <link>, never an @import in this file, which would hold the stylesheet (and
+ * the chunk waiting for it) until Google answers.
  */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Emoji:wght@400&display=swap');
 
 /* Noto Emoji - grayscale for coherent color style */
 .noto-emoji {
