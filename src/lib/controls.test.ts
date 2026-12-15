@@ -116,8 +116,8 @@ describe('form controls', () => {
 
   /**
    * Popups portal into getOverlayRoot(), so inside the Palm phone frame they
-   * open in the frame. The Palm confirmation is the one exception: it covers
-   * the whole screen before the frame exists.
+   * open in the frame. The theme switch confirmation is the one exception: it
+   * covers the whole screen before the frame exists.
    */
   it('portals popups into the overlay root', async () => {
     const allowed = new Set(['src/components/system/ThemePicker.tsx']);

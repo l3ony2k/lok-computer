@@ -112,17 +112,7 @@ const BombDialog = () => (
   </main>
 );
 
-/** TUI: the Amiga Guru Meditation, a flashing red frame on black. */
-const GuruMeditation = () => (
-  <main className="panic-screen panic-guru" aria-label="Software failure" onClick={retry}>
-    <div className="panic-guru-box" role="alert">
-      <p>Software Failure.&nbsp;&nbsp;&nbsp;Press left mouse button to continue.</p>
-      <p>Guru Meditation #00000004.00C0FFEE</p>
-    </div>
-  </main>
-);
-
-/** 386: DOS has no panic, only a critical error handler. */
+/** TUI: DOS has no panic, only a critical error handler. */
 const DosError = () => {
   useAnyKey(true);
   return (
@@ -200,8 +190,7 @@ const SCREENS: Record<ThemeId, () => React.JSX.Element> = {
   xp: BlueScreenXP,
   "7": BlueScreenXP,
   system: BombDialog,
-  tui: GuruMeditation,
-  "386": DosError,
+  tui: DosError,
   cs16: HostError,
   beos: KernelDebuggingLand,
   palm: PalmFatal,

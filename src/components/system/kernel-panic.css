@@ -112,41 +112,22 @@
     background: #000000;
 }
 
-/* ---------- TUI: Guru Meditation ---------- */
+/* ---------- TUI: DOS ---------- */
 
-.panic-guru {
-    flex-direction: column;
-    padding: 12px;
-    background: #000000;
-    font-family: "Perfect DOS VGA 437", "Topaz", Consolas, ui-monospace, monospace;
-    font-size: clamp(14px, 2vw, 22px);
+/* This screen comes up before the theme's stylesheet is loaded, so it brings the VGA face itself (the build keeps one copy of the file). */
+@font-face {
+    font-family: "Perfect DOS VGA 437";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../../themes/tui/fonts/PerfectDOSVGA437Win.woff2") format("woff2");
 }
-
-.panic-guru-box {
-    width: 100%;
-    padding: 10px 16px;
-    color: #ff2020;
-    border: 5px solid #ff2020;
-    text-align: center;
-    animation: panic-guru-flash 1.2s steps(1) infinite;
-}
-
-.panic-guru-box p {
-    margin: 0;
-    line-height: 1.6;
-}
-
-@keyframes panic-guru-flash {
-    50% { border-color: transparent; }
-}
-
-/* ---------- 386: DOS ---------- */
 
 .panic-dos {
     padding: 8px;
     color: #aaaaaa;
     background: #000000;
-    font-family: Fixedsys500c, "Perfect DOS VGA 437", Consolas, ui-monospace, monospace;
+    font-family: "Perfect DOS VGA 437", Consolas, ui-monospace, monospace;
     font-size: clamp(14px, 2vw, 20px);
 }
 
