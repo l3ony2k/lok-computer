@@ -4,6 +4,16 @@
  * Perfect DOS VGA 437 by Zeh Fernando; every glyph in ./icons is rendered from
  * that font, so frames, buttons, and checkboxes sit on the same 8x16 cells.
  *
+ * A text-mode program owns the whole screen, so this is a one-window theme
+ * (`data-layout="palm"`, the layout Palm uses, without its phone frame): the
+ * menu bar on the top row, the window on screen filling the desktop inside its
+ * double-line frame, and the status line of open windows on the bottom row.
+ *
+ * The 386 theme was merged into this one, the way Turbo Vision itself paired a
+ * blue desktop with grey dialogs: windows are blue, while dialogs, menus and
+ * message boxes are grey with black text, hot-key letters are red and fields
+ * are cyan. Everything is drawn in the VGA palette and the one VGA face.
+ *
  * Geometry follows the VGA box-drawing glyphs: horizontal lines are 1px with a
  * 1px gap, vertical lines 2px with a 1px gap, so `border: 3px 5px double` is
  * exactly ═ and ║.
@@ -40,6 +50,8 @@ html[data-theme="tui"][data-layout]:not(#_) {
     --tv-track: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%230000a8'/%3E%3Crect x='1' width='1' height='1' fill='%2300a8a8'/%3E%3Crect y='1' width='1' height='1' fill='%2300a8a8'/%3E%3C/svg%3E");
     --tv-shadow: 16px 16px 0 rgba(0, 0, 0, 0.82);
     --tv-shadow-small: 8px 8px 0 #000000;
+    /* The frame's line colour: white on a blue window, black on a grey dialog. */
+    --tv-frame: var(--vga-white);
 
     /* lok tokens */
     --font-ui: "Perfect DOS VGA 437", "Lucida Console", "Courier New", monospace;
@@ -61,7 +73,7 @@ html[data-theme="tui"][data-layout]:not(#_) {
     --accent: 180 100% 33%;
     --accent-foreground: 0 0% 0%;
     --border: 0 0% 100%;
-    --input: 0 0% 0%;
+    --input: 180 100% 33%;
     --ring: 180 100% 66%;
     --header-bg: var(--vga-gray);
     --header-border: var(--vga-white);
@@ -87,7 +99,7 @@ html[data-theme="tui"][data-layout]:not(#_) {
     --loading-bar: var(--vga-cyan);
     --log-bg: var(--vga-black);
     --log-text: var(--vga-gray);
-    --log-muted: var(--vga-dark);
+    --log-muted: var(--vga-gray);
     --log-error: #ff5555;
     --log-warn: var(--vga-yellow);
     --log-info: var(--vga-bright-cyan);
@@ -118,7 +130,7 @@ html[data-theme="tui"][data-layout]:not(#_) {
     --c-title-font: var(--font-ui);
     --c-title-size: 16px;
     --c-title-weight: 400;
-    --c-placeholder: var(--vga-dark);
+    --c-placeholder: var(--vga-blue);
     --c-focus-outline: 0;
     --c-focus-offset: 0;
     --c-control-height: 16px;
@@ -148,17 +160,17 @@ html[data-theme="tui"][data-layout]:not(#_) {
     --c-toast-title-weight: 400;
 
     --c-field-fg: var(--vga-white);
-    --c-field-bg: var(--vga-black);
+    --c-field-bg: var(--vga-cyan);
     --c-field-border: 0;
     --c-field-radius: 0;
     --c-field-shadow: none;
     --c-field-height: 16px;
-    --c-field-bg-disabled: var(--vga-gray);
+    --c-field-bg-disabled: var(--vga-dark);
     --c-select-arrow: url("./icons/select.svg");
     --c-select-arrow-position: right 4px center;
     --c-select-arrow-size: 8px 16px;
     --c-select-padding: 20px;
-    --c-readout-bg: var(--vga-black);
+    --c-readout-bg: var(--vga-cyan);
     --c-readout-border: 0;
     --c-readout-shadow: none;
 
@@ -319,8 +331,13 @@ html[data-theme="tui"][data-layout]:not(#_) .system-menu-button {
     color: var(--vga-black);
 }
 
-html[data-theme="tui"][data-layout]:not(#_) .app-header-active::first-letter {
+html[data-theme="tui"][data-layout]:not(#_) .app-header-active::first-letter,
+html[data-theme="tui"][data-layout]:not(#_) .palm-bar-title::first-letter {
     color: var(--vga-red);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .palm-bar-title {
+    padding: 0 8px;
 }
 
 html[data-theme="tui"][data-layout]:not(#_) .app-header .app-header-button:not(.system-menu-button) {
@@ -339,7 +356,7 @@ html[data-theme="tui"][data-layout]:not(#_) .window-surface::before {
     position: absolute;
     z-index: 0;
     inset: 5px 2px 8px;
-    border-color: var(--vga-white);
+    border-color: var(--tv-frame);
     border-style: double;
     border-width: 3px 5px;
     pointer-events: none;
@@ -503,6 +520,12 @@ html[data-theme="tui"][data-layout]:not(#_) :where(.retro-button, button.arena-t
     color: currentColor;
 }
 
+/* A button that is only a glyph: three cells, so the glyph has room between the edges. */
+html[data-theme="tui"][data-layout]:not(#_) :where(.retro-button, button.arena-toolbar-control):not(.window-control):has(> svg:only-child) {
+    min-width: 24px;
+    padding: 0 4px;
+}
+
 /* Frame-hugging toolbars don't need the button shadow's spacing on their last row. */
 html[data-theme="tui"][data-layout]:not(#_) :where(.app-toolbar-row, .app-footer-row) {
     min-height: 32px;
@@ -510,7 +533,11 @@ html[data-theme="tui"][data-layout]:not(#_) :where(.app-toolbar-row, .app-footer
     padding-top: 4px;
 }
 
-/* ---------- Fields ---------- */
+/* ---------- Fields: cyan with white text ---------- */
+
+html[data-theme="tui"][data-layout]:not(#_) .app-readout {
+    color: var(--vga-white);
+}
 
 html[data-theme="tui"][data-layout]:not(#_) :where(.search-input, input.arena-toolbar-control, select.arena-toolbar-control, textarea.search-input) {
     padding: 0 8px;
@@ -624,6 +651,11 @@ html[data-theme="tui"][data-layout]:not(#_) .menu-item-button:disabled {
     color: var(--vga-dark);
 }
 
+/* The hot-key letter of each command, as a pull-down menu marks it. */
+html[data-theme="tui"][data-layout]:not(#_) .menu-item-button:not(:disabled) .menu-item-label > span::first-letter {
+    color: var(--vga-red);
+}
+
 html[data-theme="tui"][data-layout]:not(#_) .menu-item-button svg {
     color: currentColor;
 }
@@ -632,32 +664,84 @@ html[data-theme="tui"][data-layout]:not(#_) .menu-surface > .border-t {
     margin: 7px -6px 8px;
 }
 
-/* ---------- Status line: numbered windows ---------- */
+/* ---------- One window at a time, filling the screen ---------- */
 
-html[data-theme="tui"][data-layout]:not(#_) .taskbar-tasks {
+/* Not `display`: react-rnd sets that inline, and a hidden window keeps its size for the apps that measure themselves. */
+html[data-theme="tui"][data-layout]:not(#_) .draggable-window:not(.is-active, .is-transitioning) {
+    visibility: hidden;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .draggable-window .window-surface {
+    box-shadow: none;
+}
+
+/* Nothing to zoom to: the window already has the screen. */
+html[data-theme="tui"][data-layout]:not(#_) .draggable-window .window-control:is([data-window-control="maximize"], [data-window-control="restore"]) {
+    display: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .draggable-window .window-control[data-window-control="minimize"] {
+    margin-right: 8px;
+}
+
+/* ---------- Status line: Alt-0 Home, then the numbered windows ---------- */
+
+html[data-theme="tui"][data-layout]:not(#_) .palm-tabbar {
+    height: calc(var(--taskbar-height) + var(--safe-bottom));
+    min-height: calc(var(--taskbar-height) + var(--safe-bottom));
+    /* The home indicator sits in this strip; the line's background paints under it. */
+    border-bottom: var(--safe-bottom) solid transparent;
+    color: var(--vga-black);
+    background: var(--vga-gray);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .palm-tabs {
+    flex: 1 1 auto;
     counter-reset: tui-window;
-    padding: 0 8px;
 }
 
-html[data-theme="tui"][data-layout]:not(#_) .taskbar-button {
-    width: auto;
-    max-width: none;
-    padding: 0 8px;
+html[data-theme="tui"][data-layout]:not(#_) .palm-tab {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
     gap: 8px;
+    height: 16px;
+    padding: 0 8px;
+    color: var(--vga-black);
+    background: transparent;
+    border: 0;
+    line-height: 16px;
+    white-space: nowrap;
 }
 
-html[data-theme="tui"][data-layout]:not(#_) .taskbar-button::before {
-    counter-increment: tui-window;
-    content: "Alt-" counter(tui-window);
+html[data-theme="tui"][data-layout]:not(#_) .palm-tab > .truncate {
+    max-width: 20ch;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .palm-tab :where(img, svg) {
+    display: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .palm-tab::before {
     color: var(--vga-red);
 }
 
-html[data-theme="tui"][data-layout]:not(#_) .taskbar-button[aria-pressed="true"]::before {
-    color: var(--vga-black);
+html[data-theme="tui"][data-layout]:not(#_) .palm-tab-home::before {
+    content: "Alt-0";
 }
 
-html[data-theme="tui"][data-layout]:not(#_) .taskbar-button img {
-    display: none;
+/* Alt+1..9 are real keys (src/hooks/useWindowHotkeys.ts); a tenth window has none to show. */
+html[data-theme="tui"][data-layout]:not(#_) .palm-tabs > .palm-tab:nth-child(-n + 9)::before {
+    counter-increment: tui-window;
+    content: "Alt-" counter(tui-window);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .palm-tab[data-active] {
+    background: var(--vga-green);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .palm-tab[data-active]::before {
+    color: var(--vga-black);
 }
 
 /* ---------- Desktop ---------- */
@@ -695,6 +779,11 @@ html[data-theme="tui"][data-layout]:not(#_) [data-sonner-toast] [data-button] {
 }
 
 /* ---------- Tabs: gray highlight on blue, like a Turbo Vision cluster ---------- */
+
+/* The page under a tab strip stays the window's blue: only the selected tab is grey. */
+html[data-theme="tui"][data-layout]:not(#_) .window-toolbar:has(> .app-tab-bar) + .window-content-area {
+    background: var(--c-client-bg);
+}
 
 html[data-theme="tui"][data-layout]:not(#_) .app-tab-bar {
     padding: 0 0 8px;
@@ -795,4 +884,72 @@ html[data-theme="tui"][data-layout]:not(#_) img:not(.desktop-icon-image img, .wi
 /* A footer's note is read on the blue panel: the muted grey of other themes is too dim there. */
 html[data-theme="tui"][data-layout]:not(#_) .app-footer-note {
     color: var(--text-color);
+}
+
+/* ---------- Dialogs: grey with black text and a black double frame ---------- */
+
+/* Grey surfaces over the blue: the tokens that assume white text on blue are turned round. */
+html[data-theme="tui"][data-layout]:not(#_) :is(.system-dialog, .calendar-panel, .launcher-panel) {
+    --tv-frame: var(--vga-black);
+    --c-face: var(--vga-gray);
+    --c-window-bg: var(--vga-gray);
+    --c-client-bg: var(--vga-gray);
+    --c-title-fg: var(--vga-black);
+    --foreground: 0 0% 0%;
+    --muted-foreground: 0 0% 33%;
+    --text-color: var(--vga-black);
+    --text-secondary: var(--vga-black);
+    --log-muted: var(--vga-dark);
+    --link-color: var(--vga-blue);
+    --icon-color: var(--vga-black);
+    color: var(--vga-black);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) :is(.system-dialog, .calendar-panel, .launcher-panel) :where(h1, h2, h3, h4, strong, b) {
+    color: var(--vga-black);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) :is(.system-dialog, .calendar-panel, .launcher-panel) a {
+    color: var(--vga-blue);
+}
+
+/* The launcher's question is typed into a cyan field, like any other. */
+html[data-theme="tui"][data-layout]:not(#_) .launcher-field {
+    color: var(--vga-white);
+    background: var(--vga-cyan);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .launcher-input {
+    color: var(--vga-white);
+    caret-color: var(--vga-yellow);
+}
+
+/* The title sits in the top border, on the dialog's own grey so the line stops either side of it. */
+html[data-theme="tui"][data-layout]:not(#_) .system-dialog .window-titlebar {
+    justify-content: center;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .system-dialog .window-titlebar > img {
+    display: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .system-dialog .window-titlebar > span {
+    flex: 0 1 auto;
+    padding: 0 8px;
+    background: var(--vga-gray);
+    line-height: 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .system-dialog-body {
+    padding: 16px 16px 0;
+    line-height: 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .system-dialog-body p + p {
+    margin-top: 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .system-dialog-actions {
+    gap: 16px;
+    padding: 16px 16px 0;
 }

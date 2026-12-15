@@ -23,7 +23,6 @@ const THEME_CREDITS = THEME_IDS.flatMap((id) => THEMES[id].credit ?? []);
 const TYPE_AND_PICTURE_CREDITS = [
   { label: "Perfect DOS VGA 437 by Zeh Fernando", url: "https://www.dafont.com/perfect-dos-vga-437.font" },
   { label: "Chicago and Geneva bitmap recreations by Giles Booth", url: "https://www.suppertime.co.uk/blogmywiki/" },
-  { label: "Fixedsys Excelsior", url: "https://github.com/kika/fixedsys" },
   { label: "Bliss by Charles O'Rear", url: "https://en.wikipedia.org/wiki/Bliss_(image)" },
   { label: "Harmony by Chuck Anderson", url: "https://en.wikipedia.org/wiki/Windows_7" },
   { label: "the Counter-Strike 1.6 menu art by Valve", url: "https://store.steampowered.com/app/10/CounterStrike/" },

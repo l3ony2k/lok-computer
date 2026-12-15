@@ -14,6 +14,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.6.0',
+    date: '2026-12-15',
+    title: 'One DOS',
+    notes: [
+      'TUI and 386 are one theme now, TUI: Turbo Vision’s blue windows in double-line frames, with 386’s grey dialogs and menus, red hot-key letters and cyan fields.',
+      'It is text mode, so one window fills the screen at a time, between the menu bar on the top row and a status line on the bottom one.',
+      'The status line lists Home and the open windows; Alt+1 to Alt+9 switch between them and Alt+0 shows the desktop.',
+      'Choosing TUI asks first, because every open window is resized; any other theme brings the floating windows back as they were.',
+      'If you had chosen 386, you now get TUI. The screen after rm -rf / is DOS’s “Abort, Retry, Fail?”.',
+      'Muted text in TUI is readable on the blue, and Chance’s table is blue like every other window.',
+    ],
+  },
+  {
     version: '3.5.0',
     date: '2026-12-10',
     title: 'Glass',

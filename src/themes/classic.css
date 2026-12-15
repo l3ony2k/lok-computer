@@ -1,6 +1,6 @@
 /*
  * Classic component layer shared by every theme with `chrome: 'classic'`
- * (98, XP, 7, System, TUI, 386, CS 1.6), under either desktop layout.
+ * (98, XP, 7, System, TUI, CS 1.6), under either desktop layout.
  *
  * Loaded on demand alongside a classic theme (see src/lib/theme.ts). Every
  * rule is scoped to `html[data-chrome="classic"]:not(#_)`; the never-matching

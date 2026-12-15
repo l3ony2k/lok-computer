@@ -12,13 +12,14 @@
  * ids in sync with that script; `theme.test.ts` enforces it.
  */
 
-export type ThemeId = 'lok' | '98' | 'xp' | '7' | 'system' | 'tui' | '386' | 'cs16' | 'beos' | 'palm' | 'glass';
+export type ThemeId = 'lok' | '98' | 'xp' | '7' | 'system' | 'tui' | 'cs16' | 'beos' | 'palm' | 'glass';
 export type Appearance = 'light' | 'dark' | 'system';
 export type ColorScheme = 'light' | 'dark';
 
 /**
  * `lok` keeps the top menu bar; `classic` merges start menu, tasks, and tray
- * into one taskbar; `palm` shows one window at a time with a tab bar below.
+ * into one taskbar; `palm` shows one window at a time, each filling the
+ * desktop, with a bar of the open windows below (Palm, and TUI's text mode).
  */
 export type DesktopLayout = 'lok' | 'classic' | 'palm';
 
@@ -53,6 +54,8 @@ export interface ThemeDefinition {
   fonts?: readonly string[];
   /** Title tabs narrower than the frame: dropping one on another stacks the windows (BeOS). */
   tabStacking?: boolean;
+  /** Under the `palm` layout: on a large screen the desktop sits in a phone-sized frame (Palm). Without it the one window fills the viewport (TUI). */
+  phoneFrame?: boolean;
 }
 
 export interface ThemePreference {
@@ -135,29 +138,16 @@ export const THEMES: Readonly<Record<ThemeId, ThemeDefinition>> = {
   tui: {
     id: 'tui',
     name: 'TUI',
-    tagline: 'Turbo Vision text mode',
-    description: 'Double-line frames, a shaded blue desktop, hotkey menus, and the VGA font.',
-    layout: 'lok',
+    tagline: 'DOS text mode, one window at a time',
+    description: 'Turbo Vision in VGA text mode: one window fills the screen in a double-line frame, grey dialogs and menus with red hotkeys, cyan fields, and a status line of open windows.',
+    layout: 'palm',
     chrome: 'classic',
     schemes: ['light'],
-    themeColor: { light: '#0000a8' },
+    themeColor: { light: '#a8a8a8' },
     menuLabel: '\u2261',
     credit: { label: 'TuiCss by Vinicius Reif Biavatti', url: 'https://github.com/vinibiavatti1/TuiCss', license: 'MIT' },
     loadStyles: () => Promise.all([import('@/themes/classic.css'), import('@/themes/tui/theme.css')]),
     fonts: ['16px "Perfect DOS VGA 437"'],
-  },
-  '386': {
-    id: '386',
-    name: '386',
-    tagline: 'DOS dialogs on deep blue',
-    description: 'Gray dialogs, block shadows, red hotkeys, cyan fields, and Fixedsys.',
-    layout: 'lok',
-    chrome: 'classic',
-    schemes: ['light'],
-    themeColor: { light: '#000084' },
-    credit: { label: 'BOOTSTRA.386 by Chris McKenzie', url: 'https://github.com/kristopolous/BOOTSTRA.386', license: 'Apache-2.0' },
-    loadStyles: () => Promise.all([import('@/themes/classic.css'), import('@/themes/386/theme.css')]),
-    fonts: ['16px Fixedsys500c'],
   },
   cs16: {
     id: 'cs16',
@@ -199,6 +189,7 @@ export const THEMES: Readonly<Record<ThemeId, ThemeDefinition>> = {
     schemes: ['light'],
     themeColor: { light: '#000000' },
     menuLabel: 'lok',
+    phoneFrame: true,
     loadStyles: () => Promise.all([import('@/themes/classic.css'), import('@/themes/palm/theme.css')]),
     fonts: ['11px "Pixelated MS Sans Serif"', 'bold 11px "Pixelated MS Sans Serif"'],
   },
@@ -225,12 +216,26 @@ export const THEMES: Readonly<Record<ThemeId, ThemeDefinition>> = {
 export const PALM_FRAME_QUERY = '(min-width: 600px) and (min-height: 600px)';
 
 /** Display order. Not derived from THEMES: integer-like keys ('7', '98') would sort first. */
-export const THEME_IDS: readonly ThemeId[] = ['lok', '98', 'xp', '7', 'system', 'tui', '386', 'cs16', 'beos', 'palm', 'glass'];
+export const THEME_IDS: readonly ThemeId[] = ['lok', '98', 'xp', '7', 'system', 'tui', 'cs16', 'beos', 'palm', 'glass'];
 export const APPEARANCES: readonly Appearance[] = ['light', 'dark', 'system'];
 
 export const isThemeId = (value: unknown): value is ThemeId => (
   typeof value === 'string' && Object.prototype.hasOwnProperty.call(THEMES, value)
 );
+
+/**
+ * Themes that were merged into another: a stored preference or a `?theme=` link
+ * that still names one opens its successor. The pre-paint script in index.html
+ * carries the same map (`theme.test.ts` checks).
+ */
+export const RETIRED_THEMES: Readonly<Record<string, ThemeId>> = { '386': 'tui' };
+
+/** The theme a stored or linked name stands for today, or null when it names none. */
+export const resolveThemeId = (value: unknown): ThemeId | null => {
+  if (isThemeId(value)) return value;
+  if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(RETIRED_THEMES, value)) return RETIRED_THEMES[value];
+  return null;
+};
 
 export const isAppearance = (value: unknown): value is Appearance => (
   typeof value === 'string' && (APPEARANCES as readonly string[]).includes(value)
@@ -240,7 +245,7 @@ export const normalizeThemePreference = (value: unknown): ThemePreference => {
   if (!value || typeof value !== 'object') return { ...DEFAULT_THEME_PREFERENCE };
   const candidate = value as Partial<ThemePreference>;
   return {
-    theme: isThemeId(candidate.theme) ? candidate.theme : DEFAULT_THEME_PREFERENCE.theme,
+    theme: resolveThemeId(candidate.theme) ?? DEFAULT_THEME_PREFERENCE.theme,
     appearance: isAppearance(candidate.appearance) ? candidate.appearance : DEFAULT_THEME_PREFERENCE.appearance,
   };
 };
@@ -291,8 +296,9 @@ export const readThemePreference = (): ThemePreference => {
 
   if (typeof window !== 'undefined') {
     const fromUrl = new URLSearchParams(window.location.search).get(THEME_QUERY_PARAM);
-    if (isThemeId(fromUrl)) {
-      preference.theme = fromUrl;
+    const linked = resolveThemeId(fromUrl);
+    if (linked) {
+      preference.theme = linked;
       writeThemePreference(preference);
     }
   }

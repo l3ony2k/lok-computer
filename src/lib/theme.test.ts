@@ -4,10 +4,12 @@ import {
   THEMES,
   THEME_IDS,
   THEME_QUERY_PARAM,
+  RETIRED_THEMES,
   THEME_STORAGE_KEY,
   normalizeThemePreference,
   parseStoredThemePreference,
   resolveColorScheme,
+  resolveThemeId,
   supportsAppearance,
 } from './theme';
 
@@ -49,6 +51,24 @@ describe('theme preference', () => {
     expect(parseStoredThemePreference('not json', 'nonsense')).toEqual(DEFAULT_THEME_PREFERENCE);
   });
 
+  test('a retired theme opens the theme it was merged into', () => {
+    expect(parseStoredThemePreference('{"theme":"386","appearance":"light"}')).toEqual({ theme: 'tui', appearance: 'light' });
+    expect(resolveThemeId('386')).toBe('tui');
+    expect(resolveThemeId('tui')).toBe('tui');
+    expect(resolveThemeId('vista')).toBeNull();
+    expect(resolveThemeId(null)).toBeNull();
+    for (const [retired, successor] of Object.entries(RETIRED_THEMES)) {
+      expect(THEME_IDS as readonly string[]).not.toContain(retired);
+      expect(THEME_IDS).toContain(successor);
+    }
+  });
+
+  test('only a one-window theme can ask for the phone frame', () => {
+    for (const id of THEME_IDS) {
+      if (THEMES[id].phoneFrame) expect(THEMES[id].layout).toBe('palm');
+    }
+  });
+
   test('resolves color schemes against theme capabilities', () => {
     expect(resolveColorScheme({ theme: 'lok', appearance: 'system' }, true)).toBe('dark');
     expect(resolveColorScheme({ theme: 'lok', appearance: 'system' }, false)).toBe('light');
@@ -65,7 +85,6 @@ describe('pre-paint script', () => {
     const script = html.match(/<script>\s*\(function \(\) \{[\s\S]*?\}\)\(\);\s*<\/script>/)?.[0] ?? '';
 
     expect(script).toContain(`"${THEME_STORAGE_KEY}"`);
-    expect(script).toContain(`get("${THEME_QUERY_PARAM}")`);
 
     const layouts = JSON.parse(script.match(/var layouts = (\{[^}]*\});/)?.[1] ?? '{}');
     const chromes = JSON.parse(script.match(/var chromes = (\{[^}]*\});/)?.[1] ?? '{}');
@@ -73,5 +92,10 @@ describe('pre-paint script', () => {
     expect(layouts).toEqual(Object.fromEntries(THEME_IDS.map((id) => [id, THEMES[id].layout])));
     expect(chromes).toEqual(Object.fromEntries(THEME_IDS.map((id) => [id, THEMES[id].chrome])));
     expect(Object.keys(darkCapable).sort()).toEqual(THEME_IDS.filter(supportsAppearance).sort());
+    const retired = JSON.parse(script.match(/var retired = (\{[^}]*\});/)?.[1] ?? '{}');
+    expect(retired).toEqual({ ...RETIRED_THEMES });
+    // Both the stored name and the linked one go through the map before they are looked up.
+    expect(script).toContain('current(stored.theme)');
+    expect(script).toContain(`current(new URLSearchParams(location.search).get("${THEME_QUERY_PARAM}"))`);
   });
 });

@@ -9,21 +9,40 @@ import { CustomIcon } from "@/components/window/CustomIcon";
 import { useTheme } from "@/hooks/useTheme";
 import { PALM_FRAME_QUERY, THEMES, THEME_IDS, supportsAppearance, type Appearance, type ThemeId } from "@/lib/theme";
 
-/** True when switching to `next` would shrink this screen's desktop into the handheld frame. */
-const shrinksDesktop = (next: ThemeId, current: ThemeId) => (
-  THEMES[next].layout === "palm"
-  && THEMES[current].layout !== "palm"
-  && typeof window !== "undefined"
-  && typeof window.matchMedia === "function"
-  && window.matchMedia(PALM_FRAME_QUERY).matches
-);
+/**
+ * True when switching to `next` would resize every open window: a one-window
+ * theme taking over from free-floating windows, or a framed one (Palm) shrinking
+ * the desktop into its phone frame, which it only does where the frame shows.
+ */
+const resizesWindows = (next: ThemeId, current: ThemeId) => {
+  if (THEMES[next].layout !== "palm") return false;
+  if (!THEMES[next].phoneFrame) return THEMES[current].layout !== "palm";
+  return !THEMES[current].phoneFrame
+    && typeof window !== "undefined"
+    && typeof window.matchMedia === "function"
+    && window.matchMedia(PALM_FRAME_QUERY).matches;
+};
+
+/** What the switch does to the desktop, and the way back, in the picker's words. */
+const switchWarning = (next: ThemeId) => {
+  const name = THEMES[next].name;
+  return THEMES[next].phoneFrame
+    ? {
+      intro: `${name} is a handheld theme, made for a phone. On this screen the desktop shrinks to a phone-sized frame in the middle, and every open window is resized to fit it.`,
+      wayBack: "Config, or the search beside the clock, brings the full desktop back with any other theme.",
+    }
+    : {
+      intro: `${name} is a text-mode theme, and text mode shows one window at a time. Every open window is resized to fill the screen, and the line at the bottom switches between them.`,
+      wayBack: "Config, or the search beside the clock, brings the floating windows back with any other theme.",
+    };
+};
 
 /**
- * The double check before a handheld theme takes over a large screen: the
- * desktop shrinks to a phone-sized frame and every window with it, which is a
- * surprise to someone who only wanted to see the theme.
+ * The double check before a one-window theme takes over the desktop: every
+ * window is resized (and under Palm the desktop shrinks to a phone-sized
+ * frame), which is a surprise to someone who only wanted to see the theme.
  */
-const HandheldConfirm = ({ next, current, onConfirm, onCancel }: {
+const SwitchConfirm = ({ next, current, onConfirm, onCancel }: {
   next: ThemeId;
   current: ThemeId;
   onConfirm: () => void;
@@ -46,8 +65,7 @@ const HandheldConfirm = ({ next, current, onConfirm, onCancel }: {
   }, [kit, onCancel]);
 
   const name = THEMES[next].name;
-  const intro = `${name} is a handheld theme, made for a phone. On this screen the desktop shrinks to a phone-sized frame in the middle, and every open window is resized to fit it.`;
-  const wayBack = "Config, or the search beside the clock, brings the full desktop back with any other theme.";
+  const { intro, wayBack } = switchWarning(next);
   if (kit) {
     return (
       <kit.KitAlert
@@ -71,14 +89,14 @@ const HandheldConfirm = ({ next, current, onConfirm, onCancel }: {
         className="window-surface system-dialog"
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="handheld-confirm-title"
-        aria-describedby="handheld-confirm-text"
+        aria-labelledby="switch-confirm-title"
+        aria-describedby="switch-confirm-text"
       >
         <div className="window-titlebar">
           <CustomIcon iconType="config" className="h-4 w-4" />
-          <span id="handheld-confirm-title" className="flex-1 truncate">Switch to {name}?</span>
+          <span id="switch-confirm-title" className="flex-1 truncate">Switch to {name}?</span>
         </div>
-        <div id="handheld-confirm-text" className="system-dialog-body">
+        <div id="switch-confirm-text" className="system-dialog-body">
           <p>{intro}</p>
           <p>{wayBack}</p>
         </div>
@@ -127,14 +145,14 @@ export const ThemePicker = ({ onPick }: { onPick?: (theme: ThemeId) => void }) =
   };
 
   const choose = (id: ThemeId) => {
-    if (shrinksDesktop(id, theme)) setConfirming(id);
+    if (resizesWindows(id, theme)) setConfirming(id);
     else apply(id);
   };
 
   return (
     <>
     {confirming && (
-      <HandheldConfirm
+      <SwitchConfirm
         next={confirming}
         current={theme}
         onCancel={() => setConfirming(null)}

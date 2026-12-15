@@ -3531,10 +3531,24 @@ a:hover .animate-marquee-if-overflow {
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='2' shape-rendering='crispEdges'%3E%3Crect width='4' height='2' fill='%23a8a8a8'/%3E%3Crect x='2' width='1' height='1' fill='%230000a8'/%3E%3Crect y='1' width='1' height='1' fill='%230000a8'/%3E%3C/svg%3E") 0 0 / 4px 2px;
 }
 
+/* One window fills the screen between the menu bar and the status line. */
 .theme-swatch[data-swatch="tui"] .theme-swatch-window {
+    top: 9%;
+    left: 0;
+    width: 100%;
+    height: 82%;
     background: #0000a8;
     border: 3px double #ffffff;
-    box-shadow: 4px 4px 0 #000000;
+}
+
+.theme-swatch[data-swatch="tui"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 9%;
+    background: linear-gradient(90deg, transparent 3px, #a80000 3px, #a80000 8px, transparent 8px, transparent 10px, #000000 10px, #000000 22px, transparent 22px) center / 100% 2px no-repeat, #a8a8a8;
 }
 
 .theme-swatch[data-swatch="tui"] .theme-swatch-titlebar {
@@ -3551,7 +3565,8 @@ a:hover .animate-marquee-if-overflow {
 }
 
 .theme-swatch[data-swatch="tui"] .theme-swatch-line {
-    background: #ffff55;
+    background: #00a8a8;
+    height: 3px;
 }
 
 .theme-swatch[data-swatch="tui"] .theme-swatch-line-short {
@@ -3575,67 +3590,6 @@ a:hover .animate-marquee-if-overflow {
     height: 60%;
     margin-left: 3px;
     background: #a80000;
-}
-
-/* 386 */
-.theme-swatch[data-swatch="386"] {
-    --swatch-desktop: #000084;
-}
-
-.theme-swatch[data-swatch="386"] .theme-swatch-window {
-    background: #bbbbbb;
-    box-shadow: 4px 3px 0 #000000;
-}
-
-.theme-swatch[data-swatch="386"] .theme-swatch-titlebar {
-    justify-content: center;
-    margin: 2px 2px 0;
-    border: 2px double #000000;
-    border-bottom: 0;
-}
-
-.theme-swatch[data-swatch="386"] .theme-swatch-titlebar > span {
-    max-width: 34%;
-    background: #000000;
-}
-
-.theme-swatch[data-swatch="386"] .theme-swatch-titlebar > i {
-    display: none;
-}
-
-.theme-swatch[data-swatch="386"] .theme-swatch-body {
-    margin: 0 2px 2px;
-    border: 2px double #000000;
-    border-top: 0;
-}
-
-.theme-swatch[data-swatch="386"] .theme-swatch-line {
-    background: #00aaaa;
-    height: 3px;
-}
-
-.theme-swatch[data-swatch="386"] .theme-swatch-line-short {
-    background: #000000;
-    height: 2px;
-}
-
-.theme-swatch[data-swatch="386"] .theme-swatch-button {
-    background: #00aaaa;
-    box-shadow: 2px 2px 0 #000000;
-}
-
-.theme-swatch[data-swatch="386"] .theme-swatch-taskbar {
-    top: 0;
-    bottom: auto;
-    height: 9%;
-    background: #bbbbbb;
-}
-
-.theme-swatch[data-swatch="386"] .theme-swatch-taskbar > span {
-    width: 14%;
-    height: 2px;
-    margin-left: 3px;
-    background: #aa0000;
 }
 
 /* CS 1.6 */
@@ -4223,7 +4177,7 @@ a:hover .animate-marquee-if-overflow {
 }
 
 /* First-run desktop setup. */
-/* A modal question in a small window (the Palm switch on a large screen). Above the setup dialog, below toasts. */
+/* A modal question in a small window (the switch to a one-window theme). Above the setup dialog, below toasts. */
 .system-dialog-overlay {
     position: fixed;
     inset: 0;

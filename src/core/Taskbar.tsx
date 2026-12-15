@@ -7,6 +7,7 @@ import { useWheelScroll } from '@/hooks/useWheelScroll';
 import { ContextMenu } from '@/components/menu/ContextMenu';
 import { buildWindowMenu } from '@/components/window/windowMenu';
 import { useWindowTransitions } from '@/hooks/useWindowTransitions';
+import { useWindowHotkeys } from '@/hooks/useWindowHotkeys';
 import type { DesktopLayout } from '@/lib/theme';
 import { useGlassKit } from '@/lib/glassKit';
 import { OfflineReadout, SearchButton, SystemClock, SystemMenuButton } from './SystemMenu';
@@ -32,25 +33,7 @@ export const Taskbar = ({ layout = 'lok' }: { layout?: DesktopLayout }) => {
     );
   }, [activeWindow]);
 
-  // Alt+1..9 brings the Nth task forward, as Turbo Vision's status line advertises.
-  const windowsRef = useRef(windows);
-  windowsRef.current = windows;
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const match = /^Digit([1-9])$/.exec(event.code);
-      if (!match) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
-      const window = windowsRef.current[Number(match[1]) - 1];
-      if (!window) return;
-      event.preventDefault();
-      if (window.minimized) restoreWithTransition(window);
-      else focusWindow(window.id);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [focusWindow, restoreWithTransition]);
+  useWindowHotkeys();
 
   // Right-click on a task: the same menu as the window's title bar.
   const menuWindow = taskMenu ? windows.find((candidate) => candidate.id === taskMenu.id) : undefined;

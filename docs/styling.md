@@ -181,8 +181,7 @@ The desktop has eight themes. `lok` is the native monospace system with light an
 | `xp` | [XP.css](https://github.com/botoxparty/XP.css) | classic taskbar | Bliss |
 | `7` | [7.css](https://github.com/khang-nd/7.css) | classic taskbar | Harmony |
 | `system` | [system.css](https://github.com/sakofchit/system.css) | menu bar | 50% gray pattern |
-| `tui` | [TuiCss](https://github.com/vinibiavatti1/TuiCss) | menu bar and status line | `░` cells |
-| `386` | [BOOTSTRA.386](https://github.com/kristopolous/BOOTSTRA.386) | menu bar and status line | DOS blue |
+| `tui` | [TuiCss](https://github.com/vinibiavatti1/TuiCss) | one window at a time, full screen, between a menu bar and a status line | `░` cells |
 | `cs16` | [cs16.css](https://github.com/ekmas/cs16.css) | classic taskbar | CS 1.6 menu art |
 
 ```tsx
@@ -206,11 +205,11 @@ How it fits together:
 | Classic components | `src/themes/classic.css` | Bevels, title bars, menu bar, taskbar, menus, fields, and controls drawn from `--c-*` component tokens |
 | Theme skins | `src/themes/<id>/theme.css` | Token values, caption glyphs, scrollbars, fonts, desktop stand-in |
 
-Two root attributes describe a theme. `data-layout` is the desktop arrangement: `lok` keeps the top bar (system menu, frontmost window name, clock) and a bottom task strip; `classic` merges start menu, tasks, and tray into one taskbar. `data-chrome` picks the component layer: `classic` loads `classic.css` under either layout, which is how System, TUI, and 386 pair classic controls with a top menu bar.
+Two root attributes describe a theme. `data-layout` is the desktop arrangement: `lok` keeps the top bar (system menu, frontmost window name, clock) and a bottom task strip; `classic` merges start menu, tasks, and tray into one taskbar. `data-chrome` picks the component layer: `classic` loads `classic.css` under either layout, which is how System and BeOS pair classic controls with a top menu bar. A third layout, `palm`, shows one window at a time, each filling the desktop, with a bar of the open windows below: Palm uses it inside a phone-sized frame (`phoneFrame` in the registry), TUI across the whole viewport, the way a DOS text-mode program owns the screen.
 
 Scoping: classic rules use `html[data-chrome="classic"]:not(#_)` and theme rules `html[data-theme="98"][data-layout]:not(#_)`. The never-matching id gives them id-level specificity, so they override base component rules without `!important`, and a theme skin always beats the shared classic layer regardless of stylesheet order. Keep classic rules to one attribute so skins keep winning.
 
-Bitmap fonts (Chicago, Geneva, Perfect DOS VGA 437, ArialPixel) sit on a 16px grid and blur at any other size, so the System, TUI, 386, and CS 1.6 skins set every UI element to 16px. Their glyphs (caption buttons, checkboxes, scroll arrows) are pixel-exact SVGs in `src/themes/<id>/icons/`; the DOS ones are rendered from the VGA font itself.
+Bitmap fonts (Chicago, Geneva, Perfect DOS VGA 437, ArialPixel) sit on a 16px grid and blur at any other size, so the System, TUI, and CS 1.6 skins set every UI element to 16px. Their glyphs (caption buttons, checkboxes, scroll arrows) are pixel-exact SVGs in `src/themes/<id>/icons/`; the DOS ones are rendered from the VGA font itself.
 
 Theme-level tokens every surface should use:
 

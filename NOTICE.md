@@ -27,7 +27,6 @@ The skins in `src/themes/` adapt styles, glyphs and values from these projects. 
 | 7 | [7.css](https://github.com/khang-nd/7.css) by Khang Nguyen Duy | MIT | `src/themes/7/LICENSE` |
 | System | [system.css](https://github.com/sakofchit/system.css) by Sakun Acharige | MIT | `src/themes/system/LICENSE` |
 | TUI | [TuiCss](https://github.com/vinibiavatti1/TuiCss) by Vinicius Reif Biavatti | MIT | `src/themes/tui/LICENSE` |
-| 386 | [BOOTSTRA.386](https://github.com/kristopolous/BOOTSTRA.386) by Chris McKenzie | Apache-2.0 | `src/themes/386/LICENSE` |
 | CS 1.6 | [cs16.css](https://github.com/ekmas/cs16.css) by Samuel Breznjak | MIT | `src/themes/cs16/LICENSE` |
 | BeOS | [beos-css](https://beta.mtechnic.me/) by mtechnic | not stated | — |
 | Glass | [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) by Bilal Abdullah Gürşen: the whole kit (its WebGL2 engine and components) is vendored verbatim in `src/themes/glass/liquid-glass/`; `src/themes/glass/kit.css` is its classes compiled with Tailwind CSS v4 | MIT | `src/themes/glass/liquid-glass/LICENSE` |
@@ -38,7 +37,6 @@ The skins in `src/themes/` adapt styles, glyphs and values from these projects. 
 |---|---|---|
 | `src/themes/98/fonts/ms_sans_serif*.woff2` | Pixelated MS Sans Serif | As distributed with 98.css; a pixel recreation of Microsoft's MS Sans Serif |
 | `src/themes/98/fonts/PerfectDOSVGA437Win.woff2`, `src/themes/tui/fonts/PerfectDOSVGA437Win.woff2` | Perfect DOS VGA 437 | By Zeh Fernando, distributed as a free font |
-| `src/themes/386/fonts/Fixedsys500c.woff2` | Fixedsys Excelsior 5.00c | By Darien Valentine and contributors, GNU GPL; see `src/themes/386/fonts/LICENSE` |
 | `src/themes/system/fonts/*.woff2` | ChicagoFLF, ChiKareGo2, FindersKeepers | As distributed with system.css; recreations of Apple's Chicago and Geneva |
 | `src/themes/cs16/fonts/ArialPixel.woff2` | ArialPixel | As distributed with cs16.css |
 | `src/themes/beos/fonts/swis721-*.woff2` | Swis721 BT Coverage | From beos-css, traced from BeOS R5's screen font; Swiss 721 is a typeface of Bitstream (now Monotype) |
