@@ -82,6 +82,27 @@ html[data-theme="beos"][data-layout]:not(#_) {
     --be-control-highlight: #7378b8;
     --be-raised: inset 1px 1px #ffffff, inset -1px -1px #989898;
     --be-sunken: inset 1px 1px #989898, inset -1px -1px #ffffff;
+
+    /* Pixel art for the controls: bevels and marks as beos-css reads them off R5. */
+    --be-img-well: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23b8b8b8' d='M0 0h5v1H0zM0 1h1v4H0z'/%3E%3Cpath fill='%23ffffff' d='M1 4h4v1H1zM4 1h1v3H4z'/%3E%3Cpath fill='%23606060' d='M1 1h3v1H1zM1 2h1v2H1z'/%3E%3Cpath fill='%23d8d8d8' d='M2 3h2v1H2zM3 2h1v1H3z'/%3E%3C/svg%3E");
+    --be-img-well-focus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23b8b8b8' d='M0 0h5v1H0zM0 1h1v4H0z'/%3E%3Cpath fill='%23ffffff' d='M1 4h4v1H1zM4 1h1v3H4z'/%3E%3Cpath fill='%230000e5' d='M1 1h3v1H1zM1 2h1v2H1zM2 3h2v1H2zM3 2h1v1H3z'/%3E%3C/svg%3E");
+    --be-img-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6' shape-rendering='crispEdges'%3E%3Cpath fill='%23808080' d='M0 0h5v1H0zM0 1h1v4H0zM4 1h1v4H4zM1 4h4v1H1z'/%3E%3Cpath fill='%23ffffff' d='M5 1h1v5H5zM1 1h1v3H1zM2 1h2v1H2zM1 5h4v1H1z'/%3E%3C/svg%3E");
+    --be-img-radio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 13 13' shape-rendering='crispEdges'%3E%3Cpath fill='%23b8b8b8' d='M4 0h5v1H4zM2 1h2v1H2zM9 1h2v1H9zM1 2h2v1H1zM1 3h1v1H1zM0 4h1v1H0zM0 5h1v1H0zM0 6h1v1H0zM0 7h1v1H0zM0 8h1v1H0zM1 9h1v1H1zM1 10h2v1H1z'/%3E%3Cpath fill='%23606060' d='M4 1h5v1H4zM3 2h1v1H3zM9 2h1v1H9zM2 3h1v1H2zM1 4h1v1H1zM1 5h1v1H1zM1 6h1v1H1zM1 7h1v1H1zM1 8h1v1H1zM2 9h1v1H2z'/%3E%3Cpath fill='%23ffffff' d='M4 2h5v1H4zM10 2h2v1H10zM3 3h7v1H3zM11 3h1v1H11zM2 4h9v1H2zM12 4h1v1H12zM2 5h9v1H2zM12 5h1v1H12zM2 6h9v1H2zM12 6h1v1H12zM2 7h9v1H2zM12 7h1v1H12zM2 8h9v1H2zM12 8h1v1H12zM3 9h7v1H3zM11 9h1v1H11zM4 10h5v1H4zM10 10h2v1H10zM2 11h2v1H2zM9 11h2v1H9zM4 12h5v1H4z'/%3E%3Cpath fill='%23d8d8d8' d='M10 3h1v1H10zM11 4h1v1H11zM11 5h1v1H11zM11 6h1v1H11zM11 7h1v1H11zM11 8h1v1H11zM10 9h1v1H10zM3 10h1v1H3zM9 10h1v1H9zM4 11h5v1H4z'/%3E%3C/svg%3E");
+    --be-img-radio-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 13 13' shape-rendering='crispEdges'%3E%3Cpath fill='%23b8b8b8' d='M4 0h5v1H4zM2 1h2v1H2zM9 1h2v1H9zM1 2h2v1H1zM1 3h1v1H1zM0 4h1v1H0zM0 5h1v1H0zM0 6h1v1H0zM0 7h1v1H0zM0 8h1v1H0zM1 9h1v1H1zM1 10h2v1H1z'/%3E%3Cpath fill='%23606060' d='M4 1h5v1H4zM3 2h1v1H3zM9 2h1v1H9zM2 3h1v1H2zM1 4h1v1H1zM1 5h1v1H1zM1 6h1v1H1zM1 7h1v1H1zM1 8h1v1H1zM2 9h1v1H2z'/%3E%3Cpath fill='%23ffffff' d='M4 2h5v1H4zM10 2h2v1H10zM3 3h7v1H3zM11 3h1v1H11zM2 4h3v1H2zM8 4h3v1H8zM12 4h1v1H12zM2 5h2v1H2zM9 5h2v1H9zM12 5h1v1H12zM2 6h2v1H2zM9 6h2v1H9zM12 6h1v1H12zM2 7h2v1H2zM9 7h2v1H9zM12 7h1v1H12zM2 8h3v1H2zM8 8h3v1H8zM12 8h1v1H12zM3 9h7v1H3zM11 9h1v1H11zM4 10h5v1H4zM10 10h2v1H10zM2 11h2v1H2zM9 11h2v1H9zM4 12h5v1H4z'/%3E%3Cpath fill='%23d8d8d8' d='M10 3h1v1H10zM11 4h1v1H11zM11 5h1v1H11zM11 6h1v1H11zM11 7h1v1H11zM11 8h1v1H11zM10 9h1v1H10zM3 10h1v1H3zM9 10h1v1H9zM4 11h5v1H4z'/%3E%3Cpath fill='%233c3cf0' d='M5 4h1v1H5zM4 5h1v1H4z'/%3E%3Cpath fill='%230000e5' d='M6 4h2v1H6zM6 5h3v1H6zM4 6h5v1H4zM4 7h5v1H4zM5 8h3v1H5z'/%3E%3Cpath fill='%237b7bff' d='M5 5h1v1H5z'/%3E%3C/svg%3E");
+    --be-img-radio-dis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 13 13' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8d8d8' d='M4 0h5v1H4zM2 1h2v1H2zM9 1h2v1H9zM1 2h2v1H1zM1 3h1v1H1zM0 4h1v1H0zM0 5h1v1H0zM0 6h1v1H0zM0 7h1v1H0zM0 8h1v1H0zM1 9h1v1H1zM1 10h2v1H1z'/%3E%3Cpath fill='%23989898' d='M4 1h5v1H4zM3 2h1v1H3zM9 2h1v1H9zM2 3h1v1H2zM1 4h1v1H1zM1 5h1v1H1zM1 6h1v1H1zM1 7h1v1H1zM1 8h1v1H1zM2 9h1v1H2z'/%3E%3Cpath fill='%23f0f0f0' d='M4 2h5v1H4zM10 2h2v1H10zM3 3h7v1H3zM11 3h1v1H11zM2 4h9v1H2zM12 4h1v1H12zM2 5h9v1H2zM12 5h1v1H12zM2 6h9v1H2zM12 6h1v1H12zM2 7h9v1H2zM12 7h1v1H12zM2 8h9v1H2zM12 8h1v1H12zM3 9h7v1H3zM11 9h1v1H11zM4 10h5v1H4zM10 10h2v1H10zM2 11h2v1H2zM9 11h2v1H9zM4 12h5v1H4z'/%3E%3Cpath fill='%23b8b8b8' d='M10 3h1v1H10zM11 4h1v1H11zM11 5h1v1H11zM11 6h1v1H11zM11 7h1v1H11zM11 8h1v1H11zM10 9h1v1H10zM3 10h1v1H3zM9 10h1v1H9zM4 11h5v1H4z'/%3E%3C/svg%3E");
+    --be-img-radio-on-dis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 13 13' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8d8d8' d='M4 0h5v1H4zM2 1h2v1H2zM9 1h2v1H9zM1 2h2v1H1zM1 3h1v1H1zM0 4h1v1H0zM0 5h1v1H0zM0 6h1v1H0zM0 7h1v1H0zM0 8h1v1H0zM1 9h1v1H1zM1 10h2v1H1z'/%3E%3Cpath fill='%23989898' d='M4 1h5v1H4zM3 2h1v1H3zM9 2h1v1H9zM2 3h1v1H2zM1 4h1v1H1zM1 5h1v1H1zM1 6h1v1H1zM1 7h1v1H1zM1 8h1v1H1zM2 9h1v1H2z'/%3E%3Cpath fill='%23f0f0f0' d='M4 2h5v1H4zM10 2h2v1H10zM3 3h7v1H3zM11 3h1v1H11zM2 4h3v1H2zM8 4h3v1H8zM12 4h1v1H12zM2 5h2v1H2zM9 5h2v1H9zM12 5h1v1H12zM2 6h2v1H2zM9 6h2v1H9zM12 6h1v1H12zM2 7h2v1H2zM9 7h2v1H9zM12 7h1v1H12zM2 8h3v1H2zM8 8h3v1H8zM12 8h1v1H12zM3 9h7v1H3zM11 9h1v1H11zM4 10h5v1H4zM10 10h2v1H10zM2 11h2v1H2zM9 11h2v1H9zM4 12h5v1H4z'/%3E%3Cpath fill='%23b8b8b8' d='M10 3h1v1H10zM11 4h1v1H11zM11 5h1v1H11zM11 6h1v1H11zM11 7h1v1H11zM11 8h1v1H11zM10 9h1v1H10zM3 10h1v1H3zM9 10h1v1H9zM4 11h5v1H4z'/%3E%3Cpath fill='%239c9cf4' d='M5 4h3v1H5zM4 5h5v1H4zM4 6h5v1H4zM4 7h5v1H4zM5 8h3v1H5z'/%3E%3C/svg%3E");
+    --be-img-thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14' viewBox='0 0 18 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23787878' d='M1 0h15v1H1zM0 1h1v1H0zM0 2h1v1H0zM17 2h1v1H17zM0 3h1v1H0zM17 3h1v1H17zM0 4h1v1H0zM17 4h1v1H17zM0 5h1v1H0zM17 5h1v1H17zM0 6h1v1H0zM17 6h1v1H17zM0 7h1v1H0zM17 7h1v1H17zM0 8h1v1H0zM17 8h1v1H17zM0 9h1v1H0zM17 9h1v1H17zM0 10h1v1H0zM17 10h1v1H17zM0 11h1v1H0zM17 11h1v1H17zM17 12h1v1H17zM2 13h15v1H2z'/%3E%3Cpath fill='%23f0f0f0' d='M1 1h14v1H1zM1 2h13v1H1zM1 3h13v1H1zM1 4h7v1H1zM9 4h5v1H9zM1 5h13v1H1zM1 6h7v1H1zM9 6h5v1H9zM1 7h13v1H1zM1 8h7v1H1zM9 8h5v1H9zM1 9h13v1H1zM1 10h1v1H1z'/%3E%3Cpath fill='%23909090' d='M15 1h1v1H15zM15 2h1v1H15zM15 3h1v1H15zM8 4h1v1H8zM15 4h1v1H15zM15 5h1v1H15zM8 6h1v1H8zM15 6h1v1H15zM15 7h1v1H15zM8 8h1v1H8zM15 8h1v1H15zM15 9h1v1H15zM15 10h1v1H15zM1 11h15v1H1zM16 12h1v1H16z'/%3E%3Cpath fill='%23000000' d='M16 1h1v1H16zM16 2h1v1H16zM16 3h1v1H16zM16 4h1v1H16zM16 5h1v1H16zM16 6h1v1H16zM16 7h1v1H16zM16 8h1v1H16zM16 9h1v1H16zM16 10h1v1H16zM16 11h1v1H16zM1 12h15v1H1z'/%3E%3Cpath fill='%23c8c8c8' d='M14 2h1v1H14zM14 3h1v1H14zM14 4h1v1H14zM14 5h1v1H14zM14 6h1v1H14zM14 7h1v1H14zM14 8h1v1H14zM14 9h1v1H14zM2 10h13v1H2z'/%3E%3C/svg%3E");
+    --be-img-tri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8' viewBox='0 0 13 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23787878' d='M5 1h1v1H5zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM1 5h1v1H1zM0 6h12v1H0z'/%3E%3Cpath fill='%23e8e8e8' d='M5 2h2v1H5zM4 3h4v1H4zM3 4h6v1H3zM2 5h1v1H2z'/%3E%3Cpath fill='%23c8c8c8' d='M6 1h1v1H6zM7 2h1v1H7zM8 3h1v1H8zM9 4h1v1H9zM3 5h8v1H3z'/%3E%3Cpath fill='%23000000' d='M6 0h1v1H6zM7 1h1v1H7zM8 2h1v1H8zM9 3h1v1H9zM10 4h1v1H10zM11 5h1v1H11zM12 6h1v1H12zM0 7h13v1H0z'/%3E%3C/svg%3E");
+    --be-img-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%230000e5' d='M0 0h2v1H0zM5 0h2v1H5zM0 1h3v1H0zM4 1h3v1H4zM1 2h5v1H1zM2 3h3v1H2zM1 4h5v1H1zM0 5h3v1H0zM4 5h3v1H4zM0 6h2v1H0zM5 6h2v1H5z'/%3E%3C/svg%3E");
+    --be-img-check-dis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%239c9cf4' d='M0 0h2v1H0zM5 0h2v1H5zM0 1h3v1H0zM4 1h3v1H4zM1 2h5v1H1zM2 3h3v1H2zM1 4h5v1H1zM0 5h3v1H0zM4 5h3v1H4zM0 6h2v1H0zM5 6h2v1H5z'/%3E%3C/svg%3E");
+    --be-img-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='3' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23606060' d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E");
+    --be-img-arrow-dis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='3' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23989898' d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E");
+    --be-img-sb-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M3 0h1v1H3zM2 1h3v1H2zM1 2h5v1H1zM0 3h7v1H0z'/%3E%3C/svg%3E");
+    --be-img-sb-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E");
+    --be-img-sb-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' viewBox='0 0 4 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M3 0h1v1H3zM2 1h2v1H2zM1 2h3v1H1zM0 3h4v1H0zM1 4h3v1H1zM2 5h2v1H2zM3 6h1v1H3z'/%3E%3C/svg%3E");
+    --be-img-sb-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' viewBox='0 0 4 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M0 0h1v1H0zM0 1h2v1H0zM0 2h3v1H0zM0 3h4v1H0zM0 4h3v1H0zM0 5h2v1H0zM0 6h1v1H0z'/%3E%3C/svg%3E");
+    --be-img-latch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23969696' d='M4 3h1v5H4zM5 4h1v3H5zM6 5h1v1H6z'/%3E%3Cpath fill='%23000000' d='M3 1h1v9H3zM4 2h1v1H4zM5 3h1v1H5zM6 4h1v1H6zM7 5h1v1H7zM6 6h1v1H6zM5 7h1v1H5zM4 8h1v1H4z'/%3E%3C/svg%3E");
+
     --be-tab-bevel: inset 1px 1px var(--be-tab-lit), inset -1px 0 var(--be-tab-shade);
 
     /* lok tokens */
@@ -167,20 +188,22 @@ html[data-theme="beos"][data-layout]:not(#_) {
     --c-btn-fg: #000000;
     --c-btn-bg: #e8e8e8;
     --c-btn-border: 1px solid #606060;
-    --c-btn-radius: 3px;
-    --c-btn-shadow: inset 1px 1px #ffffff, inset -1px -1px #989898, inset -2px -2px #d8d8d8;
-    --c-btn-bg-hover: #f0f0f0;
+    --c-btn-radius: 2px;
+    --c-btn-shadow: inset 1px 1px #e8e8e8, inset -1px -1px #989898, inset 2px 2px #ffffff, inset -2px -2px #d8d8d8, inset 3px 3px #ffffff;
+    --c-btn-bg-hover: #e8e8e8;
     --c-btn-border-hover: 1px solid #606060;
-    --c-btn-shadow-hover: inset 1px 1px #ffffff, inset -1px -1px #989898, inset -2px -2px #d8d8d8;
-    --c-btn-bg-active: #989898;
+    --c-btn-shadow-hover: inset 1px 1px #e8e8e8, inset -1px -1px #989898, inset 2px 2px #ffffff, inset -2px -2px #d8d8d8, inset 3px 3px #ffffff;
+    --c-btn-bg-active: #171717;
     --c-btn-border-active: 1px solid #606060;
-    --c-btn-shadow-active: inset 1px 1px #808080;
+    --c-btn-shadow-active: inset 1px 1px #171717, inset -1px -1px #676767, inset 2px 2px #000000, inset -2px -2px #272727, inset 3px 3px #000000;
     --c-btn-bg-on: #b8b8b8;
     --c-btn-fg-on: #000000;
     --c-btn-border-on: 1px solid #606060;
-    --c-btn-shadow-on: inset 1px 1px #989898;
-    --c-btn-shadow-default: inset 0 0 0 1px #b8b8b8, inset 1px 1px #ffffff, inset -1px -1px #989898;
-    --c-btn-fg-disabled: #989898;
+    --c-btn-shadow-on: inset 1px 1px #808080, inset -1px -1px #e8e8e8, inset 2px 2px #989898;
+    --c-btn-shadow-default: inset 1px 1px #e8e8e8, inset -1px -1px #989898, inset 2px 2px #ffffff, inset -2px -2px #d8d8d8, inset 3px 3px #ffffff, 0 0 0 1px #e8e8e8, 0 0 0 2px #606060;
+    --c-btn-fg-disabled: #808080;
+    --c-btn-border-disabled: 1px solid #989898;
+    --c-btn-shadow-disabled: inset 1px 1px #e8e8e8, inset -1px -1px #d8d8d8, inset 2px 2px #ffffff, inset -2px -2px #d8d8d8, inset 3px 3px #ffffff;
     --c-btn-text-shadow-disabled: none;
     --c-joined-gap: 2px;
     --c-toast-width: 380px;
@@ -188,28 +211,29 @@ html[data-theme="beos"][data-layout]:not(#_) {
 
     --c-field-fg: #000000;
     --c-field-bg: #ffffff;
-    --c-field-border: 1px solid #000000;
+    --c-field-border: 2px solid transparent;
     --c-field-radius: 0;
-    --c-field-shadow: inset 1px 1px #989898;
+    --c-field-shadow: none;
     --c-field-height: 21px;
-    --c-field-bg-disabled: #e8e8e8;
-    --c-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h9L4.5 5z' fill='%23000'/%3E%3C/svg%3E");
+    --c-field-bg-disabled: #f0f0f0;
+    --c-select-arrow: var(--be-img-arrow);
     --c-select-arrow-position: right 6px center;
-    --c-select-arrow-size: 9px 5px;
-    --c-readout-bg: #e8e8e8;
-    --c-readout-border: 1px solid #989898;
-    --c-readout-shadow: none;
+    --c-select-arrow-size: 5px 3px;
+    --c-select-padding: 18px;
+    --c-readout-bg: #d8d8d8;
+    --c-readout-border: 0;
+    --c-readout-shadow: inset 1px 1px #989898, inset -1px -1px #ffffff;
 
     --c-check-bg: #ffffff;
-    --c-check-border: 1px solid #606060;
-    --c-check-shadow: inset 1px 1px #989898;
-    --c-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cg fill='%234566a8'%3E%3Crect x='0' y='0' width='2' height='1'/%3E%3Crect x='5' y='0' width='2' height='1'/%3E%3Crect x='0' y='1' width='3' height='1'/%3E%3Crect x='4' y='1' width='3' height='1'/%3E%3Crect x='1' y='2' width='5' height='1'/%3E%3Crect x='2' y='3' width='3' height='1'/%3E%3Crect x='1' y='4' width='5' height='1'/%3E%3Crect x='0' y='5' width='3' height='1'/%3E%3Crect x='4' y='5' width='3' height='1'/%3E%3Crect x='0' y='6' width='2' height='1'/%3E%3Crect x='5' y='6' width='2' height='1'/%3E%3C/g%3E%3C/svg%3E");
-    --c-radio-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Ccircle cx='3' cy='3' r='3' fill='%234566a8'/%3E%3C/svg%3E");
-    --c-track-bg: #989898;
-    --c-track-height: 3px;
-    --c-track-shadow: 0 1px 0 #ffffff;
-    --c-thumb-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 14' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11v9l-5.5 5L0 9z' fill='%23e8e8e8' stroke='%23606060'/%3E%3C/svg%3E");
-    --c-thumb-width: 11px;
+    --c-check-border: 0;
+    --c-check-shadow: inset 1px 1px #b8b8b8, inset -1px -1px #ffffff, inset 2px 2px #606060, inset -2px -2px #d8d8d8;
+    --c-check-mark: var(--be-img-check);
+    --c-radio-dot: var(--be-img-radio-on);
+    --c-track-bg: #505050;
+    --c-track-height: 7px;
+    --c-track-shadow: inset -1px -1px #ffffff, inset 1px 1px #909090, inset 2px 2px #000000;
+    --c-thumb-image: var(--be-img-thumb);
+    --c-thumb-width: 18px;
     --c-thumb-height: 14px;
 
     /* The frame belongs to the content area; the tab floats above it (see Windows). */
@@ -260,26 +284,27 @@ html[data-theme="beos"][data-layout]:not(#_) {
     --c-toolbar-border: 1px solid #989898;
     --c-toolbar-shadow: inset 0 1px #ffffff;
     --c-status-bg: #d8d8d8;
-    --c-status-shadow: inset 0 1px #ffffff, inset 0 2px #989898;
-    --c-status-padding: 2px 6px;
-    --c-tab-bg: #e8e8e8;
+    --c-status-shadow: inset 0 1px #b8b8b8, inset 0 2px #ffffff;
+    --c-status-padding: 3px 6px 2px;
+    --c-tab-bg: #d8d8d8;
     --c-tab-bg-on: #d8d8d8;
-    --c-tab-border: 1px solid #606060;
-    --c-tab-border-top-on: 1px solid #606060;
-    --c-tab-radius: 3px 3px 0 0;
-    --c-tab-shadow: inset 1px 1px #ffffff;
-    --c-tab-shadow-on: inset 1px 1px #ffffff;
-    --c-tab-panel-border: 1px solid #606060;
-    --c-tab-panel-shadow: inset 1px 1px #ffffff;
-    --c-group-border: 1px solid #989898;
-    --c-group-shadow: inset 1px 1px #ffffff;
+    --c-tab-border: 0;
+    --c-tab-border-top-on: 0;
+    --c-tab-radius: 0;
+    --c-tab-shadow: none;
+    --c-tab-shadow-on: none;
+    --c-tab-panel-border: 1px solid #ffffff;
+    --c-tab-panel-shadow: none;
+    --c-group-border: 2px solid transparent;
+    --c-group-shadow: none;
     --c-list-bg: #ffffff;
-    --c-list-shadow: inset 1px 1px #989898;
-    --c-header-height: 20px;
-    --c-header-bg: #d8d8d8;
-    --c-header-border: 1px solid #989898;
-    --c-header-shadow: var(--be-raised);
-    --c-header-shadow-active: var(--be-sunken);
+    --c-list-shadow: none;
+    --c-header-height: 18px;
+    --c-header-bg: #dcdcdc;
+    --c-header-border: 1px solid #626262;
+    --c-header-shadow: inset 1px 1px #ffffff, inset -1px -1px #9c9c9c;
+    --c-header-shadow-active: inset 1px 1px #454545, inset -1px -1px #9c9c9c;
+    --c-header-bg-hover: #dcdcdc;
     --c-splitter-border: #989898;
     --c-splitter-shadow: inset 1px 0 #ffffff;
 
@@ -526,30 +551,440 @@ html[data-theme="beos"][data-layout]:not(#_) .desktop-icon-label {
     font-palette: --be-light;
 }
 
-/* ---------- Scrollbars ---------- */
+/* ---------- Scrollbars (BScrollBar: 14 px, double arrows, knob with three grip nubs) ---------- */
 
 html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar {
     width: 14px;
     height: 14px;
+    background: #c8c8c8;
 }
 
 html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-track {
-    background: #f0f0f0;
-    box-shadow: inset 0 0 0 1px #989898;
+    background: #c8c8c8;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-track:vertical {
+    box-shadow: inset 1px 0 #989898, inset -1px 0 #989898, inset 0 1px #989898, inset 0 -1px #989898, inset -2px 0 #d8d8d8, inset 3px 0 #b8b8b8, inset 0 3px #b8b8b8;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-track:horizontal {
+    box-shadow: inset 0 1px #989898, inset 0 -1px #989898, inset 1px 0 #989898, inset -1px 0 #989898, inset 0 -2px #d8d8d8, inset 0 3px #b8b8b8, inset 3px 0 #b8b8b8;
 }
 
 html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-thumb,
 html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-thumb:hover {
-    background:
-        repeating-linear-gradient(90deg, transparent 0 2px, #b8b8b8 2px 3px, #ffffff 3px 4px) center / 11px 4px no-repeat,
-        #c8c8c8;
-    border: 1px solid #989898;
+    --nub: linear-gradient(#d8d8d8 0 0), linear-gradient(#ffffff 0 0), linear-gradient(#b8b8b8 0 0);
+    background-color: #d8d8d8;
+    background-repeat: no-repeat;
+    border: 0 solid #989898;
     border-radius: 0;
-    box-shadow: inset 1px 1px #ffffff;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-thumb:vertical {
+    border-width: 0 1px;
+    background-image: var(--nub), var(--nub), var(--nub);
+    background-size: 3px 3px, 4px 4px, 5px 5px, 3px 3px, 4px 4px, 5px 5px, 3px 3px, 4px 4px, 5px 5px;
+    background-position:
+        4px calc(50% - 7px), 3px calc(50% - 7.5px), 3px calc(50% - 7px),
+        4px 50%, 3px calc(50% - 0.5px), 3px 50%,
+        4px calc(50% + 7px), 3px calc(50% + 6.5px), 3px calc(50% + 7px);
+    box-shadow: inset 0 1px #989898, inset 0 -1px #606060, inset 0 -2px #b8b8b8, inset -1px 0 #b8b8b8, inset 1px 0 #ffffff, inset 0 2px #ffffff;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-thumb:horizontal {
+    border-width: 1px 0;
+    background-image: var(--nub), var(--nub), var(--nub);
+    background-size: 3px 3px, 4px 4px, 5px 5px, 3px 3px, 4px 4px, 5px 5px, 3px 3px, 4px 4px, 5px 5px;
+    background-position:
+        calc(50% - 7px) 4px, calc(50% - 7.5px) 3px, calc(50% - 7px) 3px,
+        50% 4px, calc(50% - 0.5px) 3px, 50% 3px,
+        calc(50% + 7px) 4px, calc(50% + 6.5px) 3px, calc(50% + 7px) 3px;
+    box-shadow: inset 1px 0 #989898, inset -1px 0 #606060, inset -2px 0 #b8b8b8, inset 0 -1px #b8b8b8, inset 0 1px #ffffff, inset 2px 0 #ffffff;
+}
+
+/* Both arrows at both ends, as R5 ships. */
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-button {
+    display: block;
+    width: 14px;
+    height: 14px;
+    background-color: #d8d8d8;
+    background-repeat: no-repeat;
+    background-position: center;
+    box-shadow: inset 0 0 0 1px #989898, inset 2px 2px #ffffff, inset -2px -2px #b8b8b8;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-button:vertical {
+    height: 15px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-button:horizontal {
+    width: 15px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-button:active {
+    background-color: #b8b8b8;
+    box-shadow: inset 0 0 0 1px #989898, inset 2px 2px #989898;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-button:vertical:decrement {
+    background-image: var(--be-img-sb-up);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-button:vertical:increment {
+    background-image: var(--be-img-sb-down);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-button:horizontal:decrement {
+    background-image: var(--be-img-sb-left);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-button:horizontal:increment {
+    background-image: var(--be-img-sb-right);
 }
 
 html[data-theme="beos"][data-layout]:not(#_) ::-webkit-scrollbar-corner {
     background: #d8d8d8;
+}
+
+/* ---------- Buttons (BButton) ---------- */
+
+/* A pressed BButton inverts: black face, white label. */
+html[data-theme="beos"][data-layout]:not(#_) :where(.retro-button, button.arena-toolbar-control, .arena-detail-action, [data-sonner-toast] [data-button]):active:not(:disabled, [role="tab"], .window-control, .config-category-button) {
+    color: #ffffff;
+    font-palette: --be-light;
+}
+
+/* The default button wears a second frame; its label is not bold. */
+html[data-theme="beos"][data-layout]:not(#_) :where(.retro-button[data-variant="primary"], .arena-detail-action-primary) {
+    font-weight: 400;
+}
+
+/* Keyboard focus is a blue underline under the label, never a rectangle. */
+html[data-theme="beos"][data-layout]:not(#_) .retro-button:focus-visible:not([role="tab"], .window-control, .config-category-button) {
+    outline: 0;
+    background-image: linear-gradient(var(--be-nav) 0 50%, #ffffff 50% 100%);
+    background-repeat: no-repeat;
+    background-position: 8px calc(100% - 3px);
+    background-size: calc(100% - 16px) 2px;
+}
+
+/* ---------- Text fields (BTextControl) and wells (BScrollView) ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) :where(
+    .search-input,
+    input.arena-toolbar-control,
+    textarea.search-input,
+    #guestbooks___challenge-answer-container input,
+    #guestbooks___guestbook-form-container :is(input:not([type="submit"], [type="button"]), textarea),
+    .config-wallpaper-preview,
+    .ask-ai-property,
+    .oobe-summary,
+    .oobe-page-icon
+) {
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+    box-shadow: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) > div {
+    border-image: var(--be-img-well) 2;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) :where(.search-input, input.arena-toolbar-control):not(textarea) {
+    padding-left: 3px;
+    padding-right: 3px;
+}
+
+/* In keyboard mode the focused field's inner line turns navigation blue. */
+html[data-theme="beos"][data-layout]:not(#_) input:focus-visible,
+html[data-theme="beos"][data-layout]:not(#_) textarea:focus-visible {
+    outline: 1px solid var(--be-nav);
+    outline-offset: -2px;
+}
+
+/* ---------- Pop-up menus (BMenuField): a grey well with a shadow and a small arrow ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) select,
+html[data-theme="beos"][data-layout]:not(#_) select.arena-toolbar-control,
+html[data-theme="beos"][data-layout]:not(#_) select.search-input {
+    color: #000000;
+    background-color: #d8d8d8;
+    border: 0;
+    border-image: none;
+    border-radius: 0;
+    padding-left: 7px;
+    box-shadow: inset 0 0 0 1px #989898, inset -2px -2px #606060, inset -3px 0 #b8b8b8, inset 2px 2px #f0f0f0, inset 0 -3px #b8b8b8;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) select:focus-visible {
+    outline: 0;
+    box-shadow: inset 0 0 0 1px var(--be-nav), inset -2px -2px #606060, inset -3px 0 #b8b8b8, inset 2px 2px #f0f0f0, inset 0 -3px #b8b8b8;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) select:disabled {
+    color: #808080;
+    background-image: var(--be-img-arrow-dis);
+    box-shadow: inset 1px 1px #b8b8b8, inset -1px -1px #989898, inset -2px -2px #989898, inset 2px 2px #f0f0f0;
+}
+
+/* ---------- BCheckBox, BRadioButton, BSlider ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) input[type="checkbox"]:disabled {
+    background-color: #f0f0f0;
+    box-shadow: inset 1px 1px #d8d8d8, inset -1px -1px #f0f0f0, inset 2px 2px #989898, inset -2px -2px #b8b8b8;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) input[type="checkbox"]:disabled:checked {
+    background-image: var(--be-img-check-dis);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) input[type="checkbox"]:active:not(:disabled) {
+    box-shadow: inset 1px 1px #808080, inset -1px -1px #808080, inset -2px -2px #606060, inset 2px 2px #989898;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) input[type="radio"] {
+    background-color: transparent;
+    background-image: var(--be-img-radio);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) input[type="radio"]:disabled {
+    background-color: transparent;
+    background-image: var(--be-img-radio-dis);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) input[type="radio"]:disabled:checked {
+    background-image: var(--be-img-radio-on-dis);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) input[type="checkbox"]:focus-visible,
+html[data-theme="beos"][data-layout]:not(#_) input[type="radio"]:focus-visible,
+html[data-theme="beos"][data-layout]:not(#_) input[type="range"]:focus-visible {
+    outline: 1px solid var(--be-nav);
+    outline-offset: 1px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) input[type="range"]::-webkit-slider-thumb {
+    margin-top: -4px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) input[type="range"]:disabled::-webkit-slider-runnable-track {
+    background: #a0a0a0;
+    box-shadow: inset -1px -1px #ffffff, inset 1px 1px #c0c0c0, inset 2px 2px #787878;
+}
+
+/*
+ * A row of choices is a row of BRadioButtons: Segmented's buttons already carry the radio role,
+ * so they lose the button frame and take the knob.
+ */
+html[data-theme="beos"][data-layout]:not(#_) .app-segmented {
+    gap: 4px 14px;
+    flex-wrap: wrap;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-segmented > .retro-button[role="radio"][role="radio"] {
+    width: auto;
+    min-width: 0;
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    margin: 0;
+    padding: 0 2px 0 19px;
+    color: #000000;
+    font-palette: normal;
+    background: var(--be-img-radio) 1px 50% / 13px 13px no-repeat;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-segmented > .retro-button[role="radio"][role="radio"][aria-checked="true"] {
+    background-image: var(--be-img-radio-on);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-segmented > .retro-button[role="radio"][role="radio"]:disabled {
+    color: #808080;
+    background-image: var(--be-img-radio-dis);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-segmented > .retro-button[role="radio"][role="radio"][aria-checked="true"]:disabled {
+    background-image: var(--be-img-radio-on-dis);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-segmented > .retro-button[role="radio"][role="radio"]:focus-visible {
+    outline: 0;
+    background-image: linear-gradient(var(--be-nav) 0 50%, #ffffff 50% 100%), var(--be-img-radio);
+    background-position: 19px calc(100% - 1px), 1px 50%;
+    background-size: calc(100% - 21px) 2px, 13px 13px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-segmented > .retro-button[role="radio"][role="radio"][aria-checked="true"]:focus-visible {
+    background-image: linear-gradient(var(--be-nav) 0 50%, #ffffff 50% 100%), var(--be-img-radio-on);
+}
+
+/* ---------- BTabView: R5's tab shape, drawn in pixel rows as beos-css draws it ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) .window-toolbar:has(> .app-tab-bar) {
+    background: #d8d8d8;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-tab-bar {
+    padding: 5px 4px 0 6px;
+    background: #d8d8d8;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-tab-bar .retro-button[role="tab"][role="tab"] {
+    --tab-mark: linear-gradient(transparent 0 0);
+    --tab-lead: #646464;
+    --tab-notch: 4px;
+    z-index: 0;
+    height: 20px;
+    min-height: 20px;
+    margin: 0;
+    padding: 0 12px;
+    overflow: visible;
+    color: #000000;
+    font-palette: normal;
+    font-weight: 400;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    outline: 0;
+    background:
+        var(--tab-mark) 10px 17px / calc(100% - 19px) 1px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 5px 1px / calc(100% - 9px) 19px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 3px 2px / calc(100% - 5px) 18px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 2px 4px / calc(100% - 3px) 16px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 1px 17px / calc(100% - 1px) 3px no-repeat,
+        linear-gradient(#ffffff 0 0) 5px 0 / calc(100% - 9px) 2px no-repeat,
+        linear-gradient(#ffffff 0 0) 3px 1px / 2px 2px no-repeat,
+        linear-gradient(#ffffff 0 0) 2px 2px / 1px 3px no-repeat,
+        linear-gradient(#ffffff 0 0) 1px 4px / 1px 14px no-repeat,
+        linear-gradient(#ffffff 0 0) right 2px top 1px / 2px 2px no-repeat,
+        linear-gradient(#646464 0 0) right 1px top 2px / 1px 3px no-repeat,
+        linear-gradient(#646464 0 0) right 0 top 4px / 1px 14px no-repeat;
+}
+
+/* The feet: each side steps out over the last three rows, and the selected tab opens the page's top line. */
+html[data-theme="beos"][data-layout]:not(#_) .app-tab-bar .retro-button[role="tab"]::before {
+    content: "";
+    position: absolute;
+    top: 17px;
+    right: 0;
+    bottom: -1px;
+    left: -3px;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--tab-lead) 0 0) 3px 0 / 1px 2px no-repeat,
+        linear-gradient(var(--tab-lead) 0 0) var(--tab-notch) 2px / 1px 1px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 3px 0 / 2px 3px no-repeat;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-tab-bar .retro-button[role="tab"]::after {
+    content: "";
+    position: absolute;
+    top: 17px;
+    bottom: -1px;
+    left: calc(100% - 1px);
+    width: 5px;
+    pointer-events: none;
+    background:
+        linear-gradient(#646464 0 0) 1px 0 / 1px 2px no-repeat,
+        linear-gradient(#646464 0 0) 2px 2px / 1px 1px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 1px 2px / 1px 1px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 0 0 / 1px 3px no-repeat;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-tab-bar .app-tab-row > .retro-button[role="tab"]:first-child:not([data-active="true"]) {
+    --tab-lead: #ffffff;
+    --tab-notch: 2px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-tab-bar .retro-button[role="tab"][role="tab"][data-active="true"] {
+    z-index: 2;
+    height: 20px;
+    min-height: 20px;
+    margin: 0;
+    padding: 0 12px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-tab-bar .retro-button[role="tab"][data-active="true"]::before {
+    bottom: -2px;
+    background:
+        linear-gradient(#ffffff 0 0) 3px 0 / 1px 2px no-repeat,
+        linear-gradient(#ffffff 0 0) 2px 2px / 1px 1px no-repeat,
+        linear-gradient(#ffffff 0 0) 0 3px / 2px 1px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 2px 3px / calc(100% - 2px) 1px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 3px 0 / 2px 3px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 3px 2px / calc(100% - 3px) 3px no-repeat;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-tab-bar .retro-button[role="tab"][data-active="true"]::after {
+    bottom: -2px;
+    background:
+        linear-gradient(#646464 0 0) 1px 0 / 1px 2px no-repeat,
+        linear-gradient(#646464 0 0) 2px 2px / 1px 1px no-repeat,
+        linear-gradient(#646464 0 0) 3px 3px / 1px 1px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 1px 3px / 2px 1px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 1px 2px / 1px 1px no-repeat,
+        linear-gradient(#d8d8d8 0 0) 0 0 / 1px 3px no-repeat;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .app-tab-bar .retro-button[role="tab"]:focus-visible {
+    --tab-mark: linear-gradient(var(--be-nav) 0 0);
+}
+
+/* ---------- BBox: the etched frame with its label on the top edge ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) .config-section,
+html[data-theme="beos"][data-layout]:not(#_) .ask-ai-request {
+    border: 2px solid transparent;
+    border-image: var(--be-img-box) 2;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .config-section-title {
+    top: -10px;
+    left: 6px;
+    padding: 0 5px 0 4px;
+}
+
+/* ---------- Lists and column titles ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) .config-sidebar {
+    padding: 0;
+    gap: 0;
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .config-sidebar .config-category-button[role="tab"],
+html[data-theme="beos"][data-layout]:not(#_) .config-sidebar .config-category-button[role="tab"]:hover:not(:disabled, [data-active="true"]),
+html[data-theme="beos"][data-layout]:not(#_) .config-sidebar .config-category-button[role="tab"]:active:not(:disabled) {
+    height: 22px;
+    min-height: 22px;
+    padding: 0 4px;
+    border: 0;
+    font-palette: normal;
+    justify-content: flex-start;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .config-sidebar .config-category-button[role="tab"][data-active="true"] {
+    border: 0;
+    color: #000000;
+    background: #989898;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .arena-file-table th,
+html[data-theme="beos"][data-layout]:not(#_) .arena-file-table td {
+    border-right: 0;
+    border-bottom: 0;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .arena-file-table th,
+html[data-theme="beos"][data-layout]:not(#_) .arena-file-table th.arena-file-thumbnail-cell {
+    border-top: 0;
+    border-right: 1px solid #626262;
+    border-bottom: 1px solid #626262;
 }
 
 /* ---------- Content ---------- */
@@ -558,25 +993,312 @@ html[data-theme="beos"][data-layout]:not(#_) .app-window-layout {
     background: #d8d8d8;
 }
 
+/* A window's document area is a view in a BScrollView frame: two sunken lines round a white field. */
 html[data-theme="beos"][data-layout]:not(#_) .app-window-layout > .window-content-area {
     background: var(--detail-bg);
-    box-shadow: inset 1px 1px #989898;
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
 }
 
 html[data-theme="beos"][data-layout]:not(#_) .app-window-layout.console-layout > .window-content-area,
 html[data-theme="beos"][data-layout]:not(#_) .app-window-layout.config-window-layout > .window-content-area,
 html[data-theme="beos"][data-layout]:not(#_) .app-window-layout.chance-window > .window-content-area,
 html[data-theme="beos"][data-layout]:not(#_) .app-window-layout.notepad-window > .window-content-area {
-    box-shadow: none;
+    border: 0;
+    border-image: none;
 }
 
 html[data-theme="beos"][data-layout]:not(#_) a {
     color: var(--be-nav);
 }
 
-html[data-theme="beos"][data-layout]:not(#_) input:focus-visible,
-html[data-theme="beos"][data-layout]:not(#_) textarea:focus-visible,
-html[data-theme="beos"][data-layout]:not(#_) select:focus-visible {
-    outline: 1px solid var(--be-nav);
-    outline-offset: -1px;
+/* ---------- Chance ---------- */
+
+/* The table is a plain panel view; the history is a list view in its own frame. */
+html[data-theme="beos"][data-layout]:not(#_) .app-window-layout.chance-window > .window-content-area {
+    background: #d8d8d8;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-history-panel {
+    margin: 8px 8px 8px 0;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+/* The head is the list's column-title row; Clear is its second title, which presses like one. */
+html[data-theme="beos"][data-layout]:not(#_) .chance-history-head {
+    align-items: stretch;
+    min-height: 18px;
+    padding: 0;
+    background: #dcdcdc;
+    border-bottom: 1px solid #626262;
+    box-shadow: inset 1px 1px #ffffff, inset 0 -1px #9c9c9c;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-history-title {
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    color: #000000;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-history-clear {
+    padding: 0 8px;
+    color: #000000;
+    text-decoration: none;
+    border-left: 1px solid #626262;
+    box-shadow: inset 1px 1px #ffffff, inset 0 -1px #9c9c9c;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-history-clear:active {
+    background: #bcbcbc;
+    box-shadow: inset 1px 1px #454545, inset 0 -1px #9c9c9c;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-history-summary,
+html[data-theme="beos"][data-layout]:not(#_) .chance-history-empty {
+    padding: 4px 4px 3px;
+    color: #606060;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-history-list {
+    gap: 0;
+    padding: 0;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-history-entry {
+    padding: 3px 4px;
+    border: 0;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-history-entry[data-latest] {
+    background: transparent;
+    font-weight: 700;
+}
+
+/* The table takes the keys (Space flips); R5 draws no rectangle round a whole view. */
+html[data-theme="beos"][data-layout]:not(#_) .chance-layout:focus-visible {
+    outline: 0;
+}
+
+/* Under a tab strip the page is panel grey, and a document view sits inset on it in its own frame. */
+html[data-theme="beos"][data-layout]:not(#_) .app-window-layout:not(.chance-window) > .window-toolbar:has(> .app-tab-bar) + .window-content-area {
+    margin: 8px 8px 6px;
+}
+
+/* Square icon buttons keep their glyph: the text buttons' side padding would squeeze it to a dot. */
+html[data-theme="beos"][data-layout]:not(#_) .retro-button.p-1 {
+    padding: 0;
+}
+
+/* Presets are small BButtons; the one in use stays pushed in. */
+html[data-theme="beos"][data-layout]:not(#_) .chance-chip {
+    min-height: 19px;
+    padding: 1px 8px;
+    color: #000000;
+    background: #e8e8e8;
+    border: 1px solid #606060;
+    border-radius: 2px;
+    box-shadow: var(--c-btn-shadow);
+    font-weight: 400;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-chip:active {
+    color: #ffffff;
+    font-palette: --be-light;
+    background: #171717;
+    box-shadow: var(--c-btn-shadow-active);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-chip[aria-pressed="true"] {
+    color: #000000;
+    font-palette: normal;
+    font-weight: 400;
+    background: #b8b8b8;
+    border-color: #606060;
+    box-shadow: var(--c-btn-shadow-on);
+}
+
+/* The wheel's options: a BListView, no rules between rows, the winner in the selection grey. */
+html[data-theme="beos"][data-layout]:not(#_) .chance-wheel-options {
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-wheel-option,
+html[data-theme="beos"][data-layout]:not(#_) .chance-wheel-option + .chance-wheel-option {
+    min-height: 20px;
+    border: 0;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-wheel-option[data-winner] {
+    color: #000000;
+    font-palette: normal;
+    background: #989898;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-wheel-option[data-winner] .chance-wheel-remove {
+    color: #000000;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-wheel-reset {
+    padding: 0 8px;
+    min-height: 19px;
+    color: #000000;
+    text-decoration: none;
+    background: #e8e8e8;
+    border: 1px solid #606060;
+    border-radius: 2px;
+    box-shadow: var(--c-btn-shadow);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .chance-wheel-reset:disabled {
+    color: #808080;
+    border-color: #989898;
+    box-shadow: var(--c-btn-shadow-disabled);
+}
+
+/* ---------- Calculator ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-root:focus-visible {
+    outline: 0;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-display {
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+/* ---------- Clock: readouts on the panel, the zones in a list view ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) .app-window-layout:has(> .window-content-area > .clock-body) > .window-content-area {
+    background: #d8d8d8;
+    border: 0;
+    border-image: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-body,
+html[data-theme="beos"][data-layout]:not(#_) .clock-local {
+    background: transparent;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-local {
+    border-top: 1px solid #b8b8b8;
+    border-bottom: 0;
+    box-shadow: inset 0 1px #ffffff;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-list {
+    margin: 0 8px 8px;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-row {
+    min-height: 22px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-bottom: 0;
+    transition: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-row:hover,
+html[data-theme="beos"][data-layout]:not(#_) .clock-row:focus-within {
+    background: transparent;
+}
+
+/* ---------- Notepad: the notes are a list view beside the text view ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) .notepad-list {
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .notepad-list-item,
+html[data-theme="beos"][data-layout]:not(#_) .notepad-list-item:hover {
+    border: 0;
+    background: transparent;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .notepad-list-item[data-active="true"] {
+    color: #000000;
+    background: #989898;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .notepad-list-item[data-active="true"] .notepad-list-meta {
+    color: #000000;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .notepad-editor-pane {
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+/* A long label keeps its first pixel column: the bitmap face sits flush on the clip edge. */
+html[data-theme="beos"][data-layout]:not(#_) .chance-wheel-option-text {
+    padding-left: 2px;
+}
+
+/* ---------- Config ---------- */
+
+/* Read-only facts are string views on the panel, not fields. */
+html[data-theme="beos"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) > div {
+    padding-left: 0;
+    background: transparent;
+    border: 0;
+    border-image: none;
+    box-shadow: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .config-request-list span {
+    background: transparent;
+    border: 0;
+    padding-left: 0;
+}
+
+/* ---------- Alerts, setup and toasts: frameless surfaces get the window frame ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) .window-surface:is(.system-dialog, .oobe-window) {
+    position: relative;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .window-surface:is(.system-dialog, .oobe-window)::after {
+    content: "";
+    position: absolute;
+    inset: 20px 0 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--be-frame), inset 2px 2px #ffffff, inset -2px -2px #989898, 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .system-dialog-body {
+    padding-top: 14px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) [data-sonner-toast] {
+    border: 1px solid var(--be-frame) !important;
+    box-shadow: var(--be-raised), 2px 2px 0 rgba(0, 0, 0, 0.3) !important;
+}
+
+/* ---------- Media Player ---------- */
+
+html[data-theme="beos"][data-layout]:not(#_) .media-player-track-kind {
+    padding: 0;
+    color: #606060;
+    border: 0;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .media-player-track {
+    min-height: 0;
+}
+
+/* In a narrow window the history sits under the table. */
+@container (max-width: 620px) {
+    html[data-theme="beos"][data-layout]:not(#_) .chance-history-panel {
+        margin: 0 8px 8px;
+    }
 }
