@@ -65,7 +65,21 @@ export const SpectrumAnalyzer = ({ analyser, playing }: SpectrumAnalyzerProps) =
       }
     };
 
-    const draw = () => {
+    /** Peaks follow the levels and fall slowly. True while anything is still lit. */
+    const settle = () => {
+      const levels = levelsRef.current;
+      const peaks = peaksRef.current;
+      let active = false;
+      for (let i = 0; i < BAR_COUNT; i += 1) {
+        const level = levels[i];
+        if (level > 0.01) active = true;
+        peaks[i] = Math.max(level, peaks[i] - PEAK_FALL_PER_FRAME);
+        if (peaks[i] > 0.02) active = true;
+      }
+      return active;
+    };
+
+    const paint = () => {
       const { width, height } = canvas.getBoundingClientRect();
       context.clearRect(0, 0, width, height);
       if (frameCount % 30 === 0) readColors();
@@ -80,13 +94,10 @@ export const SpectrumAnalyzer = ({ analyser, playing }: SpectrumAnalyzerProps) =
       const gap = 3;
       const barWidth = Math.max(2, (width - padding * 2 - gap * (BAR_COUNT - 1)) / BAR_COUNT);
       const segmentHeight = usableHeight / SEGMENTS;
-      let active = false;
 
       for (let i = 0; i < BAR_COUNT; i += 1) {
-        const level = levels[i];
-        const lit = Math.round(level * SEGMENTS);
+        const lit = Math.round(levels[i] * SEGMENTS);
         const x = padding + i * (barWidth + gap);
-        if (level > 0.01) active = true;
 
         for (let segment = 0; segment < SEGMENTS; segment += 1) {
           const y = bottom - (segment + 1) * segmentHeight;
@@ -95,9 +106,7 @@ export const SpectrumAnalyzer = ({ analyser, playing }: SpectrumAnalyzerProps) =
           context.fillRect(x, y + 1, barWidth, Math.max(1, segmentHeight - 2));
         }
 
-        peaks[i] = Math.max(level, peaks[i] - PEAK_FALL_PER_FRAME);
         if (peaks[i] > 0.02) {
-          active = true;
           const peakY = bottom - Math.ceil(peaks[i] * SEGMENTS) * segmentHeight;
           context.globalAlpha = 0.9;
           context.fillStyle = colors.fg;
@@ -105,13 +114,37 @@ export const SpectrumAnalyzer = ({ analyser, playing }: SpectrumAnalyzerProps) =
         }
       }
       context.globalAlpha = 1;
+    };
+
+    // Nobody sees the canvas in a minimized window (visibility: hidden) or a
+    // shaded one (display: none). The levels and peaks keep moving there, so
+    // the display is right the moment it is back, but nothing is painted.
+    const isShown = () => typeof canvas.checkVisibility !== 'function' || canvas.checkVisibility({ visibilityProperty: true });
+    /** The canvas holds an older frame than the levels: a frame was skipped while it was out of sight. */
+    let stale = false;
+
+    const draw = () => {
+      const active = settle();
+      if (isShown()) {
+        if (stale) readColors();
+        stale = false;
+        paint();
+      } else {
+        stale = true;
+      }
       return active;
     };
 
     const tick = () => {
       sample();
       const active = draw();
-      if (playing || active) frame = requestAnimationFrame(tick);
+      if (playing || active) {
+        frame = requestAnimationFrame(tick);
+      } else if (stale) {
+        // The loop ends here: leave the settled picture on the canvas for when it is shown again.
+        stale = false;
+        paint();
+      }
     };
 
     readColors();
