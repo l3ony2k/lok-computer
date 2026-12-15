@@ -669,3 +669,823 @@ html[data-theme="7"][data-layout]:not(#_) .lok-reader-entry-list > .lok-reader-e
         --c-taskbar-bg: linear-gradient(#2a486e, #0e1c30);
     }
 }
+
+/* ==========================================================================
+   Native detail: what Windows 7 would have drawn inside the windows.
+   Explorer list views, Control Panel pages, command bars, info tips.
+   ========================================================================== */
+
+html[data-theme="7"][data-layout]:not(#_) {
+    --w7-hover: linear-gradient(#fafbfd, #ebf3fd);
+    --w7-select-idle: linear-gradient(#f8f8f8, #e5e5e5);
+    --w7-link: #0066cc;
+    --w7-link-hover: #3399ff;
+    --w7-heading: #003399;
+    --w7-group: #1e3287;
+    --w7-pane: linear-gradient(#f2f6fb, #e4ecf6 55%, #d7e4f2);
+    --w7-pane-edge: #c9d9ea;
+    --w7-cmd-hover: linear-gradient(rgba(255, 255, 255, 0.95), rgba(240, 246, 252, 0.7) 50%, rgba(226, 236, 247, 0.7) 50%, rgba(240, 246, 252, 0.8));
+    --w7-cmd-on: linear-gradient(#d6e2f0, #e3ecf6 50%, #d2dfee 50%, #dfe9f4);
+    --w7-field-edge: #abadb3 #dbdfe6 #e3e9ef #e2e3ea;
+}
+
+/* ---------- Push buttons ---------- */
+
+/* The default button is marked by its cyan inner glow, never by bold text. */
+html[data-theme="7"][data-layout]:not(#_) :where(.retro-button[data-variant="primary"], .arena-detail-action-primary) {
+    font-weight: 400;
+}
+
+/* Push buttons are at least 75 px wide when they carry a word. */
+html[data-theme="7"][data-layout]:not(#_) :where(.system-dialog-actions, .oobe-footer) .retro-button {
+    min-width: 75px;
+}
+
+/* ---------- Fields ---------- */
+
+/* An edit box is dark along the top and pale on the other three sides. */
+html[data-theme="7"][data-layout]:not(#_) :where(.search-input, input.arena-toolbar-control, textarea.search-input, #guestbooks___challenge-answer-container input):not(:hover):not(:focus) {
+    border-color: var(--w7-field-edge);
+}
+
+/* A search box prompts in grey italics. */
+html[data-theme="7"][data-layout]:not(#_) :where(input[type="search"], .launcher-input)::placeholder {
+    font-style: italic;
+}
+
+/* ---------- Explorer command bars ---------- */
+
+/* Commands on a command bar are flat until the pointer finds them. */
+html[data-theme="7"][data-layout]:not(#_) :where(.browser-bookmark-bar, .browser-address-row > .app-control-group) .retro-button,
+html[data-theme="7"][data-layout]:not(#_) .window-toolbar button.arena-toolbar-control:not(.arena-address-group > *) {
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.browser-bookmark-bar, .browser-address-row > .app-control-group) .retro-button:hover:not(:disabled, [data-active="true"], [aria-pressed="true"]),
+html[data-theme="7"][data-layout]:not(#_) .window-toolbar button.arena-toolbar-control:not(.arena-address-group > *):hover:not(:disabled, [data-active="true"], [aria-pressed="true"]) {
+    background: var(--w7-cmd-hover);
+    border: 1px solid #bbcadb;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.browser-bookmark-bar, .browser-address-row > .app-control-group) .retro-button:active:not(:disabled),
+html[data-theme="7"][data-layout]:not(#_) .window-toolbar button.arena-toolbar-control:not(.arena-address-group > *):active:not(:disabled),
+html[data-theme="7"][data-layout]:not(#_) .window-toolbar button.arena-toolbar-control:not(.arena-address-group > *):is([data-active="true"], [aria-pressed="true"]) {
+    background: var(--w7-cmd-on);
+    border: 1px solid #8a9cb0;
+    box-shadow: inset 0 1px 2px rgba(60, 90, 130, 0.35);
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.browser-bookmark-bar, .browser-address-row > .app-control-group) .retro-button:disabled {
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+}
+
+/* ---------- Tab pages ---------- */
+
+/* The page is the control with keyboard focus; Windows draws no rectangle round a whole page. */
+html[data-theme="7"][data-layout]:not(#_) :where(.chance-layout, .calculator-root):focus-visible {
+    outline: 0;
+}
+
+/* ---------- Chance ---------- */
+
+html[data-theme="7"][data-layout]:not(#_) .chance-primary.retro-button {
+    height: 26px;
+    min-height: 26px;
+    padding-inline: 22px;
+    font-size: var(--c-font-size);
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-add.retro-button {
+    height: 26px;
+    min-height: 26px;
+}
+
+/* Quick sets are a row of push buttons; the chosen one stays down. */
+html[data-theme="7"][data-layout]:not(#_) .chance-chip {
+    min-height: 23px;
+    padding: 2px 9px;
+    color: #000000;
+    background: var(--w7-el-grad);
+    border: 1px solid #8e8f8f;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-chip:hover {
+    background: var(--w7-el-grad-h);
+    border-color: #3c7fb1;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-chip[aria-pressed="true"] {
+    color: #000000;
+    background: var(--w7-el-grad-a);
+    border-color: #6d91ab;
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), inset -1px 1px 0 rgba(0, 0, 0, 0.07);
+    font-weight: 400;
+}
+
+/* The wheel's options are a list box: no row lines, the winner selected. */
+html[data-theme="7"][data-layout]:not(#_) .chance-wheel-options {
+    padding: 1px;
+    border: 1px solid;
+    border-color: var(--w7-field-edge);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-wheel-option,
+html[data-theme="7"][data-layout]:not(#_) .chance-wheel-option + .chance-wheel-option {
+    min-height: 22px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-wheel-option:hover {
+    background: var(--w7-hover);
+    border-color: #b8d6fb;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-wheel-option[data-winner] {
+    color: #000000;
+    background: var(--w7-select);
+    border-color: #7da2ce;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+    font-weight: 400;
+}
+
+/* History is an Explorer list view: a thin column header, then rows that
+   take the rounded selection. The newest row is the selected one. */
+html[data-theme="7"][data-layout]:not(#_) .chance-history-panel {
+    background: #ffffff;
+    border-color: #d6e5f5;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-history-head {
+    height: 25px;
+    flex: 0 0 auto;
+    padding: 0 8px 0 7px;
+    background: var(--c-header-bg);
+    box-shadow: inset 0 -1px #d5d5d5;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-history-title {
+    color: #4c607a;
+    font-size: var(--c-text-body);
+}
+
+/* Clear is a task link. */
+html[data-theme="7"][data-layout]:not(#_) :where(.chance-history-clear, .chance-wheel-reset) {
+    color: var(--w7-link);
+    font-size: var(--c-text-body);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.chance-history-clear, .chance-wheel-reset):hover:not(:disabled) {
+    color: var(--w7-link-hover);
+    text-decoration: underline;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-history-clear[data-armed] {
+    color: var(--w7-link);
+    font-weight: 400;
+    text-decoration: underline;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.chance-history-summary, .chance-history-empty) {
+    padding: 6px 8px 2px;
+    color: #6d6d6d;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-history-list {
+    gap: 0;
+    padding: 2px 2px 8px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-history-entry {
+    min-height: 24px;
+    padding: 2px 6px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-history-entry:hover {
+    background: var(--w7-hover);
+    border-color: #b8d6fb;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-history-entry[data-latest] {
+    background: var(--w7-select);
+    border-color: #7da2ce;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-history-entry[data-latest]:hover {
+    background: linear-gradient(#d1e5fd, #b5d5fc);
+}
+
+/* A selection in a window that is not active goes grey. */
+html[data-theme="7"][data-layout]:not(#_) .window-surface:not([data-active]) :is(.chance-history-entry[data-latest], .chance-wheel-option[data-winner]) {
+    background: var(--w7-select-idle);
+    border-color: #d9d9d9;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-history-entry[data-latest] :is(.chance-history-total, .chance-wheel-history-result, .moon-history-name) {
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-ask-link {
+    color: var(--w7-link);
+    cursor: pointer;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-ask-link .chance-ask-link-text {
+    text-decoration: none;
+    border-bottom: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-ask-link:hover {
+    color: var(--w7-link-hover);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .chance-ask-link:hover .chance-ask-link-text {
+    text-decoration: underline;
+}
+
+/* Moon blocks group their throws by question, as Explorer groups rows: a
+   blue label with a rule running off to the right. */
+html[data-theme="7"][data-layout]:not(#_) .moon-history-question {
+    padding: 2px 0 4px;
+    border-left: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .moon-history-head {
+    align-items: center;
+    padding: 3px 6px 2px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .moon-history-outcome {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--w7-group);
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .moon-history-outcome::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 1px;
+    background: linear-gradient(to right, #c5d3e2, rgba(197, 211, 226, 0));
+}
+
+/* ---------- Config: a Control Panel page ---------- */
+
+html[data-theme="7"][data-layout]:not(#_) .config-layout {
+    grid-template-columns: 148px minmax(0, 1fr);
+    background: #ffffff;
+}
+
+/* The task pane: pale blue from top to bottom, with links, not a list box. */
+html[data-theme="7"][data-layout]:not(#_) .config-sidebar {
+    gap: 3px;
+    margin: 0;
+    padding: 14px 8px 12px 12px;
+    background: var(--w7-pane);
+    border: 0;
+    border-right: 1px solid var(--w7-pane-edge);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .config-sidebar .config-category-button,
+html[data-theme="7"][data-layout]:not(#_) .config-sidebar .config-category-button:hover:not(:disabled, [data-active="true"]),
+html[data-theme="7"][data-layout]:not(#_) .config-sidebar .config-category-button:active:not(:disabled) {
+    width: 100%;
+    height: auto;
+    min-height: 22px;
+    margin: 0;
+    padding: 1px 2px;
+    gap: 6px;
+    color: #1e395b;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .config-sidebar .config-category-button:hover:not(:disabled, [data-active="true"]) {
+    color: var(--w7-link-hover);
+    text-decoration: underline;
+}
+
+/* The page you are on is named in bold, as on a Control Panel category page. */
+html[data-theme="7"][data-layout]:not(#_) .config-sidebar .config-category-button[data-active="true"] {
+    width: 100%;
+    margin: 0;
+    color: #000000;
+    background: transparent;
+    border: 1px solid transparent;
+    font-weight: 700;
+    cursor: default;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .config-content {
+    background: #ffffff;
+}
+
+/* A Control Panel page starts at the task pane; it is not centred in the window. */
+html[data-theme="7"][data-layout]:not(#_) .config-category-content {
+    margin-inline: 0;
+    padding: 14px 20px 12px;
+}
+
+/* A group is a heading with a rule running off to the right, not a frame. */
+html[data-theme="7"][data-layout]:not(#_) .config-section {
+    margin: 0 0 20px;
+    padding-top: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .config-section-title {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    color: var(--w7-heading);
+    background: transparent;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .config-section-title::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 1px;
+    margin-left: 3px;
+    background: linear-gradient(to right, #c5d3e2, rgba(197, 211, 226, 0));
+}
+
+html[data-theme="7"][data-layout]:not(#_) .config-section-body {
+    padding: 10px 0 0;
+}
+
+/* Properties read as label and value on one line, as on the System page. */
+html[data-theme="7"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) > div {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 3px 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) dt {
+    flex: 0 0 128px;
+    color: #000000;
+    font-size: var(--c-text-body);
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) dt::after {
+    content: ":";
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) dd {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .config-request-list {
+    gap: 2px 12px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .config-request-list span {
+    padding: 0;
+    color: #6d6d6d;
+    background: transparent;
+    border: 0;
+    font-size: var(--c-text-small);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .config-help-text {
+    color: #6d6d6d;
+}
+
+/* Themes, wallpapers and cats are picked from an icon view: the item under
+   the pointer and the chosen item take Explorer's rounded highlight. */
+html[data-theme="7"][data-layout]:not(#_) :where(.theme-picker-option, .config-wallpaper-option, .config-oneko-option),
+html[data-theme="7"][data-layout]:not(#_) :where(.theme-picker-option, .config-wallpaper-option, .config-oneko-option):active:not(:disabled) {
+    color: #000000;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.theme-picker-option, .config-wallpaper-option, .config-oneko-option):hover:not(:disabled, [data-active="true"], [aria-pressed="true"]) {
+    background: var(--w7-hover);
+    border: 1px solid #b8d6fb;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.theme-picker-option, .config-wallpaper-option, .config-oneko-option):is([data-active="true"], [aria-pressed="true"]) {
+    color: #000000;
+    background: var(--w7-select);
+    border: 1px solid #7da2ce;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .theme-picker-label {
+    justify-content: center;
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .theme-picker-label > * {
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :where(.theme-swatch, .config-wallpaper-option > span) {
+    border: 1px solid #8e8f8f;
+    border-radius: 0;
+    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .config-wallpaper-option {
+    padding: 5px;
+}
+
+/* ---------- Notepad, Clock, Media: list views ---------- */
+
+html[data-theme="7"][data-layout]:not(#_) .notepad-sidebar {
+    background: #ffffff;
+    border-right: 1px solid #d6e5f5;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .notepad-list {
+    gap: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .notepad-list-item {
+    padding: 4px 6px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .notepad-list-item:hover {
+    background: var(--w7-hover);
+    border-color: #b8d6fb;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .notepad-list-item[data-active] {
+    background: var(--w7-select);
+    border-color: #7da2ce;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .window-surface:not([data-active]) .notepad-list-item[data-active] {
+    background: var(--w7-select-idle);
+    border-color: #d9d9d9;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .notepad-list-title {
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .notepad-list-meta {
+    color: #6d6d6d;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-local {
+    background: linear-gradient(#f5f8fc, #e8edf5);
+    border-color: #d6dbe5;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-list {
+    padding: 2px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-row {
+    min-height: 26px;
+    padding: 0 4px 0 8px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    transition: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-row:is(:hover, :focus-within) {
+    background: var(--w7-hover);
+    border-color: #b8d6fb;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-row-remove {
+    width: 21px;
+    height: 21px;
+    border-radius: 3px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-row-remove:hover {
+    background: var(--w7-el-grad-h);
+    border-color: #3c7fb1;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .media-player-track {
+    border: 1px solid transparent;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .media-player-track:hover {
+    border-color: #b8d6fb;
+}
+
+/* A selected row carries the highlight alone; the dotted rectangle is for the keyboard. */
+html[data-theme="7"][data-layout]:not(#_) .media-player-track[data-selected] {
+    border-color: #7da2ce;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+    outline: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .media-player-track[data-selected]:focus-visible {
+    outline: 1px dotted #000000;
+    outline-offset: -3px;
+}
+
+/* ---------- Are.na: Explorer details view ---------- */
+
+/* Details view has no grid lines; a row is one rounded highlight. */
+html[data-theme="7"][data-layout]:not(#_) .arena-file-table td {
+    border-color: transparent;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .arena-file-table th {
+    color: #4c607a;
+}
+
+/* ---------- Menus, launcher, calendar ---------- */
+
+/* A combo box list is a plain white list with the solid highlight. */
+html[data-theme="7"][data-layout]:not(#_) .menu-surface.select-list {
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #828790;
+    box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .select-list .menu-item-button {
+    min-height: 19px;
+    padding-top: 1px;
+    padding-bottom: 1px;
+    border: 0;
+    border-radius: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .select-list .menu-item-button:is(:hover:not(:where([data-follow-pointer] *)), [data-highlighted]):not(:disabled, [aria-disabled="true"]) {
+    color: #ffffff;
+    background: #3399ff;
+    border: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .select-list-group {
+    color: #000000;
+    font-weight: 700;
+}
+
+/* The launcher is the Start menu's search: a white results list with blue
+   group labels, the search box under a pale band. */
+html[data-theme="7"][data-layout]:not(#_) .launcher-panel {
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.7);
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) inset, 3px 3px 12px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .launcher-field {
+    background: linear-gradient(#f5f8fc, #e3eaf4);
+    border-bottom: 1px solid #c5d3e2;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .launcher-group-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--w7-group);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .launcher-group-title::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 1px;
+    background: linear-gradient(to right, #c5d3e2, rgba(197, 211, 226, 0));
+}
+
+/* The clock flyout: a white sheet, today in a blue frame. */
+html[data-theme="7"][data-layout]:not(#_) .calendar-panel {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.7);
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) inset, 3px 3px 12px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calendar-panel .font-bold {
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calendar-panel .bg-accent {
+    color: #000000;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: inset 0 0 0 1px var(--w7-link);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calendar-panel a {
+    color: var(--w7-link);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calendar-panel a:hover {
+    color: var(--w7-link-hover);
+    text-decoration: underline;
+}
+
+/* ---------- Info tips and balloons ---------- */
+
+/* The Shelf's hover card is an info tip: pale gradient, grey rounded edge, soft shadow. */
+html[data-theme="7"][data-layout]:not(#_) .menu-surface[data-side][data-state]:not(.context-menu, .menu-submenu, .select-list) {
+    padding: 8px 10px;
+    color: #575757;
+    background: linear-gradient(#ffffff, #e4e5f0);
+    border: 1px solid #767676;
+    border-radius: 3px;
+    box-shadow: 5px 5px 3px -3px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .menu-surface[data-side][data-state]:not(.context-menu, .menu-submenu, .select-list) h4 {
+    color: #000000;
+    font-weight: 400;
+}
+
+/* A toast is a notification balloon. */
+html[data-theme="7"][data-layout]:not(#_) [data-sonner-toast] {
+    color: #575757 !important;
+    background: linear-gradient(#ffffff, #e4e5f0) !important;
+    border: 1px solid #767676 !important;
+    border-radius: 7px !important;
+    box-shadow: 5px 5px 3px -3px rgba(0, 0, 0, 0.4) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) [data-sonner-toast] [data-title] {
+    color: var(--w7-heading);
+    font-weight: 400;
+}
+
+/* ---------- Dialogs and setup ---------- */
+
+/* A task dialog: white sheet with a blue main instruction, grey command area. */
+html[data-theme="7"][data-layout]:not(#_) .system-dialog-body {
+    background: #ffffff;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .system-dialog-body :where(h1, h2, h3, strong:first-child) {
+    color: var(--w7-heading);
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .system-dialog-actions {
+    padding: 10px 12px;
+    background: #f0f0f0;
+    border-top: 1px solid #dfdfdf;
+}
+
+/* Setup is a wizard: steps in the task pane, a white page, commands on grey. */
+html[data-theme="7"][data-layout]:not(#_) .oobe-steps {
+    background: var(--w7-pane);
+    border-right: 1px solid var(--w7-pane-edge);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .oobe-content {
+    background: #ffffff;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .oobe-page h1 {
+    color: var(--w7-heading);
+    font-size: 16px;
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .oobe-footer {
+    background: #f0f0f0;
+    border-top: 1px solid #dfdfdf;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .oobe-step[data-active="true"] {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- Web: Explorer's travel buttons ---------- */
+
+/* Back and Forward are the two blue orbs at the head of the address row. */
+html[data-theme="7"][data-layout]:not(#_) .browser-address-row > .app-control-group > .retro-button:nth-child(-n + 2),
+html[data-theme="7"][data-layout]:not(#_) .browser-address-row > .app-control-group > .retro-button:nth-child(-n + 2):hover:not(:disabled),
+html[data-theme="7"][data-layout]:not(#_) .browser-address-row > .app-control-group > .retro-button:nth-child(-n + 2):active:not(:disabled) {
+    width: 25px;
+    height: 25px;
+    min-height: 25px;
+    padding: 0;
+    color: #ffffff;
+    background:
+        radial-gradient(ellipse 80% 55% at 50% 12%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%),
+        radial-gradient(circle at 50% 105%, #7fd4ff 0 18%, rgba(127, 212, 255, 0) 60%),
+        linear-gradient(#4a8fdc, #1a57ae 55%, #1c4f9c);
+    border: 1px solid #16376e;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .browser-address-row > .app-control-group > .retro-button:nth-child(-n + 2):hover:not(:disabled) {
+    background:
+        radial-gradient(ellipse 80% 55% at 50% 12%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 70%),
+        radial-gradient(circle at 50% 105%, #b5ecff 0 26%, rgba(127, 212, 255, 0) 70%),
+        linear-gradient(#5ea6ee, #2069c8 55%, #2462b8);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .browser-address-row > .app-control-group > .retro-button:nth-child(-n + 2):active:not(:disabled) {
+    background:
+        radial-gradient(circle at 50% 105%, #7fd4ff 0 18%, rgba(127, 212, 255, 0) 60%),
+        linear-gradient(#2f6fbd, #12448f 55%, #163f80);
+}
+
+/* With nowhere to go the orb is drained of its blue. */
+html[data-theme="7"][data-layout]:not(#_) .browser-address-row > .app-control-group > .retro-button:nth-child(-n + 2):disabled {
+    width: 25px;
+    height: 25px;
+    min-height: 25px;
+    padding: 0;
+    color: rgba(255, 255, 255, 0.9);
+    background:
+        radial-gradient(ellipse 80% 55% at 50% 12%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(#c3cfdf, #a3b3c9 55%, #a9b8cc);
+    border: 1px solid #8494ab;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+    opacity: 1;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .browser-address-row > .app-control-group > .retro-button:nth-child(-n + 2) svg {
+    opacity: 1;
+    stroke-width: 3;
+}
+
+/* ---------- Calculator ---------- */
+
+/* Windows 7's Calculator: a pale blue body and a display sunk into it. */
+html[data-theme="7"][data-layout]:not(#_) .calculator-panel {
+    background: linear-gradient(#e9f0f8, #d9e4f1);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-display {
+    margin: 10px 10px 2px;
+    padding: 4px 8px 6px;
+    background: linear-gradient(#dfe7f1, #f4f8fc 45%, #ffffff);
+    border: 1px solid #8797aa;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 2px rgba(60, 80, 110, 0.25), 0 1px rgba(255, 255, 255, 0.8);
+    font-family: var(--font-ui);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-backspace {
+    border-radius: 3px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-backspace:hover {
+    background: var(--w7-el-grad-h);
+    border-color: #3c7fb1;
+}
+
+/* An item's name in an icon view is plain text; only the highlight marks it. */
+html[data-theme="7"][data-layout]:not(#_) .arena-file-card .arena-file-item-title {
+    font-weight: 400;
+}
+
+/* Photo Viewer shows a picture on its pale blue-white canvas. */
+html[data-theme="7"][data-layout]:not(#_) .image-viewer-stage {
+    background: #eef3fa;
+}
