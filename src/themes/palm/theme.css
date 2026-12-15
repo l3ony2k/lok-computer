@@ -33,29 +33,42 @@ html[data-theme="palm"][data-layout]:not(#_) {
     --palm-ink: #000000;
     --palm-paper: #e4ebdc;
 
+    /* Pixel art for the controls. Rounded frames are drawn as border images,
+       so a corner is whole pixels and never an antialiased grey. */
+    --palm-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h7v1H3zM1 1h2v1H1zM10 1h2v1H10zM1 2h1v1H1zM11 2h1v1H11zM0 3h1v1H0zM12 3h1v1H12zM0 4h1v1H0zM12 4h1v1H12zM0 5h1v1H0zM12 5h1v1H12zM0 6h1v1H0zM12 6h1v1H12zM0 7h1v1H0zM12 7h1v1H12zM0 8h1v1H0zM12 8h1v1H12zM0 9h1v1H0zM12 9h1v1H12zM1 10h1v1H1zM11 10h1v1H11zM1 11h2v1H1zM10 11h2v1H10zM3 12h7v1H3z' fill='%23000'/%3E%3C/svg%3E");
+    --palm-frame-bold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h7v1H3zM1 1h11v1H1zM1 2h3v1H1zM9 2h3v1H9zM0 3h3v1H0zM10 3h3v1H10zM0 4h2v1H0zM11 4h2v1H11zM0 5h2v1H0zM11 5h2v1H11zM0 6h2v1H0zM11 6h2v1H11zM0 7h2v1H0zM11 7h2v1H11zM0 8h2v1H0zM11 8h2v1H11zM0 9h3v1H0zM10 9h3v1H10zM1 10h3v1H1zM9 10h3v1H9zM1 11h11v1H1zM3 12h7v1H3z' fill='%23000'/%3E%3C/svg%3E");
+    --palm-frame-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13' width='13' height='13' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h7v1H3zM1 1h11v1H1zM1 2h11v1H1zM0 3h13v1H0zM0 4h13v1H0zM0 5h13v1H0zM0 6h13v1H0zM0 7h13v1H0zM0 8h13v1H0zM0 9h13v1H0zM1 10h11v1H1zM1 11h11v1H1zM3 12h7v1H3z' fill='%23000'/%3E%3C/svg%3E");
+    --palm-frame-dotted: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1H3zM5 0h1v1H5zM7 0h1v1H7zM2 1h1v1H2zM10 1h1v1H10zM1 2h1v1H1zM0 3h1v1H0zM11 4h1v1H11zM0 5h1v1H0zM11 6h1v1H11zM0 7h1v1H0zM11 8h1v1H11zM10 9h1v1H10zM1 10h1v1H1zM9 10h1v1H9zM4 11h1v1H4zM6 11h1v1H6zM8 11h1v1H8z' fill='%23000'/%3E%3C/svg%3E");
+    --palm-tab-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1H0zM0 1h1v1H0z' fill='%23e4ebdc'/%3E%3C/svg%3E");
+    --palm-tab-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1H0zM1 1h1v1H1z' fill='%23e4ebdc'/%3E%3C/svg%3E");
+    --palm-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 15h1v1H0z' fill='%23000'/%3E%3C/svg%3E");
+    --palm-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='1' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0z' fill='%23000'/%3E%3C/svg%3E");
+    --palm-dots-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='2' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0z' fill='%23000'/%3E%3C/svg%3E");
+    --palm-dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1H0zM1 1h1v1H1z' fill='%23000'/%3E%3C/svg%3E");
+
     /* lok tokens */
     --font-ui: "Pixelated MS Sans Serif", "MS Sans Serif", Tahoma, Arial, sans-serif;
     --font-code: "Courier New", ui-monospace, monospace;
     --retro-window: 96 15% 77%;
     --retro-window-titlebar: 0 0% 0%;
-    --background: 96 15% 77%;
+    --background: 88 27% 89%;
     --foreground: 0 0% 0%;
-    --card: 96 25% 89%;
+    --card: 88 27% 89%;
     --card-foreground: 0 0% 0%;
-    --popover: 96 15% 77%;
+    --popover: 88 27% 89%;
     --popover-foreground: 0 0% 0%;
     --primary: 0 0% 0%;
-    --primary-foreground: 96 15% 77%;
+    --primary-foreground: 88 27% 89%;
     --secondary: 96 15% 77%;
     --secondary-foreground: 0 0% 0%;
-    --muted: 96 11% 67%;
-    --muted-foreground: 0 0% 25%;
+    --muted: 88 27% 89%;
+    --muted-foreground: 0 0% 0%;
     --accent: 0 0% 0%;
-    --accent-foreground: 96 15% 77%;
+    --accent-foreground: 88 27% 89%;
     --border: 0 0% 0%;
     --input: 0 0% 0%;
     --ring: 0 0% 0%;
-    --header-bg: var(--palm-lcd);
+    --header-bg: var(--palm-paper);
     --header-border: #000000;
     --internal-border: #000000;
     --internal-border-hover: #000000;
@@ -63,23 +76,23 @@ html[data-theme="palm"][data-layout]:not(#_) {
     --scrollbar-thumb-hover: #000000;
     --block-bg: var(--palm-paper);
     --block-border: #000000;
-    --button-bg: var(--palm-lcd);
-    --button-hover: var(--palm-lcd-dark);
+    --button-bg: transparent;
+    --button-hover: transparent;
     --text-color: #000000;
     --link-color: #000000;
     --detail-bg: var(--palm-paper);
     --detail-border: #000000;
-    --detail-header-bg: var(--palm-lcd);
-    --detail-meta-bg: var(--palm-lcd);
+    --detail-header-bg: var(--palm-paper);
+    --detail-meta-bg: var(--palm-paper);
     --icon-color: #000000;
     --focus-color: #000000;
     --vis-public-color: #000000;
     --vis-private-color: #000000;
-    --loading-bg: var(--palm-lcd);
+    --loading-bg: var(--palm-paper);
     --loading-bar: #000000;
     --log-bg: var(--palm-paper);
     --log-text: #000000;
-    --log-muted: #3a4236;
+    --log-muted: #000000;
     --log-error: #000000;
     --log-warn: #000000;
     --log-info: #000000;
@@ -90,7 +103,7 @@ html[data-theme="palm"][data-layout]:not(#_) {
     --log-prefix-session: #000000;
     --log-prefix-registry: #000000;
     --selection-bg: #000000;
-    --selection-fg: var(--palm-lcd);
+    --selection-fg: var(--palm-paper);
     --desktop-bg: var(--palm-lcd);
     --desktop-pattern: none;
     --desktop-label-color: #000000;
@@ -98,11 +111,11 @@ html[data-theme="palm"][data-layout]:not(#_) {
     --desktop-icon-drop-shadow: transparent;
     --taskbar-height: 44px;
     --media-stage-bg: #000000;
-    --media-stage-fg: var(--palm-lcd);
+    --media-stage-fg: var(--palm-paper);
     --media-accent: #000000;
 
     /* Component tokens */
-    --c-face: var(--palm-lcd);
+    --c-face: var(--palm-paper);
     --c-font-size: 11px;
     --c-text-heading: 22px;
     --c-title-font: var(--font-ui);
@@ -114,54 +127,56 @@ html[data-theme="palm"][data-layout]:not(#_) {
     --c-control-height: 24px;
 
     --c-btn-fg: #000000;
-    --c-btn-bg: var(--palm-lcd);
+    /* Buttons are transparent: the frame (and, pressed, the black fill) is the border image. */
+    --c-btn-bg: transparent;
     --c-btn-border: 1px solid #000000;
     --c-btn-radius: 0;
     --c-btn-shadow: none;
-    --c-btn-bg-hover: var(--palm-lcd-dark);
+    --c-btn-bg-hover: transparent;
     --c-btn-border-hover: 1px solid #000000;
     --c-btn-shadow-hover: none;
-    --c-btn-bg-active: #000000;
+    --c-btn-bg-active: transparent;
     --c-btn-border-active: 1px solid #000000;
     --c-btn-shadow-active: none;
-    --c-btn-bg-on: #000000;
-    --c-btn-fg-on: var(--palm-lcd);
+    --c-btn-bg-on: transparent;
+    --c-btn-fg-on: var(--palm-paper);
     --c-btn-border-on: 1px solid #000000;
     --c-btn-shadow-on: none;
-    --c-btn-shadow-default: 0 0 0 1px #000000;
-    --c-btn-fg-disabled: #6b756a;
+    --c-btn-shadow-default: none;
+    --c-btn-fg-disabled: #000000;
     --c-btn-text-shadow-disabled: none;
     --c-joined-gap: 3px;
     --c-toast-width: 320px;
     --c-toast-title-weight: 700;
 
     --c-field-fg: #000000;
-    --c-field-bg: var(--palm-paper);
+    --c-field-bg: transparent;
     --c-field-border: 0;
     --c-field-radius: 0;
-    --c-field-shadow: inset 0 -1px 0 #000000;
+    --c-field-shadow: none;
     --c-field-height: 24px;
-    --c-field-bg-disabled: var(--palm-lcd);
+    --c-field-bg-disabled: transparent;
     --c-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E");
-    --c-select-arrow-position: right 6px center;
+    --c-select-arrow-position: left 2px center;
+    --c-select-padding: 4px;
     --c-select-arrow-size: 7px 4px;
-    --c-readout-bg: var(--palm-paper);
-    --c-readout-border: 1px solid #000000;
+    --c-readout-bg: transparent;
+    --c-readout-border: 0;
     --c-readout-shadow: none;
 
-    --c-check-bg: var(--palm-paper);
+    --c-check-bg: transparent;
     --c-check-border: 1px solid #000000;
     --c-check-shadow: none;
-    --c-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 3h1v1H0zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM4 3h1v1H4zM5 2h1v1H5zM6 1h1v1H6z' fill='%23000'/%3E%3C/svg%3E");
+    --c-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 7' width='9' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M7 0h2v1H7zM6 1h2v1H6zM0 2h1v1H0zM5 2h2v1H5zM0 3h2v1H0zM4 3h2v1H4zM1 4h4v1H1zM2 5h2v1H2z' fill='%23000'/%3E%3C/svg%3E");
     --c-radio-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Ccircle cx='3' cy='3' r='3' fill='%23000'/%3E%3C/svg%3E");
     --c-track-bg: #000000;
     --c-track-height: 2px;
     --c-track-shadow: none;
-    --c-thumb-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 14' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11v14H0z' fill='%23c5cfbd' stroke='%23000'/%3E%3C/svg%3E");
+    --c-thumb-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 14' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h9v1h1v12h-1v1H1v-1H0V1h1z' fill='%23000'/%3E%3Cpath d='M1 1h9v12H1z' fill='%23e4ebdc'/%3E%3Cpath d='M3 4h5v1H3zM3 6h5v1H3zM3 8h5v1H3z' fill='%23000'/%3E%3C/svg%3E");
     --c-thumb-width: 11px;
     --c-thumb-height: 14px;
 
-    --c-window-bg: var(--palm-lcd);
+    --c-window-bg: var(--palm-paper);
     --c-window-border: 0;
     --c-window-radius: 0;
     --c-window-padding: 0;
@@ -178,15 +193,15 @@ html[data-theme="palm"][data-layout]:not(#_) {
     --c-title-bg-inactive: #000000;
     --c-controls-gap: 0;
 
-    --c-menu-bg: var(--palm-lcd);
-    --c-menu-border: 2px solid #000000;
+    --c-menu-bg: var(--palm-paper);
+    --c-menu-border: 1px solid #000000;
     --c-menu-radius: 0;
-    --c-menu-padding: 2px;
-    --c-menu-shadow: 2px 2px 0 #000000;
-    --c-menu-divider: 1px solid #000000;
+    --c-menu-padding: 1px;
+    --c-menu-shadow: 1px 1px 0 #000000, 2px 2px 0 #000000;
+    --c-menu-divider: 1px dotted #000000;
     --c-menu-divider-light: 0;
     --c-hl-bg: #000000;
-    --c-hl-fg: var(--palm-lcd);
+    --c-hl-fg: var(--palm-paper);
     --c-hl-border: 1px solid #000000;
     --c-hl-radius: 0;
     --c-hover-bg: transparent;
@@ -203,13 +218,13 @@ html[data-theme="palm"][data-layout]:not(#_) {
     --c-menubar-hl-fg: #000000;
     --c-menubar-active-weight: 700;
 
-    --c-toolbar-bg: var(--palm-lcd);
-    --c-toolbar-border: 1px solid #000000;
+    --c-toolbar-bg: var(--palm-paper);
+    --c-toolbar-border: 1px dotted #000000;
     --c-toolbar-shadow: none;
-    --c-status-bg: var(--palm-lcd);
-    --c-status-shadow: inset 0 1px #000000;
-    --c-status-padding: 2px 6px;
-    --c-tab-bg: var(--palm-lcd);
+    --c-status-bg: var(--palm-paper);
+    --c-status-shadow: none;
+    --c-status-padding: 0;
+    --c-tab-bg: transparent;
     --c-tab-bg-on: var(--palm-paper);
     --c-tab-border: 1px solid #000000;
     --c-tab-border-top-on: 1px solid #000000;
@@ -218,13 +233,13 @@ html[data-theme="palm"][data-layout]:not(#_) {
     --c-tab-shadow-on: none;
     --c-tab-panel-border: 1px solid #000000;
     --c-tab-panel-shadow: none;
-    --c-group-border: 1px solid #000000;
+    --c-group-border: 0;
     --c-group-shadow: none;
-    --c-list-bg: var(--palm-paper);
-    --c-list-shadow: inset 0 0 0 1px #000000;
-    --c-header-height: 22px;
-    --c-header-bg: var(--palm-lcd);
-    --c-header-border: 1px solid #000000;
+    --c-list-bg: transparent;
+    --c-list-shadow: none;
+    --c-header-height: 20px;
+    --c-header-bg: transparent;
+    --c-header-border: 0;
     --c-header-shadow: none;
     --c-header-shadow-active: none;
     --c-splitter-border: #000000;
@@ -247,7 +262,7 @@ html[data-theme="palm"][data-layout]:not(#_) {
     --c-task-weight-on: 700;
 
     --c-scrollbar-thumb: #000000;
-    --c-scrollbar-track: var(--palm-lcd);
+    --c-scrollbar-track: var(--palm-paper);
     --c-desktop-label-shadow: none;
     --c-desktop-label-selected-bg: #000000;
     --c-desktop-label-selected-border: 0;
@@ -301,39 +316,204 @@ html[data-theme="palm"][data-layout]:not(#_) .window-surface {
     box-shadow: none;
 }
 
+/* The form title: a black tab with rounded top corners at the top left, and a
+   two-pixel line under it across the whole form. The app icon (the window
+   menu) sits in the tab before the name. */
 html[data-theme="palm"][data-layout]:not(#_) .window-titlebar {
-    gap: 6px;
+    height: 25px;
+    min-height: 25px;
+    align-items: flex-end;
+    gap: 0;
+    padding: 0 4px 0 0;
+    color: var(--palm-paper);
+    background: var(--palm-paper);
+    border-bottom: 2px solid #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .window-menu-button,
+html[data-theme="palm"][data-layout]:not(#_) .window-menu-button:hover,
+html[data-theme="palm"][data-layout]:not(#_) .window-menu-button[aria-expanded="true"] {
+    width: 24px;
+    height: 20px;
+    padding: 0 3px 0 5px;
+    background: #000000 var(--palm-tab-tl) left top no-repeat;
 }
 
 html[data-theme="palm"][data-layout]:not(#_) .window-title {
+    flex: 0 1 auto;
+    height: 20px;
+    padding: 0 8px 0 1px;
+    line-height: 20px;
     letter-spacing: 0;
+    background: #000000 var(--palm-tab-tr) right top no-repeat;
 }
 
-/* The tab bar handles switching; only Close stays on the strip, as a white × on black. */
+html[data-theme="palm"][data-layout]:not(#_) .window-controls {
+    align-self: flex-end;
+    margin-left: auto;
+    padding-bottom: 2px;
+}
+
+/* The tab bar handles switching; only Close stays, as a small Palm button. */
 html[data-theme="palm"][data-layout]:not(#_) .window-control:not([data-window-control="close"]) {
     display: none;
 }
 
 html[data-theme="palm"][data-layout]:not(#_) .window-control[data-window-control="close"],
 html[data-theme="palm"][data-layout]:not(#_) .window-control[data-window-control="close"]:hover:not(:disabled) {
-    width: 20px;
-    height: 20px;
-    min-height: 20px;
-    color: var(--palm-lcd);
+    width: 21px;
+    height: 17px;
+    min-height: 17px;
+    color: #000000;
     background: transparent;
-    border: 1px solid var(--palm-lcd);
-    border-radius: 0;
-    box-shadow: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .window-control[data-window-control="close"]:active:not(:disabled) {
+    color: var(--palm-paper);
 }
 
 html[data-theme="palm"][data-layout]:not(#_) .window-control[data-window-control="close"] > svg {
     display: block;
-    width: 12px;
-    height: 12px;
+    width: 9px;
+    height: 9px;
 }
 
 html[data-theme="palm"][data-layout]:not(#_) .window-snap-preview {
     display: none;
+}
+
+/* ---------- Buttons ---------- */
+
+/* A Palm button is a rounded outline on the form that inverts under the pen;
+   the default button has a bold frame. */
+html[data-theme="palm"][data-layout]:not(#_) :is(
+    .retro-button,
+    button.arena-toolbar-control,
+    .arena-detail-action,
+    .oobe-oneko-options button,
+    .config-oneko-option,
+    .theme-picker-option,
+    .palm-tab,
+    .chance-history-clear,
+    .chance-wheel-reset
+) {
+    border-image: var(--palm-frame) 5 fill / 5px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.retro-button[data-variant="primary"], .arena-detail-action-primary) {
+    border-image-source: var(--palm-frame-bold);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(
+    .retro-button,
+    button.arena-toolbar-control,
+    .arena-detail-action,
+    .oobe-oneko-options button,
+    .config-oneko-option,
+    .theme-picker-option,
+    .palm-tab,
+    .chance-history-clear,
+    .chance-wheel-reset
+):active:not(:disabled),
+html[data-theme="palm"][data-layout]:not(#_) :is(
+    .retro-button,
+    button.arena-toolbar-control,
+    .oobe-oneko-options button,
+    .config-oneko-option,
+    .theme-picker-option
+):is([data-active="true"], [aria-pressed="true"]) {
+    color: var(--palm-paper);
+    border-image-source: var(--palm-frame-on);
+}
+
+/* Unusable controls are drawn through a 50% dither, the one-bit grey. */
+html[data-theme="palm"][data-layout]:not(#_) :is(.retro-button, button.arena-toolbar-control, .oobe-segmented button, .menu-item-button, .chance-wheel-reset):disabled {
+    opacity: 1;
+    -webkit-mask-image: var(--palm-dither);
+    mask-image: var(--palm-dither);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.retro-button, button.arena-toolbar-control):disabled svg {
+    opacity: 1;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) [data-sonner-toast] [data-button] {
+    border-image: var(--palm-frame) 5 fill / 5px !important;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) [data-sonner-toast] [data-button]:active {
+    color: var(--palm-paper) !important;
+    border-image-source: var(--palm-frame-on) !important;
+}
+
+/* Push buttons: square cells that share their borders, the chosen one inverted.
+   Palm OS has no tabs; a choice of views is a row of push buttons too. */
+html[data-theme="palm"][data-layout]:not(#_) :is(.app-segmented, .oobe-segmented, .app-tab-row, .arena-file-size-group, .arena-file-view-group) > button,
+html[data-theme="palm"][data-layout]:not(#_) :is(.app-segmented, .oobe-segmented, .app-tab-row, .arena-file-size-group, .arena-file-view-group) > button:hover:not(:disabled, [data-active="true"]) {
+    color: #000000;
+    background: transparent;
+    border: 1px solid #000000;
+    border-image: none;
+    box-shadow: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.app-segmented, .oobe-segmented, .app-tab-row, .arena-file-size-group, .arena-file-view-group) > button + button {
+    margin-left: -1px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.app-segmented, .oobe-segmented, .app-tab-row, .arena-file-size-group, .arena-file-view-group) > button:active:not(:disabled),
+html[data-theme="palm"][data-layout]:not(#_) :is(.app-segmented, .oobe-segmented, .app-tab-row, .arena-file-size-group, .arena-file-view-group) > button:is([data-active="true"], [aria-pressed="true"], [aria-checked="true"]) {
+    color: var(--palm-paper);
+    background: #000000;
+    border: 1px solid #000000;
+    border-image: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .window-toolbar:has(> .app-tab-bar) {
+    border-bottom: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .window-toolbar > .app-tab-bar {
+    gap: 0;
+    padding: 6px 6px 7px;
+    background: var(--palm-dots) left bottom repeat-x;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .app-tab-row + .app-tab-row {
+    margin-top: -1px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .app-tab-bar .app-tab-row > .retro-button,
+html[data-theme="palm"][data-layout]:not(#_) .app-tab-bar .app-tab-row > .retro-button[data-active="true"] {
+    z-index: auto;
+    height: 20px;
+    min-height: 20px;
+    margin: 0 -1px 0 0;
+    padding: 0 6px;
+}
+
+/* ---------- Fields ---------- */
+
+/* A text field is a dotted line to write on, not a box. */
+html[data-theme="palm"][data-layout]:not(#_) :is(
+    .search-input,
+    input.arena-toolbar-control,
+    #guestbooks___challenge-answer-container input
+):not(textarea, select) {
+    padding-right: 2px;
+    padding-left: 2px;
+    background-image: var(--palm-dots);
+    background-repeat: repeat-x;
+    background-position: left bottom 3px;
+}
+
+/* A pop-up trigger: the small triangle, then the current choice. */
+html[data-theme="palm"][data-layout][data-chrome]:not(#_) select {
+    width: auto;
+    padding-left: 13px;
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
 }
 
 /* ---------- Bars ---------- */
@@ -351,15 +531,15 @@ html[data-theme="palm"][data-layout]:not(#_) .palm-bar-title {
 html[data-theme="palm"][data-layout]:not(#_) .palm-tabbar {
     height: calc(var(--taskbar-height) + var(--safe-bottom));
     min-height: calc(var(--taskbar-height) + var(--safe-bottom));
-    gap: 2px;
-    padding: 3px 3px calc(3px + var(--safe-bottom));
+    gap: 3px;
+    padding: 3px 4px calc(3px + var(--safe-bottom));
     background: var(--palm-lcd);
     border-top: 1px solid #000000;
 }
 
 html[data-theme="palm"][data-layout]:not(#_) .palm-tabs {
     flex: 1 1 auto;
-    gap: 2px;
+    gap: 3px;
 }
 
 html[data-theme="palm"][data-layout]:not(#_) .palm-tab {
@@ -370,20 +550,31 @@ html[data-theme="palm"][data-layout]:not(#_) .palm-tab {
     max-width: 150px;
     padding: 0 9px;
     color: #000000;
-    background: var(--palm-lcd);
+    background: transparent;
     border: 1px solid #000000;
-    border-radius: 0;
     font-size: var(--c-font-size);
 }
 
 html[data-theme="palm"][data-layout]:not(#_) .palm-tab[data-active] {
     color: var(--palm-lcd);
-    background: #000000;
+    border-image-source: var(--palm-frame-on);
     font-weight: 700;
 }
 
-html[data-theme="palm"][data-layout]:not(#_) .palm-tab[data-active] img {
-    filter: invert(1);
+html[data-theme="palm"][data-layout]:not(#_) .palm-tab:active {
+    color: var(--palm-lcd);
+}
+
+/* Toolbars and footers are part of the form: no band, a dotted line at most. */
+html[data-theme="palm"][data-layout]:not(#_) .window-footer {
+    padding: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :where(.app-footer-row) {
+    padding: 3px 6px;
+    background-image: var(--palm-dots);
+    background-repeat: repeat-x;
+    background-position: left top;
 }
 
 /* ---------- App grid ---------- */
@@ -400,7 +591,7 @@ html[data-theme="palm"][data-layout]:not(#_) .desktop-icon-label {
     font-weight: 400;
 }
 
-/* ---------- Menus and content ---------- */
+/* ---------- Menus ---------- */
 
 html[data-theme="palm"][data-layout]:not(#_) .app-menu-panel[data-placement="top"] {
     top: calc(var(--c-menubar-height) + var(--safe-top));
@@ -408,71 +599,911 @@ html[data-theme="palm"][data-layout]:not(#_) .app-menu-panel[data-placement="top
 }
 
 html[data-theme="palm"][data-layout]:not(#_) .menu-item-button {
-    min-height: 24px;
-}
-
-html[data-theme="palm"][data-layout]:not(#_) .launcher-panel {
-    top: 8%;
-    width: calc(100% - 16px);
+    min-height: 22px;
+    border: 0;
 }
 
 html[data-theme="palm"][data-layout]:not(#_) a {
     text-decoration: underline;
 }
 
-/* Palm OS scrollbars: a solid black thumb in a track that is divided from the
-   content by one line, with pixel arrows at the ends. */
+/* ---------- Config ---------- */
+
+/* The categories are a row of push buttons under the title, as Palm picks a
+   view; the settings take the full width below. */
+html[data-theme="palm"][data-layout]:not(#_) .config-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .config-sidebar {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    padding: 6px 7px 7px 6px;
+    background: var(--palm-dots) left bottom repeat-x;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .config-sidebar .config-category-button,
+html[data-theme="palm"][data-layout]:not(#_) .config-sidebar .config-category-button:hover:not(:disabled, [data-active="true"]),
+html[data-theme="palm"][data-layout]:not(#_) .config-sidebar .config-category-button:active:not(:disabled) {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: 22px;
+    min-height: 22px;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 -1px 0 0;
+    padding: 0 2px;
+    color: #000000;
+    background: transparent;
+    border: 1px solid #000000;
+    border-image: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .config-sidebar .config-category-button:active:not(:disabled),
+html[data-theme="palm"][data-layout]:not(#_) .config-sidebar .config-category-button[data-active="true"] {
+    flex: 1 1 0;
+    width: auto;
+    margin: 0 -1px 0 0;
+    color: var(--palm-paper);
+    background: #000000;
+    border: 1px solid #000000;
+    border-image: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .config-category-button > svg {
+    flex: 0 0 auto;
+    width: 13px;
+    height: 13px;
+}
+
+@container (max-width: 350px) {
+    html[data-theme="palm"][data-layout]:not(#_) .config-category-button > svg {
+        display: none;
+    }
+}
+
+/* A group of settings: a bold heading with a dotted rule running out from it. */
+html[data-theme="palm"][data-layout]:not(#_) .config-section {
+    margin: 0 0 12px;
+    padding-top: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .config-section-title {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    background: transparent;
+    font-weight: 700;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .config-section-title::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 1px;
+    margin-left: 2px;
+    background: var(--palm-dots) left top repeat-x;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .config-section-body {
+    padding: 8px 0 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) {
+    gap: 0 12px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :where(.config-system-info, .config-stats-grid) > div {
+    padding: 3px 0 4px;
+    background: var(--palm-dots) left bottom repeat-x;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.config-system-info, .config-stats-grid) dt {
+    font-weight: 700;
+}
+
+/* ---------- Chance ---------- */
+
+/* History is a Palm list: plain rows on dotted lines, the newest one inverted. */
+html[data-theme="palm"][data-layout]:not(#_) .chance-history-panel {
+    border-top: 0;
+    border-left: 0;
+    background: var(--palm-dots) left top repeat-x;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-history-head {
+    padding: 8px 8px 4px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-history-title {
+    font-weight: 700;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.chance-history-clear, .chance-wheel-reset) {
+    height: 18px;
+    padding: 0 9px;
+    color: #000000;
+    border: 1px solid #000000;
+    text-decoration: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-history-clear[data-armed] {
+    color: var(--palm-paper);
+    border-image-source: var(--palm-frame-on);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.chance-history-summary, .chance-history-empty) {
+    padding: 0 8px 6px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-history-list {
+    gap: 0;
+    padding: 0 0 4px;
+    background: var(--palm-dots) left top repeat-x;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-history-entry {
+    min-height: 24px;
+    padding: 2px 8px;
+    border: 0;
+    background: var(--palm-dots) left bottom repeat-x;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-history-entry[data-latest] {
+    --text-color: var(--palm-paper);
+    --text-secondary: var(--palm-paper);
+    --log-muted: var(--palm-paper);
+    --detail-bg: #000000;
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+/* ---------- Scrollbars ---------- */
+
+/* A Palm scroll bar: a black car on a dithered rail, between two arrows. */
 html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
 }
 
 html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-track,
-html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-button:single-button {
-    background-color: var(--palm-lcd);
+html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-thumb {
+    background-clip: padding-box;
+    border: 0 solid transparent;
+    border-radius: 0;
 }
 
-html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-track:vertical,
-html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-button:single-button:vertical {
-    box-shadow: inset 1px 0 #000000;
-}
-
-html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-track:horizontal,
-html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-button:single-button:horizontal {
-    box-shadow: inset 0 1px #000000;
-}
-
-html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-corner {
-    background: var(--palm-lcd);
-    box-shadow: inset 1px 1px #000000;
+html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-track {
+    background-color: transparent;
+    background-image: var(--palm-dither);
 }
 
 html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-thumb {
-    background: #000000;
-    border: 0;
-    border-radius: 0;
+    background-color: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-track:vertical,
+html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-thumb:vertical {
+    border-width: 0 3px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-track:horizontal,
+html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-thumb:horizontal {
+    border-width: 3px 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-corner {
+    background: transparent;
 }
 
 html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-button:single-button {
     display: block;
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 9px;
+    background-color: transparent;
     background-repeat: no-repeat;
     background-position: center;
 }
 
+html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-button:single-button:horizontal {
+    width: 9px;
+    height: 11px;
+}
+
 html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-button:single-button:vertical:decrement {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' width='5' height='3' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h1v1h1v1H0V2h1V1h1z' fill='%23000'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z' fill='%23000'/%3E%3C/svg%3E");
 }
 
 html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-button:single-button:vertical:increment {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' width='5' height='3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h5v1H4v1H3v1H2V2H1V1H0z' fill='%23000'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z' fill='%23000'/%3E%3C/svg%3E");
 }
 
 html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-button:single-button:horizontal:decrement {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 5' width='3' height='5' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h1V1h1V0h1v5H2V4H1V3H0z' fill='%23000'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M0 3h1V2h1V1h1V0h1v7H3V6H2V5H1V4H0z' fill='%23000'/%3E%3C/svg%3E");
 }
 
 html[data-theme="palm"][data-layout]:not(#_) ::-webkit-scrollbar-button:single-button:horizontal:increment {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 5' width='3' height='5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1H2v1H1v1H0z' fill='%23000'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z' fill='%23000'/%3E%3C/svg%3E");
+}
+
+/* ---------- Text, links, focus ---------- */
+
+/* One-bit: a link is underlined ink, never a colour. */
+html[data-theme="palm"][data-layout]:not(#_) a,
+html[data-theme="palm"][data-layout]:not(#_) [class*="text-blue-"],
+html[data-theme="palm"][data-layout]:not(#_) [class*="text-red-"],
+html[data-theme="palm"][data-layout]:not(#_) [class*="text-yellow-"],
+html[data-theme="palm"][data-layout]:not(#_) .text-destructive {
+    color: #000000;
+}
+
+/* Regions that only take focus from script show no ring. */
+html[data-theme="palm"][data-layout]:not(#_) :is(div, section, main, article, aside)[tabindex="-1"]:focus-visible {
+    outline: 0;
+}
+
+/* Readouts stay in the screen face, not the code face. */
+html[data-theme="palm"][data-layout]:not(#_) :is(
+    .clock-local-time,
+    .clock-local-offset,
+    .clock-row-meta,
+    .clock-row-time,
+    .calculator-display,
+    .calculator-tape-entry,
+    .chance-history-total,
+    .chance-coin-mark,
+    .media-player-lcd,
+    .media-player-track-time
+) {
+    font-family: var(--font-ui);
+}
+
+/* A memo's ruled lines: a dotted line under every line of writing. */
+html[data-theme="palm"][data-layout]:not(#_) :is(textarea.search-input, .notepad-editor, #guestbooks___guestbook-form-container textarea) {
+    padding: 4px 4px;
+    line-height: 16px;
+    background-color: transparent;
+    background-image: var(--palm-rule);
+    background-repeat: repeat;
+    background-position: left 4px;
+    background-attachment: local;
+    border: 0;
+    box-shadow: none;
+}
+
+/* ---------- Clock ---------- */
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-local {
+    background: var(--palm-dots) left top repeat-x, var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-row,
+html[data-theme="palm"][data-layout]:not(#_) .clock-row:hover,
+html[data-theme="palm"][data-layout]:not(#_) .clock-row:focus-within {
+    min-height: 26px;
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-row-remove,
+html[data-theme="palm"][data-layout]:not(#_) .clock-row-remove:hover {
+    font-size: var(--c-font-size);
+    background: transparent;
+    border-color: transparent;
+    opacity: 1;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-row-remove:active {
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+/* ---------- Calculator ---------- */
+
+/* Palm's calculator: a framed display over big rounded keys with bold figures. */
+html[data-theme="palm"][data-layout]:not(#_) .calculator-panel {
+    background: transparent;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-display {
+    margin: 8px 8px 0;
+    padding: 4px 8px 6px;
+    background: transparent;
+    border: 1px solid #000000;
+    border-image: var(--palm-frame) 5 / 5px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-backspace,
+html[data-theme="palm"][data-layout]:not(#_) .calculator-backspace:hover {
+    color: #000000;
+    background: transparent;
+    border-color: transparent;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-keys .calculator-key {
+    font-size: var(--c-text-heading);
+    font-weight: 700;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape {
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-header {
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+    font-weight: 700;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-entry,
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-entry:hover {
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-entry:active {
+    --log-muted: var(--palm-paper);
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+/* ---------- Notepad ---------- */
+
+/* The memo list: plain rows, the open memo inverted. */
+html[data-theme="palm"][data-layout]:not(#_) .notepad-sidebar {
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .notepad-list {
+    gap: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .notepad-list-item,
+html[data-theme="palm"][data-layout]:not(#_) .notepad-list-item:hover {
+    padding: 3px 6px;
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .notepad-list-item[data-active] {
+    --log-muted: var(--palm-paper);
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .notepad-editor {
+    padding: 6px 8px;
+    background-position: left 6px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.notepad-preview, .notepad-rich) :is(pre, :not(pre) > code) {
+    background: transparent;
+    border: 1px dotted #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .notepad-preview {
+    border: 0;
+    background: var(--palm-dots) left top repeat-x;
+}
+
+/* ---------- Weather, Console, Document ---------- */
+
+/* wttr.in colours its art; the LCD has one ink. */
+html[data-theme="palm"][data-layout]:not(#_) .weather-output span {
+    color: #000000 !important;
+    background: transparent !important;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .console-command-input {
+    background: var(--palm-dots) left bottom 3px repeat-x;
+}
+
+/* ---------- Reader (Bsky, Fedi) and Guestbook ---------- */
+
+html[data-theme="palm"][data-layout]:not(#_) .lok-reader-identity-pane {
+    border: 0;
+    background: var(--c-face) var(--palm-dots) left bottom repeat-x;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .lok-reader-entry-list > .lok-reader-entry {
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+/* ---------- Media Player ---------- */
+
+html[data-theme="palm"][data-layout]:not(#_) .media-player-playlist {
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .media-player-playlist-header {
+    font-weight: 700;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .media-player-track,
+html[data-theme="palm"][data-layout]:not(#_) .media-player-track:hover {
+    min-height: 28px;
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .media-player-track[data-selected] {
+    --log-muted: var(--palm-paper);
+    background: #000000;
+    outline: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .media-player-track-remove:hover {
+    border: 0;
+}
+
+/* ---------- Are.na ---------- */
+
+/* A Palm table: no cell boxes, a bold heading on a line, dotted rules between
+   the records, the chosen record inverted. */
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table th,
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table th.arena-file-thumbnail-cell,
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table th:has(> button:hover),
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table th:has(> button[data-active="true"]) {
+    background: var(--palm-paper);
+    border: 0;
+    border-bottom: 1px solid #000000;
+    font-weight: 700;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table th button[data-active="true"] {
+    text-decoration: underline;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table td,
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table tbody tr:hover td {
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table td.arena-file-thumbnail-cell,
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table tbody tr:hover td.arena-file-thumbnail-cell {
+    background-color: var(--palm-paper);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] td,
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"]:hover td {
+    --log-muted: var(--palm-paper);
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-table tbody tr[data-selected="true"] .arena-file-list-thumbnail {
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-card {
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-grid-preview {
+    border: 1px solid #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-card-text {
+    padding: 3px 2px;
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-card[data-selected="true"] {
+    outline: 0;
+}
+
+/* ---------- Guestbook ---------- */
+
+html[data-theme="palm"][data-layout]:not(#_) .guestbook-composer-pane {
+    margin-bottom: 8px;
+    padding: 2px 4px 10px;
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+/* Entries are records in a list: name and date, the message, a dotted rule. */
+html[data-theme="palm"][data-layout]:not(#_) #guestbooks___guestbook-messages-container > div {
+    margin: 0;
+    padding: 5px 2px 6px;
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) #guestbooks___guestbook-messages-container > div p:first-child {
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) #guestbooks___guestbook-messages-container blockquote {
+    padding: 2px 0 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) #guestbooks___guestbook-messages-container > .guestbook-message-reply {
+    margin-left: 0;
+    padding-left: 18px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .guestbook-message-reply p b:first-child::after {
+    background: transparent;
+}
+
+/* ---------- Icons ---------- */
+
+/* Line icons are drawn without smoothing, as one-bit glyphs. */
+html[data-theme="palm"][data-layout]:not(#_) svg.lucide {
+    shape-rendering: crispEdges;
+}
+
+/* ---------- Chance tables ---------- */
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-chip:not([aria-pressed="true"]) {
+    background: transparent;
+}
+
+/* The die is drawn in ink on the screen: no ivory, no red pips, no cast shadow. */
+html[data-theme="palm"][data-layout]:not(#_) .chance-die[data-sides="6"] {
+    background: var(--palm-paper);
+    border-color: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-die-pips,
+html[data-theme="palm"][data-layout]:not(#_) .chance-die-pips[data-red] {
+    --pip: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-die-shadow {
+    display: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-mini-die[data-sides="6"] {
+    background: var(--palm-paper);
+    border-color: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-mini-pip[data-on],
+html[data-theme="palm"][data-layout]:not(#_) .chance-mini-pip[data-on][data-red] {
+    background: #000000;
+    border-radius: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-count-value {
+    border: 0;
+}
+
+/* The wheel's options are a list, the winner inverted. */
+html[data-theme="palm"][data-layout]:not(#_) .chance-wheel {
+    --chance-wheel-accent: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-wheel-options {
+    background: var(--palm-dots) left top repeat-x;
+    border: 0;
+    padding-top: 1px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-wheel-option,
+html[data-theme="palm"][data-layout]:not(#_) .chance-wheel-option + .chance-wheel-option {
+    min-height: 22px;
+    padding-left: 4px;
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-wheel-option[data-winner] {
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-wheel-remove {
+    height: 22px;
+    font-size: var(--c-font-size);
+    color: inherit;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .moon-history-question,
+html[data-theme="palm"][data-layout]:not(#_) .moon-history-question[data-current] {
+    padding: 2px 0 0;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .moon-history-question + .moon-history-question {
+    margin-top: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .moon-history-head {
+    padding: 0 8px 2px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .moon-history-throws {
+    gap: 0;
+}
+
+/* ---------- Dialogs, alerts, the launcher ---------- */
+
+/* A Palm dialog: a two-pixel rounded frame, and a black bar across the top
+   with the title centred in it. */
+html[data-theme="palm"][data-layout]:not(#_) :is(.oobe-window, .system-dialog) {
+    background: var(--palm-paper);
+    background-clip: padding-box;
+    border: 2px solid #000000;
+    border-image: var(--palm-frame-bold) 5 / 5px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.oobe-window, .system-dialog) > .window-titlebar {
+    height: 20px;
+    min-height: 20px;
+    align-items: center;
+    gap: 5px;
+    padding: 0 6px;
+    color: var(--palm-paper);
+    background: #000000;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.oobe-window, .system-dialog) > .window-titlebar > .flex-1 {
+    text-align: center;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-step-count {
+    color: var(--palm-paper);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .system-dialog-actions {
+    justify-content: flex-start;
+}
+
+/* The setup dialog always takes its one-column form: the handheld is a phone
+   even when the page around its frame is wide. */
+html[data-theme="palm"][data-layout]:not(#_) .oobe-overlay {
+    padding: 2px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-window {
+    height: 100%;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-steps {
+    display: flex;
+    gap: 3px;
+    padding: 4px 6px;
+    overflow-x: auto;
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.oobe-brand, .oobe-step) {
+    display: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-step[data-active="true"] {
+    display: flex;
+    width: auto;
+    min-width: max-content;
+    min-height: 20px;
+    color: #000000;
+    background: transparent;
+    border: 0;
+    font-weight: 700;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-content {
+    padding: 12px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-footer {
+    background: var(--palm-dots) left top repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :where(.oobe-summary, .oobe-page-icon) {
+    background: transparent;
+    border: 0;
+}
+
+/* A toast is a small alert. */
+html[data-theme="palm"][data-layout]:not(#_) [data-sonner-toast] {
+    background-clip: padding-box !important;
+    border: 2px solid #000000 !important;
+    border-image: var(--palm-frame-bold) 5 / 5px !important;
+}
+
+/* The launcher is Palm's Find dialog: a line to write on, then the results. */
+html[data-theme="palm"][data-layout]:not(#_) .launcher-panel {
+    top: 8%;
+    width: calc(100% - 16px);
+    padding: 0;
+    background-clip: padding-box;
+    border: 2px solid #000000;
+    border-image: var(--palm-frame-bold) 5 / 5px;
+    box-shadow: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .launcher-field {
+    margin: 0 6px;
+    background: var(--palm-dots) left bottom 5px repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .launcher-shortcut {
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .launcher-group-title {
+    font-weight: 700;
+    background: var(--palm-dots) left bottom repeat-x;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calendar-panel a {
+    text-decoration: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.launcher-field-icon, .launcher-shortcut, .launcher-item-group) {
+    opacity: 1;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-summary {
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-summary > div {
+    min-height: 24px;
+    padding: 0 2px;
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-summary dt {
+    font-weight: 700;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-live-preview {
+    background: transparent;
+    border: 1px dotted #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-crt-preview {
+    color: var(--palm-paper);
+    background: #000000;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .oobe-crt-preview > :is(span, strong, small),
+html[data-theme="palm"][data-layout]:not(#_) .oobe-crt-preview small {
+    color: var(--palm-paper);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) input[type="range"]:disabled {
+    opacity: 1;
+    -webkit-mask-image: var(--palm-dither);
+    mask-image: var(--palm-dither);
+}
+
+/* ---------- Config: theme and wallpaper pickers ---------- */
+
+html[data-theme="palm"][data-layout]:not(#_) :is(.config-wallpaper-preview, .config-wallpaper-option) {
+    background: transparent;
+    border: 1px solid #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .config-wallpaper-option[data-active="true"] {
+    box-shadow: inset 0 0 0 2px #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .config-request-list span {
+    background: transparent;
+    border: 1px dotted #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-picker-option,
+html[data-theme="palm"][data-layout]:not(#_) .chance-picker-option:hover {
+    background: transparent;
+    border-color: transparent;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-picker-option[aria-pressed="true"] {
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+/* A profile's fields are a Palm table: no box, a dotted rule under each row. */
+html[data-theme="palm"][data-layout]:not(#_) .lok-reader-identity-pane .bg-secondary\/20 {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px dotted #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .lok-reader-identity-pane .border-border\/50,
+html[data-theme="palm"][data-layout]:not(#_) .lok-reader-identity-pane .border-border\/50:last-child {
+    padding: 2px 0;
+    border-bottom: 1px dotted #000000;
+}
+
+/* The lesser bars of an answer are the one-bit grey, not a tint. */
+html[data-theme="palm"][data-layout]:not(#_) .ask-ai-meter:not([data-emphasis]) > span {
+    background: var(--palm-dither);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .ask-ai-score-level {
+    background: linear-gradient(to top, transparent calc(var(--level-probability) * 100%), var(--palm-paper) 0), var(--palm-dither);
+    border-color: #000000;
+}
+
+/* ---------- Fit and finish ---------- */
+
+/* Are.na's second toolbar row holds seven controls; on the handheld they are
+   trimmed so the view switch stays on screen. */
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-search {
+    flex: 1 1 50px;
+    width: auto;
+    min-width: 44px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-filter-button {
+    min-width: 34px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-sort-select {
+    min-width: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-size-group button,
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-direction-button {
+    width: 22px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-file-view-group button {
+    min-width: 34px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .config-theme-grid > button + button {
+    margin-left: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .arena-detail-action {
+    text-decoration: none;
+}
+
+/* A long window name never pushes the clock onto two lines. */
+html[data-theme="palm"][data-layout]:not(#_) .palm-bar .app-header-button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .menu-divider {
+    height: 1px;
+    margin: 2px 0;
+    background: var(--palm-dots) left top repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .menu-item-shortcut {
+    opacity: 1;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) select.arena-toolbar-control {
+    line-height: 22px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-root:focus-visible {
+    outline: 0;
 }
