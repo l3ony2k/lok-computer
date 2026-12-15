@@ -2120,6 +2120,21 @@ html[data-theme="glass"][data-layout]:not(#_) .ask-ai-json > summary > .lg-kit::
     content: none;
 }
 
+/* The suggested question is a kit button, a one-line capsule: in a window narrower than its
+   sentence the label ran out of both ends. It wraps and grows like the other skins' button. */
+html[data-theme="glass"][data-layout]:not(#_) .ask-ai-suggestion {
+    height: auto;
+    min-height: 32px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 8px 16px;
+    border-radius: 16px;
+    line-height: 1.35;
+    text-align: left;
+    white-space: normal;
+}
+
 /* Tags are capsules and meters are rounded tracks, as the rest of the skin is. */
 html[data-theme="glass"][data-layout]:not(#_) :where(.ask-ai-type, .ask-ai-confidence, .ask-ai-certainty, .ask-ai-tag) {
     padding-inline: 7px;

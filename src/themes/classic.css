@@ -834,7 +834,8 @@ html[data-chrome="classic"]:not(#_) .arena-file-card[data-selected="true"] .aren
     background: var(--c-hl-bg);
 }
 
-html[data-chrome="classic"]:not(#_) .arena-file-card[data-selected="true"] .arena-file-item-title {
+/* The small line under the title too: left muted it was grey on the highlight. */
+html[data-chrome="classic"]:not(#_) .arena-file-card[data-selected="true"] :is(.arena-file-item-title, .arena-file-item-meta) {
     color: inherit;
 }
 
