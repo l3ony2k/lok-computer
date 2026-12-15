@@ -2417,10 +2417,41 @@
     color-scheme: dark;
 }
 
-/* Prevent scroll chaining - stops scrollIntoView from bubbling to ancestors */
+/*
+ * Scroll chaining: a scroller at its end does not move the one around it.
+ *
+ * Since Chrome 144 `overscroll-behavior` also counts on a scroll container
+ * with nothing to scroll, and to honour it Chrome keeps a compositor layer the
+ * size of the box. Every window has two such boxes that seldom overflow (its
+ * content area and the app's own), so ten windows held about twice the
+ * texture memory they need. Where scroll timelines exist the rule therefore
+ * applies only while the box overflows: a scroll timeline is inactive on a
+ * box without overflow, and an animation on an inactive timeline does
+ * nothing. A box that does scroll contains its scrolling exactly as before.
+ *
+ * Never put another `animation` on a .window-content-area or .scrollable-area
+ * element: it would replace this one (src/lib/overscroll.test.ts checks).
+ * Glass keeps the plain rule: its kit takes a new picture of the page for as
+ * long as any animation is `running`, and these always are.
+ */
 .window-content-area,
 .scrollable-area {
     overscroll-behavior: contain;
+}
+
+@supports (animation-timeline: scroll()) {
+    html:not([data-theme="glass"]) .window-content-area,
+    html:not([data-theme="glass"]) .scrollable-area {
+        overscroll-behavior: auto;
+        animation: contain-overscroll linear both, contain-overscroll linear both;
+        animation-timeline: scroll(self block), scroll(self inline);
+    }
+}
+
+@keyframes contain-overscroll {
+    from, to {
+        overscroll-behavior: contain;
+    }
 }
 
 
@@ -2635,6 +2666,21 @@
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-inline: contain;
+}
+
+/* One strip per post: contained only while it overflows, like the scrollers above. */
+@supports (animation-timeline: scroll()) {
+    html:not([data-theme="glass"]) .lok-reader-media-strip {
+        overscroll-behavior-inline: auto;
+        animation: contain-overscroll-inline linear both;
+        animation-timeline: scroll(self inline);
+    }
+}
+
+@keyframes contain-overscroll-inline {
+    from, to {
+        overscroll-behavior-inline: contain;
+    }
 }
 
 .lok-reader-media-item {
