@@ -86,9 +86,31 @@ export const requestSystemUpdateCheck = () => {
   window.dispatchEvent(new CustomEvent("lok-computer:check-update", { detail: { manual: true } }));
 };
 
-export const rebootSystem = async (reason = "manual reboot", targetVersion = SYSTEM_VERSION) => {
+const FRESH_START_KEY = "lok.fresh-start";
+
+/**
+ * True for the one page load that follows a restart: a computer comes back up with nothing open,
+ * so the window session is not restored (settings are untouched). A panic counts as one too.
+ */
+export const STARTED_FRESH = (() => {
+  try {
+    const fresh = sessionStorage.getItem(FRESH_START_KEY) === "1";
+    sessionStorage.removeItem(FRESH_START_KEY);
+    return fresh || RETURNED_FROM_PANIC;
+  } catch {
+    return false;
+  }
+})();
+
+/**
+ * Restarts the system. The windows that were open are closed, as after any restart, unless
+ * `keepWindows` is set (an update reloads the code under the person's work and keeps it).
+ */
+export const rebootSystem = async (reason = "manual reboot", targetVersion = SYSTEM_VERSION, { keepWindows = false } = {}) => {
   try {
     sessionStorage.setItem(BOOT_REASON_KEY, reason);
+    if (keepWindows) sessionStorage.removeItem(FRESH_START_KEY);
+    else sessionStorage.setItem(FRESH_START_KEY, "1");
   } catch {
     // Storage can be unavailable in private browsing; reboot still works.
   }

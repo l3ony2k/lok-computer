@@ -72,7 +72,7 @@ App chunks remain code-split but are warmed during the boot screen (bounded: the
 
 ### Session Persistence
 
-Window state (open windows, positions, sizes) survives page reloads via IndexedDB. Windows serialize a catalog `componentType` and domain props; restoration resolves the Application directly through the catalog and recreates its lazy view.
+Window state (open windows, positions, sizes) survives page reloads via IndexedDB. Windows serialize a catalog `componentType` and domain props; restoration resolves the Application directly through the catalog and recreates its lazy view. A restart (`rebootSystem`: the system menu, the launcher, Config, the console's `reboot`, the way out of a panic) comes back with nothing open: `STARTED_FRESH` in `system.ts` skips the restore for that one load, and settings are untouched. Only the update restart passes `keepWindows`; a plain browser reload always restores.
 
 ### Storage Layer (`src/lib/storage.ts`)
 

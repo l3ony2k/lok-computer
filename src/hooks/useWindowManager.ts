@@ -6,6 +6,7 @@ import { FIRST_Z_INDEX, renumberZIndexes } from '@/lib/windowZOrder';
 import { createApplicationElement, getApplicationDefinition } from "@/config/apps";
 import { getAppState, setAppState, setAppStateOnUnload, deleteAppState } from "@/lib/storage";
 import { createDebouncedWrite, flushOnPageHide, type DebouncedWrite } from "@/lib/debouncedWrite";
+import { STARTED_FRESH } from "@/lib/system";
 
 // Storage keys
 const WINDOW_SESSION_KEY = 'windowSession';
@@ -204,6 +205,9 @@ export const useWindowManagerController = (): WindowManagerController => {
         } catch {
           // localStorage unavailable — nothing to clean up
         }
+
+        // After a restart nothing is open; the empty desktop is then saved over the old session.
+        if (STARTED_FRESH) return;
 
         const session = await getAppState<WindowSession>(WINDOW_SESSION_KEY);
         if (!mounted || !session || session.windows.length === 0) return;

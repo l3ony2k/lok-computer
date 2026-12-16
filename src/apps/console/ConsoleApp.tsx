@@ -27,6 +27,8 @@ interface LogEntry {
 interface Command {
   name: string;
   description: string;
+  /** The forms `help` lists, each with what it does; a command without any is listed by its name. */
+  usage?: Array<[synopsis: string, does: string]>;
   action: (args?: string[]) => void;
 }
 
@@ -157,23 +159,33 @@ export const ConsoleApp: React.FC = () => {
   const commands: Record<string, Command> = {
     help: {
       name: 'help',
-      description: 'Show available commands',
+      description: 'Show this list',
       action: () => {
-        console.info('Available commands:',
-          Object.entries(commands)
-            .map(([name, cmd]) => `\n${name}${cmd.name === 'apps' ? ' [list|open|close] [app]' : cmd.name === 'theme' ? ' [get|list|set|mode|toggle] [value]' : cmd.name === 'play' ? ' <url>' : ''}: ${cmd.description}`)
-            .join('')
-        );
+        const rows = Object.values(commands).flatMap((cmd) => cmd.usage ?? [[cmd.name, cmd.description] as [string, string]]);
+        const width = Math.max(...rows.map(([synopsis]) => synopsis.length)) + 3;
+        console.log([
+          `lok.computer console, version ${SYSTEM_VERSION}`,
+          'Usage: command [arguments]',
+          '',
+          ...rows.map(([synopsis, does]) => `  ${synopsis.padEnd(width)}${does}`),
+          '',
+          'Keys: Tab completes, Up and Down recall, Ctrl+C cancels, Ctrl+L clears.',
+        ].join('\n'));
       }
     },
     clear: {
       name: 'clear',
-      description: 'Clear console output',
+      description: 'Clear the screen',
       action: () => setLogs([])
     },
     apps: {
       name: 'apps',
-      description: 'Manage applications (list, open, close)',
+      description: 'List, open and close applications',
+      usage: [
+        ['apps list', 'List the applications'],
+        ['apps open <app>', 'Open an application'],
+        ['apps close <app>', 'Close an open window'],
+      ],
       action: (args?: string[]) => {
         const subCommand = args?.[0]?.toLowerCase();
         const appName = args?.slice(1).join(' ');
@@ -217,7 +229,10 @@ export const ConsoleApp: React.FC = () => {
     },
     play: {
       name: 'play',
-      description: 'Play an audio or video URL in Media',
+      description: 'Play audio or video in Media',
+      usage: [
+        ['play <url>', 'Play an audio or video address in Media'],
+      ],
       action: (args?: string[]) => {
         const url = normalizeMediaUrl(args?.join(' ') ?? '');
         if (!url) {
@@ -233,7 +248,14 @@ export const ConsoleApp: React.FC = () => {
     },
     theme: {
       name: 'theme',
-      description: 'Manage the desktop theme (get, list, set, mode, toggle)',
+      description: 'Show or change the theme',
+      usage: [
+        ['theme', 'Show the theme in use'],
+        ['theme list', 'List the themes'],
+        ['theme set <theme>', 'Switch to a theme'],
+        ['theme mode <light|dark|auto>', 'Choose light, dark or automatic'],
+        ['theme toggle', 'Switch between light and dark'],
+      ],
       action: (args?: string[]) => {
         const subCommand = args?.[0]?.toLowerCase();
         const value = args?.[1]?.toLowerCase();
@@ -282,7 +304,7 @@ export const ConsoleApp: React.FC = () => {
     },
     status: {
       name: 'status',
-      description: 'Show system status',
+      description: 'Show the system status',
       action: () => {
         console.info('System Status:', {
           time: new Date().toLocaleString(),
@@ -296,7 +318,7 @@ export const ConsoleApp: React.FC = () => {
     },
     version: {
       name: 'version',
-      description: 'Show the running system version',
+      description: 'Show the system version',
       action: () => console.info(`lok.computer v${SYSTEM_VERSION}`)
     },
     update: {
@@ -306,7 +328,7 @@ export const ConsoleApp: React.FC = () => {
     },
     reboot: {
       name: 'reboot',
-      description: 'Hard reload and boot the system again',
+      description: 'Restart the system; open windows are closed',
       action: () => void rebootSystem('console reboot command')
     }
   };

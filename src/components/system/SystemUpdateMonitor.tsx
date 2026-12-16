@@ -33,7 +33,7 @@ export const SystemUpdateMonitor = () => {
         duration: Infinity,
         action: {
           label: "UPDATE",
-          onClick: () => void rebootSystem(`updating system to v${manifest.version}`, manifest.version),
+          onClick: () => void rebootSystem(`updating system to v${manifest.version}`, manifest.version, { keepWindows: true }),
         },
         cancel: {
           label: "LATER",
