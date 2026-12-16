@@ -2923,8 +2923,9 @@
     color: var(--log-warn);
 }
 
+/* What a command prints is plain text whatever console method wrote it; only the prompt takes the accent. */
 .console-log-info {
-    color: var(--log-info);
+    color: var(--log-text);
 }
 
 .console-prefix-default {

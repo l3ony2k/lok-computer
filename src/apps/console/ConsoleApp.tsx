@@ -17,6 +17,8 @@ interface LogEntry {
   message: unknown[];
   /** `command` is a line the visitor typed, shown behind the prompt it was typed at. */
   type: 'log' | 'error' | 'warn' | 'info' | 'command';
+  /** Printed by a command the person ran, not by the app's own logging: shown whole, never folded. */
+  reply?: boolean;
   expanded?: boolean;
 }
 
@@ -65,6 +67,9 @@ const highlightPrefix = (text: string): React.ReactNode => {
 
 const FOLD_SHOWN_LINES = 10;
 
+/** Lines kept in the scrollback; older ones fall off the top, as in a terminal. */
+const MAX_SCROLLBACK = 1000;
+
 /** The shell prompt, before the line being typed and before each line that was. */
 const PROMPT = 'user@lok.computer:~$';
 
@@ -74,7 +79,7 @@ const LogItem: React.FC<LogItemProps> = ({ log, getLogColor, formatMessage }) =>
   const lines = displayMessage.split('\n');
   // Fold only when more than three lines would be hidden; folding away one
   // to three lines saves nothing.
-  const isLong = lines.length > FOLD_SHOWN_LINES + 3;
+  const isLong = !log.reply && lines.length > FOLD_SHOWN_LINES + 3;
 
   const content = isLong && !isExpanded
     ? lines.slice(0, FOLD_SHOWN_LINES).join('\n') + '\n...'
@@ -105,6 +110,9 @@ const LogItem: React.FC<LogItemProps> = ({ log, getLogColor, formatMessage }) =>
     </div>
   );
 };
+
+/** True while a typed command runs, so what it prints can be told from the app's own logging. */
+let answering = false;
 
 /** The remark after a panic is made once a page load, however often the console is opened. */
 let panicRemarked = false;
@@ -298,13 +306,16 @@ export const ConsoleApp: React.FC = () => {
 
     const originals = { log: originalConsoleLog, error: originalConsoleError, warn: originalConsoleWarn, info: originalConsoleInfo };
     const captureLog = (type: Exclude<LogEntry['type'], 'command'>, ...args: unknown[]) => {
+      // Read now: the updater below runs later, after the command has returned.
+      const reply = answering;
       setLogs(prevLogs => [
-        ...prevLogs,
+        ...prevLogs.slice(-(MAX_SCROLLBACK - 1)),
         {
           id: createId(),
           timestamp: new Date().toLocaleTimeString(),
           message: args,
           type: type,
+          reply,
           expanded: false
         },
       ]);
@@ -380,17 +391,50 @@ export const ConsoleApp: React.FC = () => {
     step(0);
   };
 
+  /** Leaves a typed line in the scrollback behind its prompt. */
+  const echoLine = (text: string) => {
+    setLogs((prev) => [...prev.slice(-(MAX_SCROLLBACK - 1)), {
+      id: createId(),
+      timestamp: new Date().toLocaleTimeString(),
+      message: [text],
+      type: 'command',
+    }]);
+  };
+
   const handleCommand = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // The shell's own keys: Ctrl+C drops the line, Ctrl+L clears the screen, Tab completes a command name.
+    if (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c' && e.currentTarget.selectionStart === e.currentTarget.selectionEnd) {
+      e.preventDefault();
+      echoLine(`${command}^C`);
+      setCommand('');
+      setHistoryIndex(-1);
+      return;
+    }
+    if (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'l') {
+      e.preventDefault();
+      setLogs([]);
+      return;
+    }
+    if (e.key === 'Tab' && !e.shiftKey && command && !/\s/.test(command)) {
+      e.preventDefault();
+      const matches = Object.keys(commands).filter((name) => name.startsWith(command.toLowerCase()));
+      if (matches.length === 1) {
+        setCommand(`${matches[0]} `);
+      } else if (matches.length > 1) {
+        echoLine(command);
+        console.log(matches.join('  '));
+      }
+      return;
+    }
+
     if (e.key === 'Enter') {
       const trimmedCommand = command.trim();
-      if (!trimmedCommand) return;
-
-      setLogs((prev) => [...prev, {
-        id: createId(),
-        timestamp: new Date().toLocaleTimeString(),
-        message: [trimmedCommand],
-        type: 'command',
-      }]);
+      // An empty line still takes a line, as in a shell.
+      echoLine(trimmedCommand);
+      if (!trimmedCommand) {
+        setCommand('');
+        return;
+      }
       setCommandHistory(prev => [...prev, trimmedCommand]);
       setHistoryIndex(-1);
       setCommand('');
@@ -406,10 +450,13 @@ export const ConsoleApp: React.FC = () => {
       const cmd = commands[cmdName.toLowerCase()];
 
       if (cmd) {
+        answering = true;
         try {
           cmd.action(args);
         } catch (err) {
           console.error(`Error executing command: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+          answering = false;
         }
       } else {
         console.error(`${shell ? 'sudo: ' : ''}${cmdName}: command not found`);
@@ -461,6 +508,8 @@ export const ConsoleApp: React.FC = () => {
               onKeyDown={handleCommand}
               aria-label="Command"
               autoCapitalize="off"
+              autoComplete="off"
+              enterKeyHint="go"
               autoCorrect="off"
               spellCheck={false}
               className="console-command-input bg-transparent flex-1 min-w-0 focus:outline-none"
