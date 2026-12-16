@@ -12,6 +12,7 @@ import { RETURNED_FROM_PANIC, compareSystemVersions, fetchSystemVersion, rebootI
 import { usePersistedState } from '@/hooks/useStorage';
 import { DESTRUCTION_LINES, runShellLine } from './rm';
 import { completeLine } from './completion';
+import { LOGO, systemRows } from './sysinfo';
 import { BINARY, DENIED, FS_ERRORS, HOME, LOCKED, buildFs, completePath, displayPath, isDir, listDir, lookup, resolvePath } from './fs';
 
 interface LogEntry {
@@ -24,6 +25,8 @@ interface LogEntry {
   reply?: boolean;
   /** The directory a `command` line was typed in: its prompt keeps showing it. */
   cwd?: string;
+  /** `fastfetch`: the facts set beside the logo instead of a message. */
+  fetch?: Array<[label: string, value: string]>;
   expanded?: boolean;
 }
 
@@ -83,6 +86,9 @@ const MAX_SCROLLBACK = 1000;
 /** The prompt in a directory, shown as a shell shows it (`~` for home). */
 const promptAt = (cwd: string) => `user@lok.computer:${displayPath(cwd)}$`;
 
+/** The eight terminal colours fastfetch ends on. */
+const FETCH_PALETTE = ['#000000', '#cc0000', '#4e9a06', '#c4a000', '#3465a4', '#75507b', '#06989a', '#d3d7cf'];
+
 const LogItem: React.FC<LogItemProps> = ({ log, getLogColor, formatMessage }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const displayMessage = formatMessage(log.message);
@@ -99,6 +105,24 @@ const LogItem: React.FC<LogItemProps> = ({ log, getLogColor, formatMessage }) =>
   const firstNewline = content.indexOf('\n');
   const firstLine = firstNewline >= 0 ? content.slice(0, firstNewline) : content;
   const restLines = firstNewline >= 0 ? content.slice(firstNewline) : '';
+
+  if (log.fetch) {
+    return (
+      <div className="console-fetch">
+        <pre className="console-fetch-logo" aria-hidden="true">{LOGO.join('\n')}</pre>
+        <div className="console-fetch-facts">
+          <div><span className="console-fetch-label">user</span>@<span className="console-fetch-label">lok.computer</span></div>
+          <div aria-hidden="true">-----------------</div>
+          {log.fetch.map(([label, value]) => (
+            <div key={label}><span className="console-fetch-label">{label}</span>: {value}</div>
+          ))}
+          <div className="console-fetch-palette" aria-hidden="true">
+            {FETCH_PALETTE.map((color) => <span key={color} style={{ background: color }} />)}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`console-line ${getLogColor(log.type)}`}>
@@ -159,6 +183,12 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
   const openApplication = useApplicationLauncher();
   const { theme, appearance, colorScheme, setTheme, setAppearance } = useTheme();
 
+  // What fastfetch reads, in refs: it also runs from the mount effect, which sees the first render only.
+  const windowsRef = useRef(windows);
+  windowsRef.current = windows;
+  const themeRef = useRef({ theme, colorScheme });
+  themeRef.current = { theme, colorScheme };
+
   // Focus the prompt without scrolling: a bare focus() walks every ancestor and
   // once clipped this window's title bar (see the README development log).
   useEffect(() => {
@@ -202,6 +232,35 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
   /** `command: what went wrong`, and the usage under it when the form was wrong. */
   const fail = (command: string, reason: string, usage?: string) =>
     print('error', `${command}: ${reason}`, ...(usage ? [`usage: ${usage}`] : []));
+
+  const screenRef = useRef<HTMLDivElement>(null);
+  /** The machine, as fastfetch would report it: a browser tab. */
+  const fetchSystem = () => {
+    const font = screenRef.current ? getComputedStyle(screenRef.current).fontFamily.split(',')[0].replace(/["']/g, '').trim() : '';
+    const size = screenRef.current ? parseFloat(getComputedStyle(screenRef.current).fontSize) : 0;
+    setLogs((prev) => [...prev.slice(-(MAX_SCROLLBACK - 1)), {
+      id: createId(),
+      timestamp: new Date().toLocaleTimeString(),
+      message: [],
+      type: 'log',
+      reply: true,
+      fetch: systemRows({
+        version: SYSTEM_VERSION,
+        userAgent: navigator.userAgent,
+        kernel: `React ${React.version}`,
+        uptimeMs: performance.now(),
+        apps: APP_LIST.length,
+        windows: windowsRef.current.length,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        scale: window.devicePixelRatio,
+        theme: THEMES[themeRef.current.theme].name,
+        scheme: themeRef.current.colorScheme,
+        font: font ? `${font} (${size}px)` : 'monospace',
+        locale: navigator.language,
+      }),
+    }]);
+  };
 
   const findApp = (name: string) => APP_LIST.find((app) => app.name.toLowerCase() === name.toLowerCase());
 
@@ -466,6 +525,8 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
       }
     },
     pwd: { name: 'pwd', description: 'Print the directory', unlisted: true, action: () => say(cwdRef.current) },
+    fastfetch: { name: 'fastfetch', description: 'Show the system at a glance', action: () => fetchSystem() },
+    neofetch: { name: 'neofetch', description: 'Show the system at a glance', unlisted: true, action: () => fetchSystem() },
     whoami: { name: 'whoami', description: 'Print the user', unlisted: true, action: () => say('user') },
     hostname: { name: 'hostname', description: 'Print the host', unlisted: true, action: () => say('lok.computer') },
     date: { name: 'date', description: 'Print the date', unlisted: true, action: () => say(new Date().toString()) },
@@ -510,7 +571,8 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
     console.warn = (...args) => captureLog('warn', ...args);
     console.info = (...args) => captureLog('info', ...args);
 
-    say(`lok.computer console ${SYSTEM_VERSION}. Type "help" for the commands.`);
+    fetchSystem();
+    say('Type "help" for the commands.');
     // Back from the panic screen (and the song): the console has a word about it, once.
     if (RETURNED_FROM_PANIC && !panicRemarked) {
       panicRemarked = true;
@@ -696,7 +758,7 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
 
   return (
     <WindowLayout hasPadding={false} className="console-layout font-mono text-sm">
-      <div className="console-screen min-h-full" onMouseUp={focusPrompt}>
+      <div ref={screenRef} className="console-screen min-h-full" onMouseUp={focusPrompt}>
         {logs.map((log) => (
           <LogItem key={log.id} log={log} getLogColor={getLogColor} formatMessage={formatMessage} />
         ))}

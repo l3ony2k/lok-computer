@@ -466,6 +466,41 @@ html[data-theme="system"][data-layout]:not(#_) .window-surface[data-window-surfa
     color: #000000;
 }
 
+/*
+ * A dialog's title bar is hand-built (an icon and a bare span, no controls), so it gets the same
+ * white plate centred on the stripes; without it the title sat on the stripes and was unreadable.
+ */
+html[data-theme="system"][data-layout]:not(#_) :is(.system-dialog, .oobe-window) > .window-titlebar > :is(img, span) {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 13px;
+    margin-block: -1px;
+    line-height: 13px;
+    background: #ffffff;
+}
+
+html[data-theme="system"][data-layout]:not(#_) :is(.system-dialog, .oobe-window) > .window-titlebar > img {
+    box-sizing: content-box;
+    width: 13px;
+    margin-left: auto;
+    padding-left: 6px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) :is(.system-dialog, .oobe-window) > .window-titlebar > span {
+    padding: 0 5px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) :is(.system-dialog, .oobe-window) > .window-titlebar > span:last-child {
+    margin-right: auto;
+    padding-right: 7px;
+}
+
+/* The default button's ring reaches outside its box: centre the row on the buttons and leave the ring room. */
+html[data-theme="system"][data-layout]:not(#_) .system-dialog-actions {
+    align-items: center;
+    gap: 14px;
+}
+
 html[data-theme="system"][data-layout]:not(#_) .window-surface[data-window-surface-id]:not([data-active]) {
     box-shadow: var(--mac-shadow);
 }

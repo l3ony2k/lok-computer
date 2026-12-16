@@ -2856,6 +2856,12 @@
     background: var(--log-bg);
 }
 
+/* lok's terminal text is a size under its interface's; each skin sets its own face and size on its grid. */
+html[data-theme="lok"] .console-layout {
+    font-size: 13px;
+    line-height: 18px;
+}
+
 .console-layout .window-content-area {
     color: var(--log-text);
     background: var(--log-bg) !important;
@@ -2870,9 +2876,45 @@
 
 /* A narrow terminal (a phone, a small window) gives the whole line to the text. */
 @container (max-width: 460px) {
-    .console-timestamp {
+    .console-timestamp,
+    .console-fetch-logo {
         display: none;
     }
+}
+
+/* fastfetch: the logo beside the facts, labels in the prompt's colour, the eight colours last. */
+.console-fetch {
+    display: flex;
+    align-items: center;
+    gap: 3ch;
+    margin-bottom: 0.5rem;
+}
+
+.console-fetch-logo {
+    margin: 0;
+    font: inherit;
+    line-height: inherit;
+    color: var(--log-info);
+}
+
+.console-fetch-facts {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.console-fetch-label {
+    color: var(--log-info);
+    font-weight: bold;
+}
+
+.console-fetch-palette {
+    display: flex;
+    margin-top: 1em;
+}
+
+.console-fetch-palette span {
+    width: 3ch;
+    height: 1.2em;
 }
 
 .console-line {

@@ -1938,6 +1938,12 @@ html[data-theme="glass"][data-layout]:not(#_) :is(pre, code, kbd, samp) {
     font-family: var(--font-code);
 }
 
+/* Terminal's text is SF Mono a size under the interface, as the Mac's own Terminal sets it. */
+html[data-theme="glass"][data-layout]:not(#_) :is(.console-layout, .console-layout *) {
+    font-size: 12px;
+    line-height: 17px;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
     color: var(--g-accent-fg);
     background: var(--g-accent);
