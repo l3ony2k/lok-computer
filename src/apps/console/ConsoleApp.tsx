@@ -253,7 +253,7 @@ export const ConsoleApp: React.FC = () => {
         ['theme', 'Show the theme in use'],
         ['theme list', 'List the themes'],
         ['theme set <theme>', 'Switch to a theme'],
-        ['theme mode <light|dark|auto>', 'Choose light, dark or automatic'],
+        ['theme mode <light|dark|system>', 'Choose light, dark or the system setting'],
         ['theme toggle', 'Switch between light and dark'],
       ],
       action: (args?: string[]) => {
