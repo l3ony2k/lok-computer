@@ -8,7 +8,7 @@ import { APPEARANCES, THEMES, THEME_IDS, isAppearance, isThemeId, supportsAppear
 import { APP_LIST } from '@/config/apps';
 import { MEDIA_PLAYER_TYPE, createMediaItem, createMediaRequest, isPlayableMedia, normalizeMediaUrl } from '@/apps/media/mediaLibrary';
 import { WindowLayout } from '@/components/window/WindowLayout';
-import { RETURNED_FROM_PANIC, rebootIntoKernelPanic, rebootSystem, requestSystemUpdateCheck, SYSTEM_VERSION } from '@/lib/system';
+import { RETURNED_FROM_PANIC, compareSystemVersions, fetchSystemVersion, rebootIntoKernelPanic, rebootSystem, requestSystemUpdateCheck, SYSTEM_VERSION } from '@/lib/system';
 import { usePersistedState } from '@/hooks/useStorage';
 import { DESTRUCTION_LINES, runShellLine } from './rm';
 import { completeLine } from './completion';
@@ -29,6 +29,8 @@ interface Command {
   description: string;
   /** The forms `help` lists, each with what it does; a command without any is listed by its name. */
   usage?: Array<[synopsis: string, does: string]>;
+  /** A shell habit (ls, whoami, exit) that answers but is not listed by `help`. */
+  unlisted?: boolean;
   action: (args?: string[]) => void;
 }
 
@@ -121,13 +123,21 @@ const HISTORY_LIMIT = 200;
 const normalizeHistory = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string').slice(-HISTORY_LIMIT) : [];
 
-/** True while a typed command runs, so what it prints can be told from the app's own logging. */
-let answering = false;
+/** Two aligned columns, as `ls -l` or a help page sets them. */
+const columns = (rows: Array<[string, string]>, indent = ''): string => {
+  const width = Math.max(...rows.map(([left]) => left.length)) + 2;
+  return rows.map(([left, right]) => `${indent}${left.padEnd(width)}${right}`.trimEnd()).join('\n');
+};
 
 /** The remark after a panic is made once a page load, however often the console is opened. */
 let panicRemarked = false;
 
-export const ConsoleApp: React.FC = () => {
+export interface ConsoleAppProps {
+  /** A command the window opens already running; only `logs` (Config › Debug hands it over). */
+  run?: string;
+}
+
+export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [command, setCommand] = useState('');
   // What was typed before is kept between visits, as a shell keeps its history file.
@@ -156,21 +166,64 @@ export const ConsoleApp: React.FC = () => {
     scrollIntoViewWithin(consoleEndRef.current, { block: 'end' });
   }, [logs]);
 
+  // The app's own logging reaches the screen only while `logs` follows it, as `tail -f` would;
+  // otherwise it would cut through what the commands print. Ctrl+C ends it.
+  const [isFollowing, setIsFollowing] = useState(false);
+  const following = useRef(false);
+  const follow = (on: boolean) => {
+    following.current = on;
+    setIsFollowing(on);
+  };
+
+  /** Prints what a command has to say. Never folded, and shown whatever the debug setting. */
+  const print = (level: Exclude<LogEntry['type'], 'command'>, ...lines: string[]) => {
+    setLogs((prev) => [...prev.slice(-(MAX_SCROLLBACK - 1)), {
+      id: createId(),
+      timestamp: new Date().toLocaleTimeString(),
+      message: [lines.join('\n')],
+      type: level,
+      reply: true,
+    }]);
+  };
+  const say = (...lines: string[]) => print('log', ...lines);
+  /** `command: what went wrong`, and the usage under it when the form was wrong. */
+  const fail = (command: string, reason: string, usage?: string) =>
+    print('error', `${command}: ${reason}`, ...(usage ? [`usage: ${usage}`] : []));
+
+  const findApp = (name: string) => APP_LIST.find((app) => app.name.toLowerCase() === name.toLowerCase());
+
+  const openApp = (command: string, name: string | undefined, usage: string) => {
+    if (!name) return fail(command, 'missing application name', usage);
+    const app = findApp(name);
+    if (!app) return fail(command, `no application named '${name}'`);
+    openApplication(app.componentType);
+  };
+
+  const helpRows = (cmd: Command): Array<[string, string]> => cmd.usage ?? [[cmd.name, cmd.description]];
+
   const commands: Record<string, Command> = {
     help: {
       name: 'help',
-      description: 'Show this list',
-      action: () => {
-        const rows = Object.values(commands).flatMap((cmd) => cmd.usage ?? [[cmd.name, cmd.description] as [string, string]]);
-        const width = Math.max(...rows.map(([synopsis]) => synopsis.length)) + 3;
-        console.log([
+      description: 'Show this list, or one command',
+      usage: [
+        ['help', 'Show this list'],
+        ['help <command>', 'Show the forms of one command'],
+      ],
+      action: (args) => {
+        const topic = args?.[0]?.toLowerCase();
+        if (topic) {
+          const cmd = commands[topic];
+          if (!cmd || cmd.unlisted) return fail('help', `no help topics match '${topic}'`);
+          return say(columns(helpRows(cmd)));
+        }
+        say(
           `lok.computer console, version ${SYSTEM_VERSION}`,
           'Usage: command [arguments]',
           '',
-          ...rows.map(([synopsis, does]) => `  ${synopsis.padEnd(width)}${does}`),
+          columns(Object.values(commands).filter((cmd) => !cmd.unlisted).flatMap(helpRows), '  '),
           '',
           'Keys: Tab completes, Up and Down recall, Ctrl+C cancels, Ctrl+L clears.',
-        ].join('\n'));
+        );
       }
     },
     clear: {
@@ -178,72 +231,69 @@ export const ConsoleApp: React.FC = () => {
       description: 'Clear the screen',
       action: () => setLogs([])
     },
+    logs: {
+      name: 'logs',
+      description: 'Follow the system log; Ctrl+C stops',
+      action: (args) => {
+        if (args?.some((arg) => arg !== '-f')) return fail('logs', `unknown option '${args.find((arg) => arg !== '-f')}'`, 'logs');
+        say('logs: following the system log; Ctrl+C stops');
+        follow(true);
+      }
+    },
     apps: {
       name: 'apps',
       description: 'List, open and close applications',
       usage: [
-        ['apps list', 'List the applications'],
+        ['apps', 'List the applications'],
         ['apps open <app>', 'Open an application'],
         ['apps close <app>', 'Close an open window'],
       ],
-      action: (args?: string[]) => {
+      action: (args) => {
         const subCommand = args?.[0]?.toLowerCase();
         const appName = args?.slice(1).join(' ');
 
         switch (subCommand) {
-          case 'list':
-            console.info('Available apps:', APP_LIST.map(app => `\n- ${app.name}`).join(''));
-            break;
-          case 'open': {
-            if (!appName) {
-              console.error('Usage: apps open <app name>');
-              return;
-            }
-            const appToOpen = APP_LIST.find(app => app.name.toLowerCase() === appName.toLowerCase());
-            if (appToOpen) {
-              openApplication(appToOpen.componentType);
-              console.info(`Opened ${appToOpen.name}`);
-            } else {
-              console.error(`App "${appName}" not found`);
-            }
+          case undefined:
+          case 'list': {
+            const open = new Set(windows.map((w) => w.title.toLowerCase()));
+            say(columns(APP_LIST.map((app) => [app.name, open.has(app.name.toLowerCase()) ? 'open' : ''])));
             break;
           }
+          case 'open':
+            openApp('apps', appName, 'apps open <app>');
+            break;
           case 'close': {
-            if (!appName) {
-              console.error('Usage: apps close <app name>');
-              return;
-            }
-            const windowToClose = windows.find(w => w.title.toLowerCase() === appName.toLowerCase());
-            if (windowToClose) {
-              closeWindow(windowToClose.id);
-              console.info(`Closed ${windowToClose.title}`);
-            } else {
-              console.error(`No open window found for "${appName}"`);
-            }
+            if (!appName) return fail('apps', 'missing window name', 'apps close <app>');
+            const windowToClose = windows.find((w) => w.title.toLowerCase() === appName.toLowerCase());
+            if (!windowToClose) return fail('apps', `no open window named '${appName}'`);
+            closeWindow(windowToClose.id);
             break;
           }
           default:
-            console.error('Usage: apps [list|open|close] [app]');
+            fail('apps', `unknown subcommand '${subCommand}'`, 'apps [list | open <app> | close <app>]');
         }
       }
+    },
+    open: {
+      name: 'open',
+      description: 'Open an application',
+      unlisted: true,
+      action: (args) => openApp('open', args?.join(' '), 'open <app>')
     },
     play: {
       name: 'play',
       description: 'Play audio or video in Media',
-      usage: [
-        ['play <url>', 'Play an audio or video address in Media'],
-      ],
-      action: (args?: string[]) => {
-        const url = normalizeMediaUrl(args?.join(' ') ?? '');
-        if (!url) {
-          console.error('Usage: play <audio or video URL>');
-          return;
-        }
-        if (!isPlayableMedia(url)) console.warn('No audio or video extension found; trying it anyway.');
+      usage: [['play <url>', 'Play an audio or video address in Media']],
+      action: (args) => {
+        const typed = args?.join(' ').trim() ?? '';
+        if (!typed) return fail('play', 'missing address', 'play <url>');
+        // A bare word is not an address: it needs a scheme or a dot.
+        const url = /^[a-z][a-z0-9+.-]*:\/\/|\./i.test(typed) ? normalizeMediaUrl(typed) : null;
+        if (!url) return fail('play', `'${typed}' is not an address`);
+        if (!isPlayableMedia(url)) print('warn', 'play: no audio or video extension; trying it anyway');
         openApplication(MEDIA_PLAYER_TYPE, {
           props: { request: createMediaRequest([createMediaItem(url, { origin: 'url' })]) },
         });
-        console.info(`Playing ${url}`);
       }
     },
     theme: {
@@ -253,52 +303,42 @@ export const ConsoleApp: React.FC = () => {
         ['theme', 'Show the theme in use'],
         ['theme list', 'List the themes'],
         ['theme set <theme>', 'Switch to a theme'],
-        ['theme mode <light|dark|system>', 'Choose light, dark or the system setting'],
+        [`theme mode <${APPEARANCES.join('|')}>`, 'Choose light, dark or the system setting'],
         ['theme toggle', 'Switch between light and dark'],
       ],
-      action: (args?: string[]) => {
+      action: (args) => {
         const subCommand = args?.[0]?.toLowerCase();
         const value = args?.[1]?.toLowerCase();
+        const singlePalette = () => say(`theme: ${THEMES[theme].name} has one palette; the choice applies to themes with light and dark`);
 
         switch (subCommand) {
           case undefined:
           case 'get':
-            console.info('Current theme:', { theme, appearance, colorScheme });
+            say(columns([
+              ['theme', `${theme} (${THEMES[theme].name})`],
+              ['appearance', appearance === colorScheme ? appearance : `${appearance} (${colorScheme} now)`],
+            ]));
             break;
           case 'list':
-            console.info('Available themes:', THEME_IDS
-              .map((id) => `\n- ${id}${id === theme ? ' (active)' : ''}: ${THEMES[id].tagline}`)
-              .join(''));
+            say(columns(THEME_IDS.map((id) => [`${id === theme ? '*' : ' '} ${id}`, THEMES[id].tagline])));
             break;
           case 'set':
-            if (!isThemeId(value)) {
-              console.error(`Usage: theme set [${THEME_IDS.join('|')}]`);
-              return;
-            }
-            setTheme(value)
-              .then(() => console.info(`Theme set to: ${THEMES[value].name}`))
-              .catch(() => console.error(`Theme ${value} could not be loaded`));
+            if (!value) return fail('theme', 'missing theme name', 'theme set <theme>');
+            if (!isThemeId(value)) return fail('theme', `no theme named '${value}'`);
+            setTheme(value).catch(() => fail('theme', `'${value}' could not be loaded`));
             break;
           case 'mode':
-            if (!isAppearance(value)) {
-              console.error(`Usage: theme mode [${APPEARANCES.join('|')}]`);
-              return;
-            }
+            if (!value) return fail('theme', 'missing appearance', `theme mode <${APPEARANCES.join('|')}>`);
+            if (!isAppearance(value)) return fail('theme', `no appearance named '${value}'`);
             setAppearance(value);
-            console.info(supportsAppearance(theme)
-              ? `Appearance set to: ${value}`
-              : `Appearance set to: ${value} (applies to themes with light and dark modes)`);
+            if (!supportsAppearance(theme)) singlePalette();
             break;
-          case 'toggle': {
-            const next = colorScheme === 'dark' ? 'light' : 'dark';
-            setAppearance(next);
-            console.info(supportsAppearance(theme)
-              ? `Appearance toggled to: ${next}`
-              : `${THEMES[theme].name} has a single palette; appearance saved as ${next}`);
+          case 'toggle':
+            setAppearance(colorScheme === 'dark' ? 'light' : 'dark');
+            if (!supportsAppearance(theme)) singlePalette();
             break;
-          }
           default:
-            console.error('Usage: theme [get|list|set|mode|toggle] [value]');
+            fail('theme', `unknown subcommand '${subCommand}'`, 'theme [list | set <theme> | mode <appearance> | toggle]');
         }
       }
     },
@@ -306,31 +346,99 @@ export const ConsoleApp: React.FC = () => {
       name: 'status',
       description: 'Show the system status',
       action: () => {
-        console.info('System Status:', {
-          time: new Date().toLocaleString(),
-          theme,
-          appearance,
-          openWindows: windows.length,
-          apps: APP_LIST.length,
-          windowTitles: windows.map(w => w.title)
-        });
+        say(columns([
+          ['system', `lok.computer ${SYSTEM_VERSION}`],
+          ['time', new Date().toLocaleString()],
+          ['theme', `${theme}, ${colorScheme}`],
+          ['apps', String(APP_LIST.length)],
+          ['windows', windows.length ? `${windows.length}: ${windows.map((w) => w.title).join(', ')}` : '0'],
+        ]));
       }
     },
     version: {
       name: 'version',
       description: 'Show the system version',
-      action: () => console.info(`lok.computer v${SYSTEM_VERSION}`)
+      action: () => say(`lok.computer ${SYSTEM_VERSION}`)
     },
     update: {
       name: 'update',
       description: 'Check for a system update',
-      action: () => requestSystemUpdateCheck()
+      action: () => {
+        fetchSystemVersion()
+          .then((manifest) => {
+            if (compareSystemVersions(manifest.version) > 0) {
+              say(`update: version ${manifest.version} is available (running ${SYSTEM_VERSION})`);
+              // The notification carries the button that installs it.
+              requestSystemUpdateCheck();
+            } else {
+              say(`update: ${SYSTEM_VERSION} is the newest version`);
+            }
+          })
+          .catch(() => fail('update', 'could not reach the update server'));
+      }
     },
     reboot: {
       name: 'reboot',
       description: 'Restart the system; open windows are closed',
       action: () => void rebootSystem('console reboot command')
-    }
+    },
+
+    // Shell habits: they answer as a shell would, and `help` leaves them out.
+    man: {
+      name: 'man',
+      description: 'Show the forms of one command',
+      unlisted: true,
+      action: (args) => {
+        const topic = args?.[0]?.toLowerCase();
+        if (!topic) return say('What manual page do you want?', 'For example, try \'man theme\'.');
+        const cmd = commands[topic];
+        if (!cmd || cmd.unlisted) return print('error', `No manual entry for ${topic}`);
+        say(columns(helpRows(cmd)));
+      }
+    },
+    ls: {
+      name: 'ls',
+      description: 'List the applications',
+      unlisted: true,
+      action: (args) => {
+        const target = args?.find((arg) => !arg.startsWith('-'));
+        if (target && !['.', '~', '~/', '/home/user', '/home/user/'].includes(target)) {
+          return print('error', `ls: cannot access '${target}': No such file or directory`);
+        }
+        say(APP_LIST.map((app) => app.name).join('\n'));
+      }
+    },
+    cd: {
+      name: 'cd',
+      description: 'Stay at home',
+      unlisted: true,
+      action: (args) => {
+        const target = args?.[0];
+        if (target && !['.', '~', '~/', '/home/user', '/home/user/'].includes(target)) {
+          print('error', `cd: ${target}: No such file or directory`);
+        }
+      }
+    },
+    pwd: { name: 'pwd', description: 'Print the directory', unlisted: true, action: () => say('/home/user') },
+    whoami: { name: 'whoami', description: 'Print the user', unlisted: true, action: () => say('user') },
+    hostname: { name: 'hostname', description: 'Print the host', unlisted: true, action: () => say('lok.computer') },
+    date: { name: 'date', description: 'Print the date', unlisted: true, action: () => say(new Date().toString()) },
+    echo: { name: 'echo', description: 'Print the arguments', unlisted: true, action: (args) => say((args ?? []).join(' ')) },
+    history: {
+      name: 'history',
+      description: 'List what was typed',
+      unlisted: true,
+      action: () => say(commandHistory.map((line, index) => `${String(index + 1).padStart(5)}  ${line}`).join('\n'))
+    },
+    exit: {
+      name: 'exit',
+      description: 'Close the console',
+      unlisted: true,
+      action: () => {
+        const self = windows.find((w) => w.componentType === 'Console');
+        if (self) closeWindow(self.id);
+      }
+    },
   };
 
   useEffect(() => {
@@ -341,19 +449,12 @@ export const ConsoleApp: React.FC = () => {
 
     const originals = { log: originalConsoleLog, error: originalConsoleError, warn: originalConsoleWarn, info: originalConsoleInfo };
     const captureLog = (type: Exclude<LogEntry['type'], 'command'>, ...args: unknown[]) => {
-      // Read now: the updater below runs later, after the command has returned.
-      const reply = answering;
-      setLogs(prevLogs => [
-        ...prevLogs.slice(-(MAX_SCROLLBACK - 1)),
-        {
-          id: createId(),
-          timestamp: new Date().toLocaleTimeString(),
-          message: args,
-          type: type,
-          reply,
-          expanded: false
-        },
-      ]);
+      if (following.current) {
+        setLogs(prevLogs => [
+          ...prevLogs.slice(-(MAX_SCROLLBACK - 1)),
+          { id: createId(), timestamp: new Date().toLocaleTimeString(), message: args, type },
+        ]);
+      }
       // Keep the browser console's own level so errors still show as errors there.
       originals[type].apply(console, args);
     };
@@ -363,14 +464,18 @@ export const ConsoleApp: React.FC = () => {
     console.warn = (...args) => captureLog('warn', ...args);
     console.info = (...args) => captureLog('info', ...args);
 
-    // Initial welcome message
-    console.info('lok.computer console');
-    console.log('Type "help" for available commands.');
+    say(`lok.computer console ${SYSTEM_VERSION}. Type "help" for the commands.`);
     // Back from the panic screen (and the song): the console has a word about it, once.
     if (RETURNED_FROM_PANIC && !panicRemarked) {
       panicRemarked = true;
-      console.warn('System restored from the rickroll. Nothing was lost.');
-      console.log('That was fun. Please never run that on a computer of your own.');
+      print('warn', 'System restored from the rickroll. Nothing was lost.');
+      say('That was fun. Please never run that on a computer of your own.');
+    }
+    // Opened to watch the log: the command is on screen as if typed, and already running.
+    if (run === 'logs') {
+      echoLine('logs');
+      say('logs: following the system log; Ctrl+C stops');
+      follow(true);
     }
 
     return () => {
@@ -419,7 +524,7 @@ export const ConsoleApp: React.FC = () => {
       }
       const line = DESTRUCTION_LINES[i];
       setTimeout(() => {
-        console[line.level](line.text);
+        print(line.level, line.text);
         step(i + 1);
       }, line.wait);
     };
@@ -437,6 +542,17 @@ export const ConsoleApp: React.FC = () => {
   };
 
   const handleCommand = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // A following `logs` holds the terminal: only Ctrl+C gets through, and gives the prompt back.
+    if (following.current) {
+      if (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        follow(false);
+        say('^C');
+      } else if (!e.metaKey) {
+        e.preventDefault();
+      }
+      return;
+    }
     // The shell's own keys: Ctrl+C drops the line, Ctrl+L clears the screen, Tab completes a command name.
     if (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c' && e.currentTarget.selectionStart === e.currentTarget.selectionEnd) {
       e.preventDefault();
@@ -453,7 +569,7 @@ export const ConsoleApp: React.FC = () => {
     if (e.key === 'Tab' && !e.shiftKey && command.trim()) {
       e.preventDefault();
       const completion = completeLine(command, {
-        commands: Object.keys(commands),
+        commands: Object.keys(commands).filter((name) => !commands[name].unlisted),
         apps: APP_LIST.map((app) => app.name),
         openWindows: windows.map((w) => w.title),
         themes: [...THEME_IDS],
@@ -461,7 +577,7 @@ export const ConsoleApp: React.FC = () => {
       });
       if (completion.choices.length > 0) {
         echoLine(command);
-        console.log(completion.choices.join('  '));
+        say(completion.choices.join('  '));
       } else {
         setCommand(completion.line);
       }
@@ -483,7 +599,7 @@ export const ConsoleApp: React.FC = () => {
       // rm and sudo answer as a shell would (rm.ts); `sudo` before anything else runs it as usual.
       const shell = runShellLine(trimmedCommand);
       if (shell && 'lines' in shell) {
-        for (const line of shell.lines) console[line.level](line.text);
+        for (const line of shell.lines) print(line.level, line.text);
         if (shell.destroy) destroySystem();
         return;
       }
@@ -491,16 +607,13 @@ export const ConsoleApp: React.FC = () => {
       const cmd = commands[cmdName.toLowerCase()];
 
       if (cmd) {
-        answering = true;
         try {
           cmd.action(args);
         } catch (err) {
-          console.error(`Error executing command: ${err instanceof Error ? err.message : String(err)}`);
-        } finally {
-          answering = false;
+          fail(cmdName, err instanceof Error ? err.message : String(err));
         }
       } else {
-        console.error(`${shell ? 'sudo: ' : ''}${cmdName}: command not found`);
+        print('error', `${shell ? 'sudo: ' : ''}${cmdName}: command not found`);
       }
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
@@ -540,14 +653,14 @@ export const ConsoleApp: React.FC = () => {
         {/* The prompt is the last line of the output and scrolls with it; a running command has none. */}
         {!isDeleting && (
           <label className="console-line console-command-row">
-            <span className="console-command-prompt shrink-0">{PROMPT}</span>
+            {!isFollowing && <span className="console-command-prompt shrink-0">{PROMPT}</span>}
             <input
               ref={inputRef}
               type="text"
               value={command}
               onChange={(e) => setCommand(e.target.value)}
               onKeyDown={handleCommand}
-              aria-label="Command"
+              aria-label={isFollowing ? 'Following the system log; Control C stops' : 'Command'}
               autoCapitalize="off"
               autoComplete="off"
               enterKeyHint="go"

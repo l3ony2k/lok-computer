@@ -16,6 +16,7 @@ import {
   ServerCog,
   Sparkles,
   SunMoon,
+  Terminal,
   Trash2,
   X,
 } from "lucide-react";
@@ -43,6 +44,7 @@ import { RetroButton } from "@/components/ui/RetroButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { RangeInput } from "@/components/ui/RangeInput";
 import { toast } from "@/lib/toast";
+import { useApplicationLauncher } from "@/hooks/useApplicationLauncher";
 import { copyText } from "@/lib/clipboard";
 import {
   clearCache,
@@ -145,6 +147,7 @@ const RangeSetting = ({
 export const ConfigApp: React.FC<ConfigAppProps> = ({ initialCategory, focusSetting, onPropsChange }) => {
   const { theme, appearance, colorScheme } = useTheme();
   const { settings, updateSetting } = useUserSettings();
+  const openApplication = useApplicationLauncher();
   const online = useOnlineStatus();
   const [activeCategory, setActiveCategory] = useState<ConfigCategory>(() => (
     isConfigCategory(initialCategory) ? initialCategory : "style"
@@ -526,6 +529,9 @@ Verbose cache logging
                   </RetroButton>
                   <RetroButton onClick={() => void copyDiagnostics()}>
                     <Copy className="h-4 w-4" /> Copy diagnostics
+                  </RetroButton>
+                  <RetroButton onClick={() => openApplication("Console", { props: { run: "logs" } })}>
+                    <Terminal className="h-4 w-4" /> Watch system log
                   </RetroButton>
                   <RetroButton onClick={() => console.info("[Debug] Diagnostics", getDiagnostics())}>
                     <Bug className="h-4 w-4" /> Log diagnostics
