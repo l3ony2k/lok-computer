@@ -9,7 +9,9 @@ import { APP_LIST } from '@/config/apps';
 import { MEDIA_PLAYER_TYPE, createMediaItem, createMediaRequest, isPlayableMedia, normalizeMediaUrl } from '@/apps/media/mediaLibrary';
 import { WindowLayout } from '@/components/window/WindowLayout';
 import { RETURNED_FROM_PANIC, rebootIntoKernelPanic, rebootSystem, requestSystemUpdateCheck, SYSTEM_VERSION } from '@/lib/system';
+import { usePersistedState } from '@/hooks/useStorage';
 import { DESTRUCTION_LINES, runShellLine } from './rm';
+import { completeLine } from './completion';
 
 interface LogEntry {
   id: string;
@@ -111,6 +113,12 @@ const LogItem: React.FC<LogItemProps> = ({ log, getLogColor, formatMessage }) =>
   );
 };
 
+const HISTORY_KEY = 'console:history';
+const HISTORY_LIMIT = 200;
+
+const normalizeHistory = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string').slice(-HISTORY_LIMIT) : [];
+
 /** True while a typed command runs, so what it prints can be told from the app's own logging. */
 let answering = false;
 
@@ -120,7 +128,12 @@ let panicRemarked = false;
 export const ConsoleApp: React.FC = () => {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [command, setCommand] = useState('');
-  const [commandHistory, setCommandHistory] = useState<string[]>([]);
+  // What was typed before is kept between visits, as a shell keeps its history file.
+  const [commandHistory, setCommandHistory] = usePersistedState<string[]>({
+    key: HISTORY_KEY,
+    defaultValue: [],
+    normalize: normalizeHistory,
+  });
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [isDeleting, setIsDeleting] = useState(false);
   const consoleEndRef = useRef<HTMLDivElement>(null);
@@ -415,14 +428,20 @@ export const ConsoleApp: React.FC = () => {
       setLogs([]);
       return;
     }
-    if (e.key === 'Tab' && !e.shiftKey && command && !/\s/.test(command)) {
+    if (e.key === 'Tab' && !e.shiftKey && command.trim()) {
       e.preventDefault();
-      const matches = Object.keys(commands).filter((name) => name.startsWith(command.toLowerCase()));
-      if (matches.length === 1) {
-        setCommand(`${matches[0]} `);
-      } else if (matches.length > 1) {
+      const completion = completeLine(command, {
+        commands: Object.keys(commands),
+        apps: APP_LIST.map((app) => app.name),
+        openWindows: windows.map((w) => w.title),
+        themes: [...THEME_IDS],
+        appearances: [...APPEARANCES],
+      });
+      if (completion.choices.length > 0) {
         echoLine(command);
-        console.log(matches.join('  '));
+        console.log(completion.choices.join('  '));
+      } else {
+        setCommand(completion.line);
       }
       return;
     }
@@ -435,7 +454,7 @@ export const ConsoleApp: React.FC = () => {
         setCommand('');
         return;
       }
-      setCommandHistory(prev => [...prev, trimmedCommand]);
+      setCommandHistory(prev => (prev[prev.length - 1] === trimmedCommand ? prev : [...prev, trimmedCommand].slice(-HISTORY_LIMIT)));
       setHistoryIndex(-1);
       setCommand('');
 

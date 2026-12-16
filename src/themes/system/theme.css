@@ -692,6 +692,16 @@ html[data-theme="system"][data-layout]:not(#_) .config-sidebar .config-category-
     border-image: none;
 }
 
+/*
+ * Without smoothing, Monaco's tilde is too thin to light a pixel on a 1x screen and the prompt
+ * read "computer: $". The prompt alone is smoothed there; a 2x screen draws it as it is.
+ */
+@media (resolution < 2dppx) {
+    html[data-theme="system"][data-layout]:not(#_) .console-command-prompt {
+        -webkit-font-smoothing: antialiased;
+    }
+}
+
 /* Monaco at its classic 9pt; the 16px UI grid is far too big for a terminal or a code block. */
 html[data-theme="system"][data-layout]:not(#_) :is(.console-layout, .console-layout *, .weather-output, .weather-output *, pre, pre *, code, kbd, samp) {
     font-family: var(--font-code);

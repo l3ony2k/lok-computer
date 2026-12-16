@@ -2865,6 +2865,14 @@
 .console-screen {
     padding: 0.5rem;
     cursor: text;
+    container-type: inline-size;
+}
+
+/* A narrow terminal (a phone, a small window) gives the whole line to the text. */
+@container (max-width: 460px) {
+    .console-timestamp {
+        display: none;
+    }
 }
 
 .console-line {
