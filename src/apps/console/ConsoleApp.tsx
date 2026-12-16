@@ -319,7 +319,7 @@ export const ConsoleApp: React.FC = () => {
     // Back from the panic screen (and the song): the console has a word about it, once.
     if (RETURNED_FROM_PANIC && !panicRemarked) {
       panicRemarked = true;
-      console.warn('Root filesystem restored from the last snapshot. Nothing was lost.');
+      console.warn('System restored from the rickroll. Nothing was lost.');
       console.log('That was fun. Please never run that on a computer of your own.');
     }
 
@@ -360,16 +360,18 @@ export const ConsoleApp: React.FC = () => {
   // The root filesystem goes, a line at a time, and the system restarts into its panic screen.
   const destroySystem = () => {
     setIsDeleting(true);
-    let i = 0;
-    const interval = setInterval(() => {
+    const step = (i: number) => {
       if (i >= DESTRUCTION_LINES.length) {
-        clearInterval(interval);
         setTimeout(() => void rebootIntoKernelPanic(), 1500);
         return;
       }
-      console.error(DESTRUCTION_LINES[i].text);
-      i++;
-    }, 400);
+      const line = DESTRUCTION_LINES[i];
+      setTimeout(() => {
+        console[line.level](line.text);
+        step(i + 1);
+      }, line.wait);
+    };
+    step(0);
   };
 
   const handleCommand = (e: React.KeyboardEvent<HTMLInputElement>) => {

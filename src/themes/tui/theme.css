@@ -869,6 +869,19 @@ html[data-theme="tui"][data-layout]:not(#_) .console-layout * {
     line-height: 16px;
 }
 
+/*
+ * The console is a DOS prompt: grey on black to the window's edge. The field hint is blue for the
+ * cyan fields, which cannot be read on black, and the footer's blue inset showed beside the row.
+ */
+html[data-theme="tui"][data-layout]:not(#_) .console-command-input::placeholder {
+    color: var(--vga-dark);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .console-layout .window-footer {
+    padding: 0;
+    background: var(--log-bg);
+}
+
 html[data-theme="tui"][data-layout]:not(#_) .calendar-panel {
     color: var(--vga-black);
 }

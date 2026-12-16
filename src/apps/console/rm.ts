@@ -115,19 +115,40 @@ export const runShellLine = (line: string): ShellResult | { rest: string } | nul
   return result;
 };
 
-/** What a root filesystem says while it is being taken apart under a running system. */
-export const DESTRUCTION_LINES: ShellLine[] = [
-  ...err(
-    "rm: cannot remove '/dev/pts/0': Operation not permitted",
-    "rm: cannot remove '/dev/shm': Device or resource busy",
-    "rm: cannot remove '/proc/1/task': Operation not permitted",
-    "rm: cannot remove '/proc/sys/kernel': Operation not permitted",
-    "rm: cannot remove '/sys/firmware/efi/efivars': Operation not permitted",
-    "rm: cannot remove '/boot/efi': Device or resource busy",
-  ),
-  ...err(
-    'lok-session: error while loading shared libraries: libc.so.6: cannot open shared object file: No such file or directory',
-    'systemd[1]: Failed to start lok-desktop.service: No such file or directory',
-    'Kernel panic - not syncing: Attempted to kill init! exitcode=0x00007f00',
-  ),
+const removed = (...paths: string[]): ShellLine[] => paths.map((path) => ({ level: 'log', text: `removed '${path}'` }));
+
+/**
+ * What the console prints while the root goes, and how long each line waits (ms). It starts as
+ * rm -v would on any machine, then reaches things no filesystem holds, and ends with whatever was
+ * in there asking to be let out.
+ */
+export const DESTRUCTION_LINES: Array<ShellLine & { wait: number }> = [
+  ...removed('/bin/ls', '/bin/cat', '/bin/sh', '/usr/bin/sudo', '/usr/lib/libc.so.6', '/etc/hosts', '/etc/passwd', '/var/log/syslog')
+    .map((line) => ({ ...line, wait: 90 })),
+  ...err("rm: cannot remove '/proc/1/task': Operation not permitted", "rm: cannot remove '/dev/pts/0': Device or resource busy")
+    .map((line) => ({ ...line, wait: 160 })),
+  ...removed(
+    '/home/lok/Desktop',
+    '/home/lok/Documents/notes.txt',
+    '/home/lok/Pictures/wallpaper.png',
+    '/home/lok/.config/themes/98',
+    '/home/lok/.config/themes/xp',
+    '/home/lok/.config/themes/glass',
+    '/usr/share/oneko',
+    '/srv/lok.computer',
+  ).map((line) => ({ ...line, wait: 140 })),
+  ...removed(
+    '/home/lok/.cache/childhood',
+    '/home/lok/.local/share/the-ideals-of-youth',
+    '/home/lok/Documents/things-i-meant-to-finish',
+    '/home/lok/Music/the-song-that-was-playing-that-summer',
+    '/var/lib/hope',
+    '/usr/share/meaning/of-existence',
+    '/etc/reasons-to-get-up.conf',
+    '/dev/soul',
+  ).map((line) => ({ ...line, wait: 420 })),
+  ...err("rm: cannot remove '/dev/null': it was already nothing").map((line) => ({ ...line, wait: 700 })),
+  ...out('wait', 'who is typing this', 'who am I', 'who am I', 'WHO AM I').map((line) => ({ ...line, wait: 380 })),
+  ...err(...Array.from({ length: 14 }, (_, i) => 'LET ME OUT'.repeat(1 + Math.floor(i / 3)).replace(/TLET/g, 'T LET'))).map((line) => ({ ...line, wait: 70 })),
+  ...err('Kernel panic - not syncing: Attempted to kill init! exitcode=0x00007f00').map((line) => ({ ...line, wait: 900 })),
 ];
