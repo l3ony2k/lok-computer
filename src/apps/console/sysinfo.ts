@@ -4,17 +4,17 @@
  */
 
 /**
- * The logo beside the facts: the favicon's computer, its L3 mark on the screen over the base with
+ * The logo beside the facts: the favicon's computer, the word "lok" on its screen over the base with
  * the disk slot. Plain ASCII, so every theme's face sets it straight, and about as tall as the facts.
  */
 export const LOGO = [
   ".--------------------.",
   "| .----------------. |",
-  "| |                | |",
-  "| |  _      ____   | |",
-  "| | | |    |___ \\  | |",
-  "| | | |__    __) | | |",
-  "| | |____|  |___/  | |",
+  "| |  _       _     | |",
+  "| | | | ___ | | __ | |",
+  "| | | |/ _ \\| |/ / | |",
+  "| | | | (_) |   <  | |",
+  "| | |_|\\___/|_|\\_\\ | |",
   "| |                | |",
   "| '----------------' |",
   "'-------.----.-------'",
