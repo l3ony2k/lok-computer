@@ -15,6 +15,7 @@ import { useApplicationLauncher } from '@/hooks/useApplicationLauncher';
 import { matchRoute, parseWindowSpec, type RouteConfig } from '@/config/routes';
 import { THEME_QUERY_PARAM } from '@/lib/theme';
 import { trackPageview } from '@/lib/analytics';
+import { RETURNED_FROM_PANIC } from '@/lib/system';
 
 const resetUrl = () => {
   if (window.location.pathname !== '/' || window.location.search || window.location.hash) {
@@ -63,6 +64,13 @@ export const RouteInterpreter = () => {
       }
       console.info(`[RouteInterpreter] Opened ${windowSpecs.length} windows from URL`);
     };
+
+    // After a panic screen the console is waiting with a remark.
+    if (RETURNED_FROM_PANIC) {
+      const open = restored.find((entry) => entry.componentType === 'Console');
+      if (open) focusWindow(open.id);
+      else openApplication('Console');
+    }
 
     const { pathname, search } = window.location;
     const searchParams = new URLSearchParams(search);

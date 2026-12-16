@@ -6,6 +6,10 @@ Add an entry here for every version bump.
 
 ### Session: 3.6.0 — One DOS theme, one window at a time (2026-12-15)
 
+*   **Single-window layouts lose their window controls**: under Palm and TUI a window has only Close in its title bar, its menu is Share Window and Close (`buildWindowMenu`'s `singleWindow`), and a title double-click does nothing.
+*   **`rm` behaves like rm** (`src/apps/console/rm.ts`, tested): `rm` and `rm -rf` ask for an operand, `rm -rf /` is denied permission, `sudo rm -rf /` meets the root failsafe, and only `sudo rm -rf --no-preserve-root /` or `sudo rm -rf /*` takes the system down. It is no longer listed in `help`. `sudo` before any other command runs it; an unknown command answers `name: command not found`.
+*   **A way back from the panic**: the song opens in a new tab, and returning to the panic tab restarts for real. The first boot after a panic (that restart, or a reload) opens the Console, which says so once.
+
 The two DOS-era text-mode themes, `tui` (TuiCss) and `386` (BOOTSTRA.386), are one theme, `tui`, and it is a one-window, full-screen layout: a DOS text-mode program never had free-floating overlapping windows.
 
 *   **How much the layout assumed "palm = framed phone"**: very little. `layout === 'palm'` was read in five places (`Desktop.tsx` twice for the bars and once for the overlay root, `DraggableWindow.tsx` for `fillsScreen`, `DesktopIcons.tsx` for the grid, `ThemePicker.tsx` for the confirmation), no stylesheet keys on `data-layout="palm"`, and the phone frame itself is CSS in Palm's stylesheet. Only two of the five meant "framed": the overlay root and the confirmation. So the layout value stays, and a registry flag, `phoneFrame`, carries the frame: `Desktop.tsx` contains the overlay root only for a theme with the flag, and the picker's rule reads it. No code was forked; `PalmBar`/`PalmTabBar` draw TUI's menu bar and status line from TUI's stylesheet.

@@ -1,12 +1,32 @@
 import { useEffect } from "react";
 import type { ThemeId } from "@/lib/theme";
-import { SYSTEM_VERSION } from "@/lib/system";
+import { SYSTEM_VERSION, markPanicked, rebootSystem } from "@/lib/system";
 import "./kernel-panic.css";
 
 /** Every "restart" on a panic screen leads here. The joke for whoever ran rm -rf /. */
 export const RICK_ROLL_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 
-const retry = () => window.open(RICK_ROLL_URL, "_blank", "noopener,noreferrer");
+/** Set once the song has been opened: coming back to this tab then restarts for real. */
+let songOpened = false;
+
+const retry = () => {
+  songOpened = true;
+  window.open(RICK_ROLL_URL, "_blank", "noopener,noreferrer");
+};
+
+/** The way back: whoever returns from the song finds the computer starting again. */
+const useReturnFromSong = () => {
+  useEffect(() => {
+    markPanicked();
+    let left = false;
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") left = songOpened;
+      else if (left) void rebootSystem("restart after kernel panic");
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+};
 
 /** "Press any key": a key or a tap anywhere restarts (into the song). */
 const useAnyKey = (enabled: boolean) => {
@@ -197,8 +217,9 @@ const SCREENS: Record<ThemeId, () => React.JSX.Element> = {
   glass: RestartNotice,
 };
 
-/** The screen after `rm -rf /`, in the style of the running theme; every way out plays the song. */
+/** The screen after `rm -rf /`, in the style of the running theme; every way out plays the song, and coming back from it restarts. */
 export const KernelPanic = ({ theme }: { theme: ThemeId }) => {
   const Screen = SCREENS[theme] ?? LinuxPanic;
+  useReturnFromSong();
   return <Screen />;
 };

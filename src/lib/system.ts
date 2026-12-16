@@ -59,6 +59,29 @@ export const consumeBootMode = (): SystemBootMode => {
   }
 };
 
+const PANICKED_KEY = "lok.panicked";
+
+/** The panic screen leaves this behind, so the next ordinary boot knows what it follows. */
+export const markPanicked = () => {
+  try {
+    sessionStorage.setItem(PANICKED_KEY, "1");
+  } catch {
+    // Without storage the console simply has nothing to say afterwards.
+  }
+};
+
+/** True for the one page load that follows a panic screen (a reload, or the way back from it). */
+export const RETURNED_FROM_PANIC = (() => {
+  try {
+    if (sessionStorage.getItem(BOOT_MODE_KEY) === "kernel-panic") return false;
+    const panicked = sessionStorage.getItem(PANICKED_KEY) === "1";
+    sessionStorage.removeItem(PANICKED_KEY);
+    return panicked;
+  } catch {
+    return false;
+  }
+})();
+
 export const requestSystemUpdateCheck = () => {
   window.dispatchEvent(new CustomEvent("lok-computer:check-update", { detail: { manual: true } }));
 };

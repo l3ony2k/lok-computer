@@ -17,8 +17,13 @@ export interface WindowMenuActions {
 }
 
 /** The window menu, shared by the title bar's icon menu, its right-click, and the taskbar. */
-export const buildWindowMenu = (window: DesktopWindow, actions: WindowMenuActions): MenuEntry[] => {
-  const items: MenuEntry[] = [
+export const buildWindowMenu = (
+  window: DesktopWindow,
+  actions: WindowMenuActions,
+  /** One window at a time, each filling the desktop (Palm, TUI): nothing to minimize, maximize or shade. */
+  { singleWindow = false }: { singleWindow?: boolean } = {},
+): MenuEntry[] => {
+  const items: MenuEntry[] = singleWindow ? [] : [
     window.minimized
       ? { label: 'Restore', action: actions.unminimize }
       : { label: 'Minimize', action: actions.minimize },
@@ -31,8 +36,10 @@ export const buildWindowMenu = (window: DesktopWindow, actions: WindowMenuAction
     items.push({ label: 'Detach from stack', action: actions.detach });
   }
   if (actions.share !== undefined) {
-    items.push({ type: 'divider' }, { label: 'Share Window', disabled: !actions.share, action: actions.share ?? undefined });
+    if (items.length) items.push({ type: 'divider' });
+    items.push({ label: 'Share Window', disabled: !actions.share, action: actions.share ?? undefined });
   }
-  items.push({ type: 'divider' }, { label: 'Close', action: actions.close });
+  if (items.length) items.push({ type: 'divider' });
+  items.push({ label: 'Close', action: actions.close });
   return items;
 };

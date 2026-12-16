@@ -18,11 +18,13 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-15',
     title: 'One DOS',
     notes: [
+      'Windows in the one-at-a-time themes (TUI, Palm) keep only Close: there is nothing to minimize, zoom or shade.',
+      'The console’s rm answers like the real one.',
       'TUI and 386 are one theme now, TUI: Turbo Vision’s blue windows in double-line frames, with 386’s grey dialogs and menus, red hot-key letters and cyan fields.',
       'It is text mode, so one window fills the screen at a time, between the menu bar on the top row and a status line on the bottom one.',
       'The status line lists Home and the open windows; Alt+1 to Alt+9 switch between them and Alt+0 shows the desktop.',
       'Choosing TUI asks first, because every open window is resized; any other theme brings the floating windows back as they were.',
-      'If you had chosen 386, you now get TUI. The screen after rm -rf / is DOS’s “Abort, Retry, Fail?”.',
+      'If you had chosen 386, you now get TUI. The kernel panic screen is DOS’s “Abort, Retry, Fail?”.',
       'Muted text in TUI is readable on the blue, and Chance’s table is blue like every other window.',
     ],
   },
@@ -34,7 +36,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'A new theme, Glass: a modern Mac in light and dark, with a menu bar, traffic-light windows, a Dock and a wallpaper.',
       'Its controls are Liquid Glass UI’s own: buttons, segmented controls and tabs, switches, sliders, dropdowns, menus, the Dock, the launcher, alerts and notifications are real liquid glass that bends what lies behind it.',
       'Point at a Dock item for its window’s name; the first item opens the launcher, whose kinds of result bud off the empty field as droplets.',
-      'Glass honours reduced transparency and reduced motion, and has its own screen for when you type rm -rf /.',
+      'Glass honours reduced transparency and reduced motion, and has its own kernel panic screen.',
       'Its menu bar is clear over the wallpaper, toolbars belong to the title bar, menus are one frosted material, and the Dock is a shelf of large icons; windows open with a short scale and fade.',
       'Glass stays smooth with many windows open: controls in windows no longer redraw on every mouse move, and the Dock re-reads what is behind it only when that changes.',
       'Guestbook, Fedi, Bsky and Are.na show one message per loading, empty or failed state, with a retry where a load failed.',
@@ -165,7 +167,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     notes: [
       'lok.computer installs as an app: a service worker keeps the shell and everything the boot screen warms, so after one visit the desktop opens with no connection at all, and iPhones add it to the home screen full-screen.',
       'A Palm theme: one app fills the screen, a tab bar below switches between them, and on a big screen the desktop sits in a phone-sized frame in the middle.',
-      'rm -rf / on a Palm ends in the Fatal Exception dialog.',
+      'A kernel panic on a Palm is the Fatal Exception dialog.',
     ],
   },
   {
@@ -174,7 +176,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'BeOS, panics and a BIOS',
     notes: [
       'A BeOS theme: yellow window tabs that are the drag handle, a gray Deskbar, bevelled controls and the blue-green desktop, after beos-css.',
-      'rm -rf / now ends the way each system would: a blue screen on 98, XP and 7, the bomb on System, a Guru Meditation on TUI, "Abort, Retry, Fail?" on 386, a Host_Error on CS 1.6, Kernel Debugging Land on BeOS. Every way out still plays the song.',
+      'A kernel panic now looks the way each system’s would: a blue screen on 98, XP and 7, the bomb on System, a Guru Meditation on TUI, "Abort, Retry, Fail?" on 386, a Host_Error on CS 1.6, Kernel Debugging Land on BeOS. Every way out still plays the song.',
       'The boot screen reports real numbers: script and asset bytes, the Are.na index latency and cache hit rate, browser storage and heap, and how many windows came back.',
       'Hold DEL during boot (or press the DEL button) for a blue setup utility that edits the same settings as Config: theme, color mode, wallpaper, CRT, the cat, icons, double-click. F10 saves, Esc puts everything back.',
     ],

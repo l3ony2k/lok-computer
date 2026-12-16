@@ -53,7 +53,8 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
   const { definition } = useTheme();
   const glassKit = useGlassKit();
   // The palm layout shows one window at a time, each filling the screen.
-  const fillsScreen = windowProps.maximized || definition.layout === 'palm';
+  const singleWindow = definition.layout === 'palm';
+  const fillsScreen = windowProps.maximized || singleWindow;
   const [isInteracting, setIsInteracting] = useState(false);
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
   // Snapping: the zone under the pointer during a drag, and the rectangle previewed for it.
@@ -158,7 +159,7 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
   };
 
   const handleTitleDoubleClick = (e: React.MouseEvent) => {
-    if ((e.target as Element).closest(WINDOW_DRAG_CANCEL)) return;
+    if (singleWindow || (e.target as Element).closest(WINDOW_DRAG_CANCEL)) return;
     onTitleDoubleClick(windowProps);
   };
 
@@ -177,7 +178,7 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
         unstackWindow(windowProps.id);
         updateWindowPosition(windowProps.id, (windowProps.x ?? 0) + STACK_STRIP_MARGIN, (windowProps.y ?? 0) + STACK_STRIP_MARGIN);
       } : undefined,
-    });
+    }, { singleWindow });
   };
 
   // Alt (Option) while dragging previews a half or quarter by pointer position;
@@ -414,37 +415,42 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
             </button>
             <span className="window-title flex-1 truncate">{windowProps.title}</span>
             <div className="window-controls flex gap-1">
-              <button
-                className="retro-button window-control"
-                data-window-control="minimize"
-                onClick={handleMinimize}
-                title="Minimize"
-                aria-label="Minimize"
-              >
-                <Minimize className="w-3 h-3" />
-              </button>
-              {windowProps.maximized ? (
-                <button
-                  className="retro-button window-control"
-                  data-window-control="restore"
-                  onClick={handleMaximizeRestore}
-                  title="Restore"
-                  aria-label="Restore"
-                >
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M8 0H2C1.44772 0 1 0.447715 1 1V7C1 7.55228 1.44772 8 2 8H8C8.55228 8 9 7.55228 9 7V1C9 0.447715 8.55228 0 8 0ZM8 7H2V1H8V7ZM10 3H9V4H10V10H4V9H3V10C3 10.5523 3.44772 11 4 11H10C10.5523 11 11 10.5523 11 10V4C11 3.44772 10.5523 3 10 3Z" fill="currentColor" />
-                  </svg>
-                </button>
-              ) : (
-                <button
-                  className="retro-button window-control"
-                  data-window-control="maximize"
-                  onClick={handleMaximizeRestore}
-                  title="Maximize"
-                  aria-label="Maximize"
-                >
-                  <Maximize className="w-3 h-3" />
-                </button>
+              {/* One window at a time fills the desktop: only Close means anything. */}
+              {!singleWindow && (
+                <>
+                  <button
+                    className="retro-button window-control"
+                    data-window-control="minimize"
+                    onClick={handleMinimize}
+                    title="Minimize"
+                    aria-label="Minimize"
+                  >
+                    <Minimize className="w-3 h-3" />
+                  </button>
+                  {windowProps.maximized ? (
+                    <button
+                      className="retro-button window-control"
+                      data-window-control="restore"
+                      onClick={handleMaximizeRestore}
+                      title="Restore"
+                      aria-label="Restore"
+                    >
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 0H2C1.44772 0 1 0.447715 1 1V7C1 7.55228 1.44772 8 2 8H8C8.55228 8 9 7.55228 9 7V1C9 0.447715 8.55228 0 8 0ZM8 7H2V1H8V7ZM10 3H9V4H10V10H4V9H3V10C3 10.5523 3.44772 11 4 11H10C10.5523 11 11 10.5523 11 10V4C11 3.44772 10.5523 3 10 3Z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  ) : (
+                    <button
+                      className="retro-button window-control"
+                      data-window-control="maximize"
+                      onClick={handleMaximizeRestore}
+                      title="Maximize"
+                      aria-label="Maximize"
+                    >
+                      <Maximize className="w-3 h-3" />
+                    </button>
+                  )}
+                </>
               )}
               <button
                 className="retro-button window-control"

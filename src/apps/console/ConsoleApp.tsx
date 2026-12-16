@@ -8,7 +8,8 @@ import { APPEARANCES, THEMES, THEME_IDS, isAppearance, isThemeId, supportsAppear
 import { APP_LIST } from '@/config/apps';
 import { MEDIA_PLAYER_TYPE, createMediaItem, createMediaRequest, isPlayableMedia, normalizeMediaUrl } from '@/apps/media/mediaLibrary';
 import { WindowLayout } from '@/components/window/WindowLayout';
-import { rebootIntoKernelPanic, rebootSystem, requestSystemUpdateCheck, SYSTEM_VERSION } from '@/lib/system';
+import { RETURNED_FROM_PANIC, rebootIntoKernelPanic, rebootSystem, requestSystemUpdateCheck, SYSTEM_VERSION } from '@/lib/system';
+import { DESTRUCTION_LINES, runShellLine } from './rm';
 
 interface LogEntry {
   id: string;
@@ -101,6 +102,9 @@ const LogItem: React.FC<LogItemProps> = ({ log, getLogColor, formatMessage }) =>
     </div>
   );
 };
+
+/** The remark after a panic is made once a page load, however often the console is opened. */
+let panicRemarked = false;
 
 export const ConsoleApp: React.FC = () => {
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -280,11 +284,6 @@ export const ConsoleApp: React.FC = () => {
       name: 'reboot',
       description: 'Hard reload and boot the system again',
       action: () => void rebootSystem('console reboot command')
-    },
-    'rm -rf /': {
-      name: 'rm -rf /',
-      description: 'Do not run this command',
-      action: () => simulateSystemDeletion()
     }
   };
 
@@ -317,6 +316,12 @@ export const ConsoleApp: React.FC = () => {
 
     // Initial welcome message
     console.info('lok.computer console');
+    // Back from the panic screen (and the song): the console has a word about it, once.
+    if (RETURNED_FROM_PANIC && !panicRemarked) {
+      panicRemarked = true;
+      console.warn('Root filesystem restored from the last snapshot. Nothing was lost.');
+      console.log('That was fun. Please never run that on a computer of your own.');
+    }
 
     return () => {
       console.log = originalConsoleLog;
@@ -352,38 +357,19 @@ export const ConsoleApp: React.FC = () => {
     }
   };
 
-  const simulateSystemDeletion = () => {
+  // The root filesystem goes, a line at a time, and the system restarts into its panic screen.
+  const destroySystem = () => {
     setIsDeleting(true);
-
-    const criticalPaths = [
-      '/system32',
-      '/usr/bin',
-      '/boot',
-      '/etc',
-      '/var/log',
-      '/home/guest',
-      '/dev',
-      '/proc',
-      '/lok.computer',
-      '/desktop',
-      '/apps',
-      '/images',
-      '/videos',
-    ];
-
     let i = 0;
     const interval = setInterval(() => {
-      if (i >= criticalPaths.length) {
+      if (i >= DESTRUCTION_LINES.length) {
         clearInterval(interval);
-        console.error('INIT PROCESS LOST. ROOT FILESYSTEM UNAVAILABLE.');
-        setTimeout(() => {
-          void rebootIntoKernelPanic();
-        }, 2000);
+        setTimeout(() => void rebootIntoKernelPanic(), 1500);
         return;
       }
-      console.log(`Deleting ${criticalPaths[i]}...`);
+      console.error(DESTRUCTION_LINES[i].text);
       i++;
-    }, 500);
+    }, 400);
   };
 
   const handleCommand = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -396,11 +382,15 @@ export const ConsoleApp: React.FC = () => {
       setHistoryIndex(-1);
       setCommand('');
 
-      const [cmdName, ...args] = trimmedCommand.split(' ');
-      const isDangerousRemove = /^(sudo\s+)?rm\s+-(?=[a-z]*r)(?=[a-z]*f)[a-z]+\s+(--no-preserve-root\s+)?\/(\*)?$/i.test(trimmedCommand);
-      const cmd = isDangerousRemove
-        ? commands['rm -rf /']
-        : commands[cmdName.toLowerCase()] || commands[trimmedCommand.toLowerCase()];
+      // rm and sudo answer as a shell would (rm.ts); `sudo` before anything else runs it as usual.
+      const shell = runShellLine(trimmedCommand);
+      if (shell && 'lines' in shell) {
+        for (const line of shell.lines) console[line.level](line.text);
+        if (shell.destroy) destroySystem();
+        return;
+      }
+      const [cmdName, ...args] = (shell ? shell.rest : trimmedCommand).split(/\s+/);
+      const cmd = commands[cmdName.toLowerCase()];
 
       if (cmd) {
         try {
@@ -409,7 +399,7 @@ export const ConsoleApp: React.FC = () => {
           console.error(`Error executing command: ${err instanceof Error ? err.message : String(err)}`);
         }
       } else {
-        console.error(`Command not found: ${cmdName}`);
+        console.error(`${shell ? 'sudo: ' : ''}${cmdName}: command not found`);
       }
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
