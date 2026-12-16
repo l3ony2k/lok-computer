@@ -48,4 +48,12 @@ describe('console completion', () => {
     expect(completeLine('version x', source)).toEqual({ line: 'version x', choices: [] });
     expect(completeLine('theme set glass x', source)).toEqual({ line: 'theme set glass x', choices: [] });
   });
+
+  test('completes paths for cd, ls and cat', () => {
+    const paths = (partial: string) => ['Desktop/', 'Documents/', 'notes.txt'].filter((name) => name.startsWith(partial));
+    expect(completeLine('cd Des', { ...source, paths })).toEqual({ line: 'cd Desktop/', choices: [] });
+    expect(completeLine('cat no', { ...source, paths })).toEqual({ line: 'cat notes.txt ', choices: [] });
+    expect(completeLine('ls D', { ...source, paths }).choices).toEqual(['Desktop/', 'Documents/']);
+    expect(completeLine('ls -l', { ...source, paths })).toEqual({ line: 'ls -l', choices: [] });
+  });
 });

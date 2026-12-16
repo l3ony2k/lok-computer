@@ -12,6 +12,7 @@ import { RETURNED_FROM_PANIC, compareSystemVersions, fetchSystemVersion, rebootI
 import { usePersistedState } from '@/hooks/useStorage';
 import { DESTRUCTION_LINES, runShellLine } from './rm';
 import { completeLine } from './completion';
+import { BINARY, DENIED, FS_ERRORS, HOME, LOCKED, buildFs, completePath, displayPath, isDir, listDir, lookup, resolvePath } from './fs';
 
 interface LogEntry {
   id: string;
@@ -21,6 +22,8 @@ interface LogEntry {
   type: 'log' | 'error' | 'warn' | 'info' | 'command';
   /** Printed by a command the person ran, not by the app's own logging: shown whole, never folded. */
   reply?: boolean;
+  /** The directory a `command` line was typed in: its prompt keeps showing it. */
+  cwd?: string;
   expanded?: boolean;
 }
 
@@ -77,7 +80,8 @@ const FOLD_SHOWN_LINES = 10;
 const MAX_SCROLLBACK = 1000;
 
 /** The shell prompt, before the line being typed and before each line that was. */
-const PROMPT = 'user@lok.computer:~$';
+/** The prompt in a directory, shown as a shell shows it (`~` for home). */
+const promptAt = (cwd: string) => `user@lok.computer:${displayPath(cwd)}$`;
 
 const LogItem: React.FC<LogItemProps> = ({ log, getLogColor, formatMessage }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -100,7 +104,7 @@ const LogItem: React.FC<LogItemProps> = ({ log, getLogColor, formatMessage }) =>
     <div className={`console-line ${getLogColor(log.type)}`}>
       <div className="flex-1 overflow-hidden min-w-0">
         <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-          {log.type === 'command' && <span className="console-command-prompt">{PROMPT} </span>}
+          {log.type === 'command' && <span className="console-command-prompt">{promptAt(log.cwd ?? HOME)} </span>}
           {highlightPrefix(firstLine)}{restLines}
         </span>
         {isLong && (
@@ -168,6 +172,15 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
 
   // The app's own logging reaches the screen only while `logs` follows it, as `tail -f` would;
   // otherwise it would cut through what the commands print. Ctrl+C ends it.
+  // The working directory, in a ref as well so a line echoed in the same tick as `cd` reads the new one.
+  const [cwd, setCwdState] = useState(HOME);
+  const cwdRef = useRef(HOME);
+  const setCwd = (path: string) => {
+    cwdRef.current = path;
+    setCwdState(path);
+  };
+  const fsRoot = useRef(buildFs({ apps: APP_LIST.map((app) => app.name), themes: [...THEME_IDS], version: SYSTEM_VERSION })).current;
+
   const [isFollowing, setIsFollowing] = useState(false);
   const following = useRef(false);
   const follow = (on: boolean) => {
@@ -398,28 +411,61 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
     },
     ls: {
       name: 'ls',
-      description: 'List the applications',
+      description: 'List a directory',
       unlisted: true,
-      action: (args) => {
-        const target = args?.find((arg) => !arg.startsWith('-'));
-        if (target && !['.', '~', '~/', '/home/user', '/home/user/'].includes(target)) {
-          return print('error', `ls: cannot access '${target}': No such file or directory`);
+      action: (args = []) => {
+        const flags = args.filter((arg) => arg.startsWith('-')).join('');
+        const targets = args.filter((arg) => !arg.startsWith('-'));
+        const all = flags.includes('a');
+        const long = flags.includes('l');
+        const format = (names: string[], dir?: Record<string, unknown>) =>
+          long
+            ? names.map((name) => `${name.endsWith('/') ? 'drwxr-xr-x' : dir?.[name] === BINARY ? '-rwxr-xr-x' : '-rw-r--r--'}  ${name}`).join('\n')
+            : names.join('  ');
+        for (const target of targets.length ? targets : ['.']) {
+          const found = lookup(fsRoot, resolvePath(cwdRef.current, target));
+          if ('error' in found) print('error', `ls: cannot access '${target}': ${FS_ERRORS[found.error]}`);
+          else if (found.node === DENIED) print('error', `ls: cannot open directory '${target}': ${FS_ERRORS.denied}`);
+          else if (!isDir(found.node)) say(format([target]));
+          else {
+            const names = listDir(found.node, all);
+            if (targets.length > 1) say(`${target}:`);
+            if (names.length) say(format(names, found.node));
+          }
         }
-        say(APP_LIST.map((app) => app.name).join('\n'));
       }
     },
     cd: {
       name: 'cd',
-      description: 'Stay at home',
+      description: 'Change the directory',
       unlisted: true,
-      action: (args) => {
-        const target = args?.[0];
-        if (target && !['.', '~', '~/', '/home/user', '/home/user/'].includes(target)) {
-          print('error', `cd: ${target}: No such file or directory`);
+      action: (args = []) => {
+        const target = args[0] ?? '~';
+        const path = resolvePath(cwdRef.current, target);
+        const found = lookup(fsRoot, path);
+        if ('error' in found) print('error', `cd: ${target}: ${FS_ERRORS[found.error]}`);
+        else if (found.node === DENIED) print('error', `cd: ${target}: ${FS_ERRORS.denied}`);
+        else if (!isDir(found.node)) print('error', `cd: ${target}: ${FS_ERRORS.notdir}`);
+        else setCwd(path);
+      }
+    },
+    cat: {
+      name: 'cat',
+      description: 'Print a file',
+      unlisted: true,
+      action: (args = []) => {
+        if (args.length === 0) return fail('cat', 'missing file operand', 'cat <file>');
+        for (const target of args) {
+          const found = lookup(fsRoot, resolvePath(cwdRef.current, target));
+          if ('error' in found) print('error', `cat: ${target}: ${FS_ERRORS[found.error]}`);
+          else if (found.node === DENIED || isDir(found.node)) print('error', `cat: ${target}: Is a directory`);
+          else if (found.node === LOCKED) print('error', `cat: ${target}: ${FS_ERRORS.denied}`);
+          else if (found.node === BINARY) print('error', `cat: ${target}: cannot print a binary file`);
+          else if (found.node) say(found.node);
         }
       }
     },
-    pwd: { name: 'pwd', description: 'Print the directory', unlisted: true, action: () => say('/home/user') },
+    pwd: { name: 'pwd', description: 'Print the directory', unlisted: true, action: () => say(cwdRef.current) },
     whoami: { name: 'whoami', description: 'Print the user', unlisted: true, action: () => say('user') },
     hostname: { name: 'hostname', description: 'Print the host', unlisted: true, action: () => say('lok.computer') },
     date: { name: 'date', description: 'Print the date', unlisted: true, action: () => say(new Date().toString()) },
@@ -533,11 +579,14 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
 
   /** Leaves a typed line in the scrollback behind its prompt. */
   const echoLine = (text: string) => {
+    // Read now: the state update runs later, after a `cd` on this very line has moved on.
+    const typedIn = cwdRef.current;
     setLogs((prev) => [...prev.slice(-(MAX_SCROLLBACK - 1)), {
       id: createId(),
       timestamp: new Date().toLocaleTimeString(),
       message: [text],
       type: 'command',
+      cwd: typedIn,
     }]);
   };
 
@@ -574,6 +623,7 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
         openWindows: windows.map((w) => w.title),
         themes: [...THEME_IDS],
         appearances: [...APPEARANCES],
+        paths: (partial) => completePath(fsRoot, cwdRef.current, partial),
       });
       if (completion.choices.length > 0) {
         echoLine(command);
@@ -653,7 +703,7 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
         {/* The prompt is the last line of the output and scrolls with it; a running command has none. */}
         {!isDeleting && (
           <label className="console-line console-command-row">
-            {!isFollowing && <span className="console-command-prompt shrink-0">{PROMPT}</span>}
+            {!isFollowing && <span className="console-command-prompt shrink-0">{promptAt(cwd)}</span>}
             <input
               ref={inputRef}
               type="text"

@@ -12,6 +12,8 @@ export interface CompletionSource {
   openWindows: string[];
   themes: string[];
   appearances: string[];
+  /** The ways to finish a half-typed path (`cd`, `ls`, `cat`); a directory ends in a slash. */
+  paths?: (partial: string) => string[];
 }
 
 export interface Completion {
@@ -35,6 +37,8 @@ const commonPrefix = (words: string[]): string => {
   }
   return prefix;
 };
+
+const PATH_COMMANDS = ['cd', 'ls', 'cat'];
 
 /** The choices for the rest of the line after `head` (the words already complete, lower case). */
 const choicesAfter = (head: string[], source: CompletionSource): string[] => {
@@ -66,9 +70,13 @@ export const completeLine = (line: string, source: CompletionSource): Completion
   const partial = named ? body.replace(/^\S+\s+\S+\s+/, '') : words[words.length - 1];
   const kept = named ? `${words[0]} ${words[1]} ` : body.slice(0, body.length - partial.length);
 
-  const matches = choicesAfter(head, source).filter((choice) => choice.toLowerCase().startsWith(partial.toLowerCase()));
+  // A path completes from the file system; a directory takes no space, so the next part can follow.
+  const isPath = head.length > 0 && PATH_COMMANDS.includes(head[0]) && !partial.startsWith('-');
+  const matches = isPath
+    ? source.paths?.(partial) ?? []
+    : choicesAfter(head, source).filter((choice) => choice.toLowerCase().startsWith(partial.toLowerCase()));
   if (matches.length === 0) return unchanged;
-  if (matches.length === 1) return { line: `${lead}${kept}${matches[0]} `, choices: [] };
+  if (matches.length === 1) return { line: `${lead}${kept}${matches[0]}${matches[0].endsWith('/') ? '' : ' '}`, choices: [] };
 
   const prefix = commonPrefix(matches);
   if (prefix.length > partial.length) return { line: `${lead}${kept}${prefix}`, choices: [] };
