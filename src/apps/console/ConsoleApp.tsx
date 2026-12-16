@@ -15,7 +15,8 @@ interface LogEntry {
   id: string;
   timestamp: string;
   message: unknown[];
-  type: 'log' | 'error' | 'warn' | 'info';
+  /** `command` is a line the visitor typed, shown behind the prompt it was typed at. */
+  type: 'log' | 'error' | 'warn' | 'info' | 'command';
   expanded?: boolean;
 }
 
@@ -64,6 +65,9 @@ const highlightPrefix = (text: string): React.ReactNode => {
 
 const FOLD_SHOWN_LINES = 10;
 
+/** The shell prompt, before the line being typed and before each line that was. */
+const PROMPT = 'user@lok.computer:~$';
+
 const LogItem: React.FC<LogItemProps> = ({ log, getLogColor, formatMessage }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const displayMessage = formatMessage(log.message);
@@ -82,23 +86,22 @@ const LogItem: React.FC<LogItemProps> = ({ log, getLogColor, formatMessage }) =>
   const restLines = firstNewline >= 0 ? content.slice(firstNewline) : '';
 
   return (
-    <div className={`mb-1 ${getLogColor(log.type)}`}>
-      <div className="flex items-baseline">
-        <span className="console-timestamp mr-2 select-none text-xs shrink-0">[{log.timestamp}]</span>
-        <div className="flex-1 overflow-hidden min-w-0">
-          <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-            {highlightPrefix(firstLine)}{restLines}
-          </span>
-          {isLong && (
-            <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="console-expand block text-xs mt-1 focus:outline-none underline decoration-dotted"
-            >
-              {isExpanded ? 'Show less' : `Show ${lines.length - FOLD_SHOWN_LINES} more ${lines.length - FOLD_SHOWN_LINES === 1 ? 'line' : 'lines'}...`}
-            </button>
-          )}
-        </div>
+    <div className={`console-line ${getLogColor(log.type)}`}>
+      <div className="flex-1 overflow-hidden min-w-0">
+        <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+          {log.type === 'command' && <span className="console-command-prompt">{PROMPT} </span>}
+          {highlightPrefix(firstLine)}{restLines}
+        </span>
+        {isLong && (
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="console-expand block text-xs mt-1 focus:outline-none underline decoration-dotted"
+          >
+            {isExpanded ? 'Show less' : `Show ${lines.length - FOLD_SHOWN_LINES} more ${lines.length - FOLD_SHOWN_LINES === 1 ? 'line' : 'lines'}...`}
+          </button>
+        )}
       </div>
+      <span className="console-timestamp select-none text-xs shrink-0">{log.timestamp}</span>
     </div>
   );
 };
@@ -294,7 +297,7 @@ export const ConsoleApp: React.FC = () => {
     const originalConsoleInfo = console.info;
 
     const originals = { log: originalConsoleLog, error: originalConsoleError, warn: originalConsoleWarn, info: originalConsoleInfo };
-    const captureLog = (type: LogEntry['type'], ...args: unknown[]) => {
+    const captureLog = (type: Exclude<LogEntry['type'], 'command'>, ...args: unknown[]) => {
       setLogs(prevLogs => [
         ...prevLogs,
         {
@@ -316,6 +319,7 @@ export const ConsoleApp: React.FC = () => {
 
     // Initial welcome message
     console.info('lok.computer console');
+    console.log('Type "help" for available commands.');
     // Back from the panic screen (and the song): the console has a word about it, once.
     if (RETURNED_FROM_PANIC && !panicRemarked) {
       panicRemarked = true;
@@ -352,6 +356,8 @@ export const ConsoleApp: React.FC = () => {
         return 'console-log-warn';
       case 'info':
         return 'console-log-info';
+      case 'command':
+        return 'console-log-command';
       default:
         return 'console-log-default';
     }
@@ -379,7 +385,12 @@ export const ConsoleApp: React.FC = () => {
       const trimmedCommand = command.trim();
       if (!trimmedCommand) return;
 
-      console.log(`> ${trimmedCommand}`);
+      setLogs((prev) => [...prev, {
+        id: createId(),
+        timestamp: new Date().toLocaleTimeString(),
+        message: [trimmedCommand],
+        type: 'command',
+      }]);
       setCommandHistory(prev => [...prev, trimmedCommand]);
       setHistoryIndex(-1);
       setCommand('');
@@ -425,30 +436,37 @@ export const ConsoleApp: React.FC = () => {
     }
   };
 
+  // A click on the terminal goes to the prompt, as in a real one; a drag that selected text is left alone.
+  const focusPrompt = (event: React.MouseEvent) => {
+    if ((event.target as Element).closest('button, a, input')) return;
+    if (window.getSelection()?.toString()) return;
+    inputRef.current?.focus({ preventScroll: true });
+  };
+
   return (
-    <WindowLayout
-      hasPadding={false}
-      className="console-layout font-mono text-sm"
-      footer={
-        <div className="app-footer-row console-command-row justify-start">
-          <span className="console-command-prompt mr-1">{'>'}</span>
-          <input
-            ref={inputRef}
-            type="text"
-            value={command}
-            onChange={(e) => setCommand(e.target.value)}
-            onKeyDown={handleCommand}
-            placeholder='Type "help" for available commands'
-            className="console-command-input bg-transparent flex-1 focus:outline-none"
-            disabled={isDeleting}
-          />
-        </div>
-      }
-    >
-      <div className="p-2 min-h-full">
+    <WindowLayout hasPadding={false} className="console-layout font-mono text-sm">
+      <div className="console-screen min-h-full" onMouseUp={focusPrompt}>
         {logs.map((log) => (
           <LogItem key={log.id} log={log} getLogColor={getLogColor} formatMessage={formatMessage} />
         ))}
+        {/* The prompt is the last line of the output and scrolls with it; a running command has none. */}
+        {!isDeleting && (
+          <label className="console-line console-command-row">
+            <span className="console-command-prompt shrink-0">{PROMPT}</span>
+            <input
+              ref={inputRef}
+              type="text"
+              value={command}
+              onChange={(e) => setCommand(e.target.value)}
+              onKeyDown={handleCommand}
+              aria-label="Command"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="console-command-input bg-transparent flex-1 min-w-0 focus:outline-none"
+            />
+          </label>
+        )}
         <div ref={consoleEndRef} />
       </div>
     </WindowLayout>

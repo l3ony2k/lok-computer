@@ -2856,17 +2856,54 @@
     background: var(--log-bg);
 }
 
-.console-layout .window-content-area,
-.console-command-row {
+.console-layout .window-content-area {
     color: var(--log-text);
     background: var(--log-bg) !important;
 }
 
+/* A terminal's screen: output lines with their time at the right edge, and the prompt as the last line. */
+.console-screen {
+    padding: 0.5rem;
+    cursor: text;
+}
+
+.console-line {
+    display: flex;
+    align-items: baseline;
+    gap: 1ch;
+    margin-bottom: 0.25rem;
+}
+
+.console-command-row {
+    margin-bottom: 0;
+}
+
+/* The field is the rest of the prompt's line: no box, no ring, whatever the theme gives its fields. */
+.console-layout .console-command-input:not(#_#_#_) {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    box-shadow: none;
+    background: transparent;
+    color: var(--log-text);
+    font: inherit;
+    caret-color: currentColor;
+}
+
+.console-log-command {
+    color: var(--log-text);
+}
+
 .console-timestamp,
-.console-command-prompt,
-.console-expand,
-.console-command-input::placeholder {
+.console-expand {
     color: var(--log-muted);
+}
+
+.console-command-prompt {
+    color: var(--log-info);
 }
 
 .console-expand:hover {

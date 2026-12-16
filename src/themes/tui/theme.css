@@ -32,7 +32,8 @@
 html[data-theme="tui"][data-layout]:not(#_) {
     /* VGA text palette */
     --vga-black: #000000;
-    --vga-blue: #0000a8;
+    /* VGA's blue is #0000a8; on a CRT it sat darker than a flat panel shows it, so it is taken down a step. */
+    --vga-blue: #000084;
     --vga-green: #00a800;
     --vga-cyan: #00a8a8;
     --vga-red: #a80000;
@@ -45,9 +46,9 @@ html[data-theme="tui"][data-layout]:not(#_) {
     --vga-yellow: #ffff55;
     --vga-white: #ffffff;
     /* ░ desktop: blue light-shade cells on gray */
-    --tv-desktop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='2' shape-rendering='crispEdges'%3E%3Crect width='4' height='2' fill='%23a8a8a8'/%3E%3Crect x='3' width='1' height='1' fill='%230000a8'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%230000a8'/%3E%3C/svg%3E");
+    --tv-desktop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='2' shape-rendering='crispEdges'%3E%3Crect width='4' height='2' fill='%23a8a8a8'/%3E%3Crect x='3' width='1' height='1' fill='%23000084'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23000084'/%3E%3C/svg%3E");
     /* ▒ scrollbar track: cyan medium shade on blue */
-    --tv-track: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%230000a8'/%3E%3Crect x='1' width='1' height='1' fill='%2300a8a8'/%3E%3Crect y='1' width='1' height='1' fill='%2300a8a8'/%3E%3C/svg%3E");
+    --tv-track: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23000084'/%3E%3Crect x='1' width='1' height='1' fill='%2300a8a8'/%3E%3Crect y='1' width='1' height='1' fill='%2300a8a8'/%3E%3C/svg%3E");
     --tv-shadow: 16px 16px 0 rgba(0, 0, 0, 0.82);
     --tv-shadow-small: 8px 8px 0 #000000;
     /* The frame's line colour: white on a blue window, black on a grey dialog. */
@@ -56,11 +57,11 @@ html[data-theme="tui"][data-layout]:not(#_) {
     /* lok tokens */
     --font-ui: "Perfect DOS VGA 437", "Lucida Console", "Courier New", monospace;
     --font-code: "Perfect DOS VGA 437", "Lucida Console", "Courier New", monospace;
-    --retro-window: 240 100% 33%;
-    --retro-window-titlebar: 240 100% 33%;
-    --background: 240 100% 33%;
+    --retro-window: 240 100% 26%;
+    --retro-window-titlebar: 240 100% 26%;
+    --background: 240 100% 26%;
     --foreground: 0 0% 100%;
-    --card: 240 100% 33%;
+    --card: 240 100% 26%;
     --card-foreground: 0 0% 100%;
     --popover: 0 0% 66%;
     --popover-foreground: 0 0% 0%;
@@ -68,7 +69,7 @@ html[data-theme="tui"][data-layout]:not(#_) {
     --primary-foreground: 0 0% 0%;
     --secondary: 0 0% 66%;
     --secondary-foreground: 0 0% 0%;
-    --muted: 240 100% 25%;
+    --muted: 240 100% 20%;
     --muted-foreground: 0 0% 66%;
     --accent: 180 100% 33%;
     --accent-foreground: 0 0% 0%;
@@ -867,19 +868,6 @@ html[data-theme="tui"][data-layout]:not(#_) .config-sidebar {
 html[data-theme="tui"][data-layout]:not(#_) .console-layout,
 html[data-theme="tui"][data-layout]:not(#_) .console-layout * {
     line-height: 16px;
-}
-
-/*
- * The console is a DOS prompt: grey on black to the window's edge. The field hint is blue for the
- * cyan fields, which cannot be read on black, and the footer's blue inset showed beside the row.
- */
-html[data-theme="tui"][data-layout]:not(#_) .console-command-input::placeholder {
-    color: var(--vga-dark);
-}
-
-html[data-theme="tui"][data-layout]:not(#_) .console-layout .window-footer {
-    padding: 0;
-    background: var(--log-bg);
 }
 
 html[data-theme="tui"][data-layout]:not(#_) .calendar-panel {
