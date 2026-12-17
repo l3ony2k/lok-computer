@@ -24,7 +24,6 @@
     "glass:css": "node scripts/glass-kit-css.mjs"
   },
   "dependencies": {
-    "@radix-ui/react-hover-card": "^1.1.1",
     "@tanstack/react-query": "^5.56.2",
     "@ui-sdk/core": "0.1.0-beta.24",
     "@ui-sdk/react": "0.1.0-beta.24",

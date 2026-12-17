@@ -1248,10 +1248,3 @@ html[data-chrome="classic"]:not(#_) .media-player-track-text {
     padding-left: 1px;
 }
 
-/*
- * A hover card is a note, not a menu: the menu panel's tight padding (rows reach its edges) left
- * the card's text against the frame.
- */
-html[data-chrome="classic"][data-layout]:not(#_) .menu-surface.hover-card {
-    padding: 10px 12px;
-}

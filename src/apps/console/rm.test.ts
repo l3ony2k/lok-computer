@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { runShellLine, type ShellResult } from './rm';
+import { HOME, buildFs } from './fs';
 
 const run = (line: string) => runShellLine(line) as ShellResult;
 const text = (line: string) => run(line).lines.map((entry) => entry.text);
@@ -52,5 +53,37 @@ describe('console rm', () => {
   test('the console does not advertise it', () => {
     const source = readFileSync(new URL('./ConsoleApp.tsx', import.meta.url), 'utf8');
     expect(source).not.toMatch(/rm -rf/);
+  });
+});
+
+describe('rm in the console file system', () => {
+  const root = buildFs({ apps: ['Notepad'], themes: ['lok'], version: '0.0.0' });
+  const at = (line: string, cwd = HOME) => {
+    const result = runShellLine(line, { root, cwd });
+    if (!result || !('lines' in result)) throw new Error('not a shell line');
+    return result;
+  };
+  const text = (line: string, cwd?: string) => at(line, cwd).lines.map((entry) => entry.text);
+
+  test('a path that is not there is reported as missing, and -f keeps quiet about it', () => {
+    expect(text('rm nothing.txt')).toEqual(["rm: cannot remove 'nothing.txt': No such file or directory"]);
+    expect(text('rm -f nothing.txt')).toEqual([]);
+  });
+
+  test('a directory needs -r', () => {
+    expect(text('rm Desktop')).toEqual(["rm: cannot remove 'Desktop': Is a directory"]);
+  });
+
+  test('what exists is never removed: the user is refused outside home, and the disk is read-only', () => {
+    expect(text('rm /etc/hostname')).toEqual(["rm: cannot remove '/etc/hostname': Permission denied"]);
+    expect(text('sudo rm /etc/hostname')).toEqual(["rm: cannot remove '/etc/hostname': Read-only file system"]);
+    expect(text('rm -rf Desktop')).toEqual(["rm: cannot remove 'Desktop': Read-only file system"]);
+    expect(text('rm -f /etc/hostname')).toEqual(["rm: cannot remove '/etc/hostname': Permission denied"]);
+  });
+
+  test('a path that climbs to the root meets the same failsafe as /', () => {
+    expect(text('rm -rf ../..')).toEqual(["rm: cannot remove '../..': Permission denied"]);
+    expect(text('sudo rm -rf ..', '/etc')[0]).toBe("rm: it is dangerous to operate recursively on '..'");
+    expect(at('sudo rm -rf --no-preserve-root ..', '/etc').destroy).toBe(true);
   });
 });

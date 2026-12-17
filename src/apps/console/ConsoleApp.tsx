@@ -652,13 +652,19 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
     }]);
   };
 
+  /** Ends a following `logs` the way Ctrl+C does, and gives the prompt back. */
+  const stopFollowing = () => {
+    follow(false);
+    say('^C');
+    inputRef.current?.focus({ preventScroll: true });
+  };
+
   const handleCommand = (e: React.KeyboardEvent<HTMLInputElement>) => {
     // A following `logs` holds the terminal: only Ctrl+C gets through, and gives the prompt back.
     if (following.current) {
       if (e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'c') {
         e.preventDefault();
-        follow(false);
-        say('^C');
+        stopFollowing();
       } else if (!e.metaKey) {
         e.preventDefault();
       }
@@ -709,7 +715,7 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
       setCommand('');
 
       // rm and sudo answer as a shell would (rm.ts); `sudo` before anything else runs it as usual.
-      const shell = runShellLine(trimmedCommand);
+      const shell = runShellLine(trimmedCommand, { root: fsRoot, cwd: cwdRef.current });
       if (shell && 'lines' in shell) {
         for (const line of shell.lines) print(line.level, line.text);
         if (shell.destroy) destroySystem();
@@ -780,6 +786,10 @@ export const ConsoleApp: React.FC<ConsoleAppProps> = ({ run }) => {
               spellCheck={false}
               className="console-command-input bg-transparent flex-1 min-w-0 focus:outline-none"
             />
+            {/* Ctrl+C for a finger: a phone's keyboard has no Control key. */}
+            {isFollowing && (
+              <button type="button" className="console-stop shrink-0" aria-label="Stop following the log" onClick={stopFollowing}>^C</button>
+            )}
           </label>
         )}
         <div ref={consoleEndRef} />

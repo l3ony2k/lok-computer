@@ -22,6 +22,17 @@
     src: url("./fonts/ms_sans_serif_bold.woff2") format("woff2");
 }
 
+/*
+ * lok's image-channel mark (U+1F733) is not in the bitmap face, and the system fallback at 11 px
+ * without smoothing was a smudge. It is drawn from a symbol font at twice the size instead.
+ */
+@font-face {
+    font-family: "Pixelated MS Sans Serif";
+    src: local("Apple Symbols"), local("Segoe UI Symbol"), local("Noto Sans Symbols2"), local("Noto Sans Symbols 2");
+    unicode-range: U+1F733;
+    size-adjust: 160%;
+}
+
 @font-face {
     font-family: "Perfect DOS VGA 437";
     font-style: normal;
@@ -957,15 +968,6 @@ html[data-theme="98"][data-layout]:not(#_) .app-window-layout > .window-content-
 
 /* ---------- Shelf ---------- */
 
-/* The hover card is an info tip. */
-html[data-theme="98"][data-layout]:not(#_) [data-radix-popper-content-wrapper] > .menu-surface {
-    padding: 5px 7px;
-    color: #000000;
-    background: #ffffe1;
-    border: 1px solid #000000;
-    box-shadow: none;
-}
-
 html[data-theme="98"][data-layout]:not(#_) .app-footer-row > span:empty {
     padding: 0;
     box-shadow: none;
@@ -1197,4 +1199,9 @@ html[data-theme="98"][data-layout]:not(#_) .about-changelog-version {
 html[data-theme="98"][data-layout]:not(#_) .about-changelog-entry[data-current="true"] .about-changelog-version {
     color: #000000;
     background: var(--c-face);
+}
+
+/* A row without a picture has no grey plate in its icon column: the list is white to its edge. */
+html[data-theme="98"][data-layout]:not(#_) .arena-file-table .arena-file-list-thumbnail:not(:has(img)) {
+    background: transparent;
 }

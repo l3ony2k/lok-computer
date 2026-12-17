@@ -1377,17 +1377,6 @@ html[data-theme="xp"][data-layout]:not(#_) .menu-item-button:is([data-highlighte
 
 /* ---------- Tips ---------- */
 
-/* An info tip: pale yellow in a black line. (Shelf's item card.) */
-html[data-theme="xp"][data-layout]:not(#_) .menu-surface[data-side][data-state] {
-    padding: 6px 8px;
-    color: #000000;
-    background: #ffffe1;
-    border: 1px solid #000000;
-    border-radius: 0;
-    box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.35);
-    font-size: var(--c-font-size);
-}
-
 /* Notifications are balloon tips over the notification area. */
 html[data-theme="xp"][data-layout]:not(#_) [data-sonner-toast] {
     padding: 8px 10px 9px !important;

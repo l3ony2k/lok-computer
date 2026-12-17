@@ -152,23 +152,6 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/componen
 
 ---
 
-### HoverCard
-
-Rich content on hover.
-
-```tsx
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-
-<HoverCard>
-  <HoverCardTrigger>Hover for more</HoverCardTrigger>
-  <HoverCardContent>
-    <p>Rich content with images, text, etc.</p>
-  </HoverCardContent>
-</HoverCard>
-```
-
----
-
 ## Design System
 
 ### Themes

@@ -706,6 +706,9 @@ function useReducedTransparency() {
   return reduced;
 }
 
+/** The smallest tile of a phone's Dock, in px; theme.css's compact `--dock-tile` clamp starts here. */
+const DOCK_MIN_TILE = 32;
+
 /**
  * The Dock: one GlassButtonGroup (48 px, the kit's `lg`) of clear glass floating over the
  * wallpaper, which it bends (tinted and solid when transparency is reduced). A Mac's Dock is never
@@ -727,6 +730,10 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
   // A desktop's Dock is a shelf of large tiles (56 px, in a 64 px shelf with rounded-rectangle
   // corners); a phone keeps the kit's 40 px row, which fits its width.
   const compact = useIsMobile();
+  // A phone's tiles stop shrinking at a size a finger can still hit (DOCK_MIN_TILE in step with
+  // theme.css); past that the Dock scrolls sideways instead of running off the screen.
+  const crowded = compact && typeof window !== 'undefined'
+    && (windows.length + 1) * (DOCK_MIN_TILE + 4) + 48 > window.innerWidth;
   const item = 'glass-dock-item';
   const menuAt = (id: string, item: Element) => {
     // The menu stands above the Dock, centred on the item, as on a Mac.
@@ -742,6 +749,7 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
         aria-label="Dock"
         className={`glass-dock text-neutral-900 dark:text-white ${compact ? '' : 'rounded-[24px]!'} ${reduced ? 'bg-white dark:bg-neutral-800' : ''}`}
         data-dock-size={compact ? 'compact' : 'regular'}
+        data-dock-crowded={crowded || undefined}
         // The tiles share the screen's width: theme.css sizes them from how many there are.
         style={{ ...tint, '--dock-count': windows.length + 1 } as CSSProperties}
       >
@@ -809,8 +817,9 @@ export function KitToaster() {
           title="Notifications"
           // A notification slides in; the page (the menu bar right above it) stays still.
           gather={false}
-          // Frosted harder than the kit's default, so what is behind turns to colour, not shapes.
-          {...(reduced ? { tint: 1, blur: 0 } : { blur: 18 })}
+          // The menus' material: a notification lands on the desktop's icons, and their labels must
+          // turn to colour behind it, not stay readable through it.
+          {...(reduced ? { tint: 1, blur: 0 } : { tint: colorScheme === 'dark' ? MENU_CARD.tint : MENU_TINT_LIGHT, blur: MENU_CARD.blur })}
           className="glass-toaster w-[min(22.5rem,calc(100vw-2rem))] text-neutral-900 dark:text-white"
         />
       </span>

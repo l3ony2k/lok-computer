@@ -1326,21 +1326,6 @@ html[data-theme="7"][data-layout]:not(#_) .calendar-panel a:hover {
 
 /* ---------- Info tips and balloons ---------- */
 
-/* The Shelf's hover card is an info tip: pale gradient, grey rounded edge, soft shadow. */
-html[data-theme="7"][data-layout]:not(#_) .menu-surface[data-side][data-state]:not(.context-menu, .menu-submenu, .select-list) {
-    padding: 8px 10px;
-    color: #575757;
-    background: linear-gradient(#ffffff, #e4e5f0);
-    border: 1px solid #767676;
-    border-radius: 3px;
-    box-shadow: 5px 5px 3px -3px rgba(0, 0, 0, 0.4);
-}
-
-html[data-theme="7"][data-layout]:not(#_) .menu-surface[data-side][data-state]:not(.context-menu, .menu-submenu, .select-list) h4 {
-    color: #000000;
-    font-weight: 400;
-}
-
 /* A toast is a notification balloon. */
 html[data-theme="7"][data-layout]:not(#_) [data-sonner-toast] {
     color: #575757 !important;
@@ -1543,4 +1528,16 @@ html[data-theme="7"][data-layout]:not(#_) .about-changelog-entry strong {
 
 html[data-theme="7"][data-layout]:not(#_) .about-changelog-entry ul {
     list-style: disc;
+}
+
+/*
+ * Aero's title has a white glow, and the title's own clip (it truncates) cut the glow into a pale
+ * rectangle the height of the text. The clip box is let out by the glow's reach and pulled back by
+ * the same margin, so the text sits where it did.
+ */
+html[data-theme="7"][data-layout]:not(#_) .window-titlebar > span.truncate {
+    padding: 9px 12px;
+    margin: -9px -12px;
+    /* The let-out box lies over the icon beside it; clicks and drags go to the bar beneath. */
+    pointer-events: none;
 }

@@ -763,6 +763,37 @@ html[data-theme="palm"][data-layout]:not(#_) .chance-history-entry[data-latest] 
     background: #000000;
 }
 
+/*
+ * Coin flips are one or two marks each: a full-width row per flip was an almost empty list with a
+ * black bar on top. They run on like a tally, each flip a small group, the newest in a frame.
+ */
+html[data-theme="palm"][data-layout]:not(#_) .chance-history-list:has(> .chance-history-entry > .chance-coin-marks) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 4px 6px;
+    padding: 6px 8px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-history-entry:has(> .chance-coin-marks) {
+    flex: none;
+    width: auto;
+    min-height: 0;
+    padding: 1px;
+    background: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-history-entry[data-latest]:has(> .chance-coin-marks) {
+    --text-color: var(--palm-ink);
+    --text-secondary: var(--palm-ink);
+    --log-muted: var(--palm-ink);
+    --detail-bg: var(--palm-paper);
+    color: var(--palm-ink);
+    background: none;
+    outline: 1px solid var(--palm-ink);
+    outline-offset: 1px;
+}
+
 /* ---------- Scrollbars ---------- */
 
 /* A Palm scroll bar: a black car on a dithered rail, between two arrows. */
@@ -1186,6 +1217,14 @@ html[data-theme="palm"][data-layout]:not(#_) .chance-count-value {
 /* The wheel's options are a list, the winner inverted. */
 html[data-theme="palm"][data-layout]:not(#_) .chance-wheel {
     --chance-wheel-accent: #000000;
+    /* One bit: every slice is paper, and the black lines between them tell them apart. */
+    --chance-wheel-tone-1: var(--palm-paper);
+    --chance-wheel-tone-2: var(--palm-paper);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .chance-wheel-slice {
+    stroke: var(--palm-ink);
+    stroke-width: 1;
 }
 
 html[data-theme="palm"][data-layout]:not(#_) .chance-wheel-options {

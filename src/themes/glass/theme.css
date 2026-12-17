@@ -1088,7 +1088,21 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-item {
 /* Tiles share the screen: 40 px on a phone (the kit's row) and 56 px on a desktop, smaller once
    there are more windows than fit (kit.tsx counts them), as a Mac's Dock shrinks when it fills. */
 html[data-theme="glass"][data-layout]:not(#_) .glass-dock {
-    --dock-tile: clamp(26px, calc((100vw - 48px) / var(--dock-count, 1) - 4px), 40px);
+    --dock-tile: clamp(32px, calc((100vw - 48px) / var(--dock-count, 1) - 4px), 40px);
+}
+
+/*
+ * A phone with more windows than 32 px tiles fit (kit.tsx marks the Dock crowded): the strip
+ * scrolls sideways under a finger instead of running off the screen. Only then, since a scrolling
+ * box clips the glass's shadow at its edge.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .taskbar-tasks:has(.glass-dock[data-dock-crowded]) {
+    max-width: 100vw;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-inline: 8px;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .glass-dock[data-dock-size="regular"] {
@@ -2217,4 +2231,97 @@ html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry li + li {
 
 html[data-theme="glass"][data-layout]:not(#_) .about-changelog-entry li::marker {
     color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+/*
+ * Glass's 32 px controls make the tab row and the footer taller than lok's, and Chance's table
+ * lost that height: in the default window the Wheel and Moon blocks cut their last line ("or press
+ * Space"). The table's own spacing gives the 20 px back.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .chance-main {
+    gap: 10px;
+    padding: 12px 16px 12px;
+}
+
+/* ---------- First-run setup ---------- */
+
+/* The title is centred like a window's; the step count keeps the trailing corner. */
+html[data-theme="glass"][data-layout]:not(#_) .oobe-window > .window-titlebar {
+    position: relative;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .oobe-window > .window-titlebar > #oobe-title {
+    flex: 0 1 auto;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .oobe-step-count {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--g-label-2);
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .oobe-step {
+    border-radius: 8px;
+}
+
+/*
+ * Off/On and the cat's colour are segmented controls: one grey track, the choice a white pill on
+ * it (two separate blue-tinted capsules read as two buttons).
+ */
+html[data-theme="glass"][data-layout]:not(#_) :is(.oobe-segmented, .oobe-oneko-options) {
+    display: inline-grid;
+    width: auto;
+    gap: 0;
+    padding: 2px;
+    background: var(--g-fill-hover);
+    border-radius: 10px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :is(.oobe-segmented, .oobe-oneko-options) button,
+html[data-theme="glass"][data-layout]:not(#_) :is(.oobe-segmented, .oobe-oneko-options) button:hover {
+    min-width: 84px;
+    min-height: 28px;
+    padding: 0 16px;
+    color: var(--g-label);
+    font-size: 13px;
+    font-weight: 500;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .oobe-oneko-options button {
+    min-height: 44px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :is(.oobe-segmented, .oobe-oneko-options) button[data-active="true"] {
+    color: var(--g-label);
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) :is(.oobe-segmented, .oobe-oneko-options) button[data-active="true"] {
+    background: rgba(255, 255, 255, 0.24);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :is(.oobe-live-preview, .oobe-summary, .oobe-page-icon) {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* The kit caps a slider at 448 px; in a settings row it runs the row's width. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-range > .max-w-md {
+    max-width: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) :is(.oobe-segmented, .oobe-oneko-options) {
+    align-self: flex-start;
+    justify-self: start;
 }

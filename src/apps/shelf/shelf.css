@@ -38,7 +38,7 @@
     min-height: 2.6em;
 }
 
-/* The hover card's kind line: the pixel mark, then the word. */
+/* An entry's kind line: the pixel mark, then the word. */
 .shelf-card-kind {
     display: flex;
     align-items: center;
