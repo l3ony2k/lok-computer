@@ -9,6 +9,7 @@
  * theme id there, `glass`, which the kit would read as light). Kit classes used in this folder
  * are compiled into kit.css: run `bun run glass:css` after changing them.
  */
+import { SvgDock, dockEngine } from './svgDock';
 import './kit.css';
 import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { GlassButton } from './liquid-glass/glass-button';
@@ -709,6 +710,7 @@ function useReducedTransparency() {
 /** The smallest tile of a phone's Dock, in px; theme.css's compact `--dock-tile` clamp starts here. */
 const DOCK_MIN_TILE = 32;
 
+
 /**
  * The Dock: one GlassButtonGroup (48 px, the kit's `lg`) of clear glass floating over the
  * wallpaper, which it bends (tinted and solid when transparency is reduced). A Mac's Dock is never
@@ -741,6 +743,9 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
     const dock = item.closest('.glass-dock')?.getBoundingClientRect() ?? rect;
     onMenu(id, rect.left + rect.width / 2, dock.top);
   };
+  if (dockEngine() === 'svg') {
+    return <SvgDock windows={windows} activeWindow={activeWindow} onSelect={onSelect} onMenu={onMenu} compact={compact} crowded={crowded} />;
+  }
   return (
     <KitRoot>
       <GlassButtonGroup
