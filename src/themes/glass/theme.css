@@ -1275,14 +1275,15 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-svg-back {
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    --lg-blur: 24px;
-    background-color: rgb(255 255 255 / 0.86);
-    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 12px 36px rgb(0 0 0 / 0.22);
+    /* The Dock's own glass: clear, a breath of frost, the appearance's tone. */
+    --lg-blur: 2px;
+    background-color: rgb(255 255 255 / 0.2);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
 html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-back {
-    background-color: rgb(40 40 42 / 0.72);
-    box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 12px 36px rgb(0 0 0 / 0.5);
+    background-color: rgb(20 20 24 / 0.28);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.42), 0 1px 3px rgb(0 0 0 / 0.3);
 }
 
 /* PROTOTYPE: the launcher on the SVG glass: Spotlight's field over its list, one card. */
