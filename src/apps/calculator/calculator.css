@@ -11,10 +11,16 @@
 
 /*
  * The calculator is a device: display and keypad in one column at most 440px
- * wide. Narrow, it fills the window and the tape opens between display and
- * keys like a paper roll. From 560px the tape runs down the right-hand side,
- * and with the tape closed the device sits centred.
+ * wide, and nothing in it scrolls but the tape's own list. The keypad's five
+ * rows share whatever height the window leaves, so a short window has short
+ * keys rather than a keypad to scroll. Narrow, the tape takes the keypad's
+ * place under the display (Tape turns it over and back); from 560px it runs
+ * down the right-hand side, and with the tape closed the device sits centred.
  */
+.calculator-root .app-window-layout > .window-content-area {
+    overflow: hidden;
+}
+
 .calculator-panel {
     height: 100%;
     min-height: 0;
@@ -22,18 +28,17 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "display" "keys";
+    overflow: hidden;
     background: var(--detail-header-bg);
 }
 
-/* Narrow with the tape open: the keys keep full rows and the tape scrolls in what is left. */
+/* Narrow with the tape open: the tape has the whole space under the display. */
 .calculator-panel[data-tape] {
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: "display" "tape" "keys";
+    grid-template-areas: "display" "tape";
 }
 
-/* Keys hold their smallest comfortable size so the tape has room to show entries. */
 .calculator-panel[data-tape] .calculator-keys {
-    grid-auto-rows: 40px;
+    display: none;
 }
 
 .calculator-display { grid-area: display; }
@@ -215,7 +220,7 @@
     min-height: 0;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: minmax(40px, 64px);
+    grid-template-rows: repeat(5, minmax(0, 72px));
     align-content: start;
     gap: 6px;
     padding: 8px;
@@ -246,8 +251,8 @@ html:not([data-chrome="classic"]) .calculator-key[data-kind="operator"] {
  * id-level selector; keys have to fill their grid row, so match that weight.
  */
 html:not(#_) .calculator-keys .calculator-key {
-    height: auto;
-    min-height: 40px;
+    height: 100%;
+    min-height: 0;
 }
 
 @container (min-width: 560px) {
@@ -266,7 +271,7 @@ html:not(#_) .calculator-keys .calculator-key {
     }
 
     .calculator-panel[data-tape] .calculator-keys {
-        grid-auto-rows: minmax(40px, 64px);
+        display: grid;
     }
 
     .calculator-display {

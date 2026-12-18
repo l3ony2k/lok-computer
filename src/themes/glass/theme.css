@@ -2423,7 +2423,8 @@ html[data-theme="glass"] .glass-toaster {
 
 /* Calculator: round 48 px keys (the kit's large size) on a fixed grid, so the keypad fits the window instead of stretching and scrolling. */
 html[data-theme="glass"][data-layout]:not(#_) .calculator-keys {
-    grid-auto-rows: 48px;
+    grid-template-rows: repeat(5, 48px);
+    align-content: center;
     justify-items: center;
     gap: 8px 6px;
 }
@@ -2507,7 +2508,8 @@ html[data-theme="glass"][data-layout]:not(#_) .window-layer {
     overflow-clip-margin: 48px;
 }
 
-html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-maximized {
+/* Not while shaded: the frame is then only its title bar, and must not cover what is under it. */
+html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-maximized:not(.is-shaded) {
     height: calc(100% - var(--taskbar-height) - var(--safe-bottom)) !important;
 }
 

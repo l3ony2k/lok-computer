@@ -43,6 +43,8 @@ const STACK_STRIP_MARGIN = 24;
 const ATTENTION_FLASHES = 3;
 const ATTENTION_PHASE_MS = 140;
 
+const SIDES_ONLY = { left: true, right: true } as const;
+
 export const DraggableWindow = memo(function DraggableWindow({ window: windowProps, isActive, isTransitioning, stackMembers, onTitleDoubleClick }: DraggableWindowProps) {
   const {
     closeWindow, focusWindow, maximizeWindow, restoreWindow,
@@ -303,14 +305,16 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
       width: ref.offsetWidth,
       height: ref.offsetHeight,
       minWidth: windowProps.minWidth ?? WINDOW_DEFAULTS.MIN_WIDTH,
-      minHeight: windowProps.minHeight ?? WINDOW_DEFAULTS.MIN_HEIGHT,
+      // A shaded window is only its title bar: it is fitted as that, and keeps the height it will open to.
+      minHeight: shaded ? 0 : windowProps.minHeight ?? WINDOW_DEFAULTS.MIN_HEIGHT,
     };
     const adjusted = adjustWindowToViewport(currentWindowData, viewport);
-    const bounds = { x: adjusted.x, y: adjusted.y, width: adjusted.width, height: adjusted.height };
+    const openHeight = typeof windowProps.height === 'number' ? windowProps.height : WINDOW_DEFAULTS.DEFAULT_HEIGHT;
+    const bounds = { x: adjusted.x, y: adjusted.y, width: adjusted.width, height: shaded ? openHeight : adjusted.height };
     // A stacked window shares its frame: resizing it resizes the stack.
     if (stacked && windowProps.stack) updateStackBounds(windowProps.stack, bounds);
     else updateWindowBounds(windowProps.id, bounds);
-  }, [windowProps.id, windowProps.minWidth, windowProps.minHeight, windowProps.stack, stacked, updateWindowDimensions, updateWindowPosition, updateWindowBounds, updateStackBounds]);
+  }, [windowProps.id, windowProps.minWidth, windowProps.minHeight, windowProps.height, windowProps.stack, shaded, stacked, updateWindowDimensions, updateWindowPosition, updateWindowBounds, updateStackBounds]);
 
   // Focus on press. The title bar itself focuses through onDragStart; its
   // buttons are excluded from dragging (WINDOW_DRAG_CANCEL), so they focus here
@@ -383,7 +387,8 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
         onResizeStart={handleInteractionStartFocus}
         onResizeStop={handleResizeStop}
         disableDragging={fillsScreen}
-        enableResizing={!fillsScreen && !shaded}
+        // Shaded, only the sides drag: the width changes and the height it opens to is kept.
+        enableResizing={fillsScreen ? false : shaded ? SIDES_ONLY : true}
         dragHandleClassName="window-titlebar"
         cancel={WINDOW_DRAG_CANCEL}
       >
