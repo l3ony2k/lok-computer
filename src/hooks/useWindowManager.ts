@@ -245,8 +245,8 @@ export const useWindowManagerController = (): WindowManagerController => {
             iconType: savedWindow.iconType || application.iconType,
             x: savedWindow.x,
             y: savedWindow.y,
-            width: savedWindow.width || application.defaultWidth,
-            height: savedWindow.height || application.defaultHeight,
+            width: Math.max(savedWindow.width || application.defaultWidth, application.minWidth ?? 0),
+            height: Math.max(savedWindow.height || application.defaultHeight, application.minHeight ?? 0),
             minimized: savedWindow.minimized || false,
             maximized: savedWindow.maximized || false,
             shaded: savedWindow.shaded || false,
@@ -254,8 +254,8 @@ export const useWindowManagerController = (): WindowManagerController => {
             stackedAt: savedWindow.stackedAt,
             wasMaximized: false,
             zIndex: savedWindow.zIndex,
-            minWidth: WINDOW_DEFAULTS.MIN_WIDTH,
-            minHeight: WINDOW_DEFAULTS.MIN_HEIGHT,
+            minWidth: application.minWidth ?? WINDOW_DEFAULTS.MIN_WIDTH,
+            minHeight: application.minHeight ?? WINDOW_DEFAULTS.MIN_HEIGHT,
             props: savedWindow.props,
           });
         }

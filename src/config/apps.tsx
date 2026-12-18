@@ -37,6 +37,9 @@ export interface ApplicationDefinition {
   component: ComponentType<any>;
   loader: () => Promise<unknown>;
   defaultWidth: number;
+  /** The smallest the window may be dragged, when the app needs more than the shared minimum. */
+  minWidth?: number;
+  minHeight?: number;
   defaultHeight: number;
   defaultProps?: Record<string, unknown>;
   singleInstance?: boolean;
@@ -166,6 +169,9 @@ export const APPLICATIONS = {
     loader: APP_MODULE_LOADERS.Calculator,
     defaultWidth: 320,
     defaultHeight: 540,
+    // Display and keypad always fit: nothing in the calculator scrolls but its tape.
+    minWidth: 260,
+    minHeight: 440,
     singleInstance: true,
     showOnDesktop: true,
   },

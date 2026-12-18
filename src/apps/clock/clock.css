@@ -221,7 +221,8 @@
         flex-basis: 100%;
     }
 
-    .clock-footer > .retro-button {
+    /* Only World's Add button moves to the edge; the stopwatch and timer keep their buttons together. */
+    .clock-footer:not(.clock-controls) > .retro-button {
         margin-left: auto;
     }
 

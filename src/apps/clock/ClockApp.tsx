@@ -325,7 +325,7 @@ const Stopwatch: React.FC<StopwatchProps> = ({ toolbar, watch, onChange }) => {
       }
     >
       <div className="clock-body">
-        <section className="clock-readout" aria-label="Stopwatch">
+        <section className="clock-readout" aria-label="Stopwatch" data-running={running || undefined}>
           <span className="clock-big text-2xl" role="timer" aria-live="off">{formatStopwatch(elapsed)}</span>
           {watch.laps.length > 0 && (
             <span className="clock-caption text-xs">
@@ -409,7 +409,14 @@ const Countdown: React.FC<CountdownProps> = ({ toolbar, timer, onChange }) => {
       }
     >
       <div className="clock-body">
-        <section className="clock-readout" aria-label="Timer" data-done={done || undefined}>
+        {/* Themes may draw the share that has run (a bar, a ring) from --clock-progress, 0 to 1. */}
+        <section
+          className="clock-readout"
+          aria-label="Timer"
+          data-done={done || undefined}
+          data-running={running || undefined}
+          style={{ '--clock-progress': timer.duration > 0 ? (1 - left / timer.duration).toFixed(4) : '0' } as React.CSSProperties}
+        >
           <span className="clock-big text-2xl" role="timer" aria-live="off">{formatCountdown(left)}</span>
           <span className="clock-caption text-xs">
             {done ? 'Time is up' : setting ? 'Set a time, then Start' : `of ${formatCountdown(timer.duration)}`}

@@ -14,6 +14,7 @@ import { copyText } from '@/lib/clipboard';
 import { useWindowTransitions } from '@/hooks/useWindowTransitions';
 import { useTheme } from '@/hooks/useTheme';
 import { useGlassKit } from '@/lib/glassKit';
+import { OwnWindowContext, type OwnWindow } from '@/hooks/useOwnWindow';
 import { pointerFromDragEvent, resolveSnapZone, snapZoneRect, tileAreaOf, type SnapRect, type SnapZone } from '@/lib/windowSnap';
 import { buildWindowMenu } from './windowMenu';
 import { forgetTabWidth, parseStackMembers, reportTabWidth, useStackTabOffset } from '@/lib/windowStacks';
@@ -316,6 +317,28 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
     else updateWindowBounds(windowProps.id, bounds);
   }, [windowProps.id, windowProps.minWidth, windowProps.minHeight, windowProps.height, windowProps.stack, shaded, stacked, updateWindowDimensions, updateWindowPosition, updateWindowBounds, updateStackBounds]);
 
+  // What the app inside may ask of its window. The object is stable; it reads the window through a ref.
+  const frameRef = useRef({ window: windowProps, free: !fillsScreen && !stacked });
+  frameRef.current = { window: windowProps, free: !fillsScreen && !stacked };
+  const contentRef = useRef<HTMLDivElement>(null);
+  const ownWindow = useMemo<OwnWindow>(() => ({
+    width: () => (frameRef.current.free && typeof frameRef.current.window.width === 'number' ? frameRef.current.window.width : null),
+    setWidth: (width) => {
+      const { window: current, free } = frameRef.current;
+      const layer = contentRef.current?.closest('.draggable-window')?.parentElement;
+      if (!free || !layer || typeof current.width !== 'number' || typeof current.height !== 'number') return;
+      const adjusted = adjustWindowToViewport({
+        x: current.x ?? 0,
+        y: current.y ?? 0,
+        width: Math.min(width, layer.clientWidth),
+        height: current.height,
+        minWidth: current.minWidth ?? WINDOW_DEFAULTS.MIN_WIDTH,
+        minHeight: current.minHeight ?? WINDOW_DEFAULTS.MIN_HEIGHT,
+      }, { width: layer.clientWidth, height: layer.clientHeight });
+      updateWindowBounds(current.id, { x: adjusted.x, width: adjusted.width });
+    },
+  }), [updateWindowBounds]);
+
   // Focus on press. The title bar itself focuses through onDragStart; its
   // buttons are excluded from dragging (WINDOW_DRAG_CANCEL), so they focus here
   // along with presses anywhere in the content. Runs for touch as well: Rnd
@@ -374,8 +397,8 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
           { x: 0, y: 0 } :
           { x: windowProps.x ?? 50, y: windowProps.y ?? 50 }
         }
-        minWidth={WINDOW_DEFAULTS.MIN_WIDTH}
-        minHeight={shaded ? 0 : WINDOW_DEFAULTS.MIN_HEIGHT}
+        minWidth={windowProps.minWidth ?? WINDOW_DEFAULTS.MIN_WIDTH}
+        minHeight={shaded ? 0 : windowProps.minHeight ?? WINDOW_DEFAULTS.MIN_HEIGHT}
         bounds="parent"
         style={{
           zIndex: windowProps.zIndex,
@@ -472,10 +495,12 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
           {/* Content area - with direct overflow styling */}
           {/* Under Glass, Liquid Glass UI leaves `data-glass-skip` out of what its glass bends: a window
               behind the front one shows only its plain panel there, never its own glass controls. */}
-          <div className="window-content-area flex-1 overflow-auto" style={{ position: 'relative' }} data-glass-skip={glassKit && !isActive ? '' : undefined}>
+          <div ref={contentRef} className="window-content-area flex-1 overflow-auto" style={{ position: 'relative' }} data-glass-skip={glassKit && !isActive ? '' : undefined}>
             <WindowErrorBoundary>
               <Suspense fallback={<StateMessage>Loading...</StateMessage>}>
-                {windowProps.content}
+                <OwnWindowContext.Provider value={ownWindow}>
+                  {windowProps.content}
+                </OwnWindowContext.Provider>
               </Suspense>
             </WindowErrorBoundary>
           </div>

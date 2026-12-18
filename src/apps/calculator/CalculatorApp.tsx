@@ -6,6 +6,7 @@ import { Delete } from 'lucide-react';
 import { WindowLayout } from '@/components/window/WindowLayout';
 import { RetroButton } from '@/components/ui/RetroButton';
 import { usePersistedState } from '@/hooks/useStorage';
+import { useOwnWindow } from '@/hooks/useOwnWindow';
 import {
   DEFAULT_STORED,
   EMPTY_STATE,
@@ -27,6 +28,11 @@ export interface CalculatorAppProps {
 }
 
 const STORAGE_KEY = 'app:calculator';
+
+/** From this width the tape runs beside the keypad (the container query in calculator.css). */
+const SIDE_TAPE_WIDTH = 560;
+/** What a narrow window gains when the tape opens: the tape's column. */
+const TAPE_COLUMN = 280;
 
 const normalizeStored = (stored: unknown, fallback: CalculatorStored): CalculatorStored => {
   const saved = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof CalculatorStored, unknown>>;
@@ -102,6 +108,8 @@ export const CalculatorApp: React.FC<CalculatorAppProps> = () => {
     debounceMs: 200,
     normalize: normalizeStored,
   });
+  const ownWindow = useOwnWindow();
+  const widened = useRef<{ from: number; to: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const expressionRef = useRef<HTMLDivElement>(null);
 
@@ -146,7 +154,25 @@ export const CalculatorApp: React.FC<CalculatorAppProps> = () => {
     focusRoot();
   };
 
-  const toggleTape = () => setStored((previous) => ({ ...previous, tapeOpen: !previous.tapeOpen }));
+  // Opening the tape in a narrow window widens it, so the tape gets a column of its own beside
+  // the keypad; closing gives the width back unless the window was resized meanwhile. Where the
+  // window has no width to give (a phone, one-window layouts) the tape opens above the keys.
+  const toggleTape = () => {
+    const opening = !stored.tapeOpen;
+    const width = ownWindow.width();
+    if (opening) {
+      if (width !== null && width < SIDE_TAPE_WIDTH) {
+        // Wide enough for the side layout whatever the frame's own borders take.
+        const wide = Math.max(width + TAPE_COLUMN, SIDE_TAPE_WIDTH + 24);
+        widened.current = { from: width, to: wide };
+        ownWindow.setWidth(wide);
+      }
+    } else if (widened.current) {
+      if (width !== null && Math.abs(width - widened.current.to) < 2) ownWindow.setWidth(widened.current.from);
+      widened.current = null;
+    }
+    setStored((previous) => ({ ...previous, tapeOpen: opening }));
+  };
   const clearTape = () => setStored((previous) => ({ ...previous, tape: [] }));
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {

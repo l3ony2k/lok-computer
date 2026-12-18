@@ -11,17 +11,21 @@
 
 /*
  * The calculator is a device: display and keypad in one column at most 440px
- * wide, and nothing in it scrolls but the tape's own list. The keypad's five
- * rows share whatever height the window leaves, so a short window has short
- * keys rather than a keypad to scroll. Narrow, the tape takes the keypad's
- * place under the display (Tape turns it over and back); from 560px it runs
- * down the right-hand side, and with the tape closed the device sits centred.
+ * wide, and nothing in it scrolls but the tape's own list. The window cannot be
+ * made smaller than display and keypad need (minWidth/minHeight in the
+ * catalog), and above that the keypad's rows grow with the window up to a
+ * comfortable size. The tape has a column of its own from 560px; opening it in
+ * a narrower window widens the window (CalculatorApp), and where the window has
+ * no width to give, the tape opens between display and keys, which fall back to
+ * their smallest rows.
  */
 .calculator-root .app-window-layout > .window-content-area {
     overflow: hidden;
 }
 
 .calculator-panel {
+    --calculator-key-min: 36px;
+    --calculator-key-max: 72px;
     height: 100%;
     min-height: 0;
     display: grid;
@@ -32,13 +36,13 @@
     background: var(--detail-header-bg);
 }
 
-/* Narrow with the tape open: the tape has the whole space under the display. */
 .calculator-panel[data-tape] {
-    grid-template-areas: "display" "tape";
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "display" "tape" "keys";
 }
 
 .calculator-panel[data-tape] .calculator-keys {
-    display: none;
+    grid-template-rows: repeat(5, var(--calculator-key-min));
 }
 
 .calculator-display { grid-area: display; }
@@ -220,7 +224,7 @@
     min-height: 0;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: repeat(5, minmax(0, 72px));
+    grid-template-rows: repeat(5, minmax(var(--calculator-key-min), var(--calculator-key-max)));
     align-content: start;
     gap: 6px;
     padding: 8px;
@@ -264,14 +268,15 @@ html:not(#_) .calculator-keys .calculator-key {
     }
 
     .calculator-panel[data-tape] {
-        grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+        /* The tape keeps a readable column; the keypad gives way to it in a narrow window. */
+        grid-template-columns: minmax(0, 440px) minmax(240px, 1fr);
         grid-template-rows: auto minmax(0, 1fr);
         grid-template-areas: "display tape" "keys tape";
         justify-content: stretch;
     }
 
     .calculator-panel[data-tape] .calculator-keys {
-        display: grid;
+        grid-template-rows: repeat(5, minmax(var(--calculator-key-min), var(--calculator-key-max)));
     }
 
     .calculator-display {
