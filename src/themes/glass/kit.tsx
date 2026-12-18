@@ -744,7 +744,7 @@ export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
     onMenu(id, rect.left + rect.width / 2, dock.top);
   };
   if (dockEngine() === 'svg') {
-    return <SvgDock windows={windows} activeWindow={activeWindow} onSelect={onSelect} onMenu={onMenu} compact={compact} crowded={crowded} />;
+    return <SvgDock windows={windows} activeWindow={activeWindow} onSelect={onSelect} onMenu={onMenu} compact={compact} crowded={crowded} scheme={colorScheme === 'dark' ? 'dark' : 'light'} />;
   }
   return (
     <KitRoot>

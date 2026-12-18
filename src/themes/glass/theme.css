@@ -1196,10 +1196,16 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-svg {
     padding: 4px;
     border-radius: 9999px;
     color: #1d1d1f;
+    /* Clear glass with a breath of frost and the appearance's tone, as a Mac's Dock has; it floats on a soft shadow. */
+    --lg-blur: 2px;
+    background-color: rgb(255 255 255 / 0.2);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
 html[data-theme="glass"][data-layout].dark:not(#_) .glass-dock-svg {
     color: #fff;
+    background-color: rgb(20 20 24 / 0.28);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.42), 0 1px 3px rgb(0 0 0 / 0.3);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .glass-dock-svg[data-dock-size="regular"] {

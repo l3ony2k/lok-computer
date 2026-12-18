@@ -24,13 +24,15 @@ export const dockEngine = (): 'svg' | 'kit' => {
   }
 };
 
-export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crowded }: {
+export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crowded, scheme }: {
   windows: readonly { id: string; title: string; iconType?: string; minimized?: boolean }[];
   activeWindow: string | null;
   onSelect: (id: string) => void;
   onMenu: (id: string, x: number, y: number) => void;
   compact: boolean;
   crowded: boolean;
+  /** glisse follows the OS unless told: its `data-theme` on a wrapper names lok's own scheme. */
+  scheme: 'light' | 'dark';
 }) {
   const menuAt = (id: string, item: Element) => {
     const rect = item.getBoundingClientRect();
@@ -40,7 +42,7 @@ export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crow
   // Measurement only: a full-width strip of the same glass over the menu bar's band.
   const bar = typeof window !== 'undefined' && window.localStorage.getItem('lok.glassBarTest') === '1';
   return (
-    <>
+    <div data-theme={scheme} className="contents">
     {bar && <Glass variant="clear" aria-hidden="true" style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 28, borderRadius: 0, pointerEvents: 'none' }} />}
     <Glass
       variant="clear"
@@ -76,6 +78,6 @@ export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crow
         </button>
       ))}
     </Glass>
-    </>
+    </div>
   );
 }
