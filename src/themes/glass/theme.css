@@ -1238,6 +1238,37 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-svg .glass-dock-rule {
     background: color-mix(in srgb, currentColor 22%, transparent);
 }
 
+/* PROTOTYPE: a menu's card on the SVG glass: the menus' frost and tone, and their shadow. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-card {
+    position: relative;
+    color: #1d1d1f;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-card {
+    color: #fff;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-back {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    --lg-blur: 24px;
+    background-color: rgb(255 255 255 / 0.86);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 12px 36px rgb(0 0 0 / 0.22);
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-back {
+    background-color: rgb(40 40 42 / 0.72);
+    box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 12px 36px rgb(0 0 0 / 0.5);
+}
+
 /* ---------- Desktop ---------- */
 
 html[data-theme="glass"][data-layout]:not(#_) .desktop-icon-label {

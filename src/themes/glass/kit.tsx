@@ -10,8 +10,9 @@
  * are compiled into kit.css: run `bun run glass:css` after changing them.
  */
 import { SvgDock, dockEngine } from './svgDock';
+import { Glass as SvgGlass } from 'glisse';
 import './kit.css';
-import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ComponentProps, type ReactNode, type Ref } from 'react';
+import { forwardRef, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { GlassButton } from './liquid-glass/glass-button';
 import { GlassTabs } from './liquid-glass/glass-tabs';
 import { GlassSelect } from './liquid-glass/glass-select';
@@ -868,6 +869,29 @@ function useMenuCard() {
   };
 }
 
+/**
+ * PROTOTYPE (glass-svg-dock): a menu's card. With `?dock=svg` it is glisse's Glass, frosted as the
+ * kit's menu card is and bent at its rim by the compositor; otherwise the kit's GlassCard.
+ */
+const MenuSurface = forwardRef(function MenuSurface(
+  { card, className = '', children, ...rest }: { card: ReturnType<typeof useMenuCard>['card'] } & HTMLAttributes<HTMLDivElement>,
+  ref: Ref<HTMLDivElement>,
+) {
+  const { colorScheme } = useTheme();
+  if (dockEngine() === 'svg') {
+    // The glass is a layer behind the rows, not the card itself: a submenu opens inside its parent's
+    // card, and anything inside an element with a backdrop filter can only filter that element.
+    return (
+      <div ref={ref} {...rest} className={`${className} glass-svg-card`}>
+        <SvgGlass aria-hidden="true" data-theme={colorScheme === 'dark' ? 'dark' : 'light'} className="glass-svg-back" />
+        {children}
+      </div>
+    );
+  }
+  const kit = { ref, ...card, ...rest, className } as ComponentProps<typeof GlassCard>;
+  return <GlassCard {...kit}>{children}</GlassCard>;
+});
+
 /** A chosen row's mark: a check on the leading edge, as in a Mac's menus (the kit's own mark trails the row). */
 const CHECKED_ROW = '[&>.ml-auto]:hidden!';
 function RowCheck({ checked }: { checked: boolean }) {
@@ -892,7 +916,7 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
               <GlassMenuSubContent
                 className="[--list-height:var(--available-height)]"
                 // The parent's card, not the kit's larger submenu (24 px corners, 15 px words); solid under reduced transparency.
-                {...{ render: <GlassCard {...card} className={`${MENU_SURFACE} [--list-height:var(--available-height)]`} /> }}
+                {...{ render: <MenuSurface card={card} className={`${MENU_SURFACE} [--list-height:var(--available-height)]`} /> }}
               >
                 {/* Never the card itself (its glass is drawn past its box): a long list scrolls inside it. */}
                 <div className={MENU_LIST}>
@@ -952,7 +976,7 @@ export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', 
           aria-label={label}
           data-glass-skip=""
           className="glass-menu"
-          render={<GlassCard {...card} className={MENU_SURFACE} style={tint} />}
+          render={<MenuSurface card={card} className={MENU_SURFACE} style={tint} />}
         >
           <div className={MENU_LIST}>
             <KitMenuEntries items={items} />
@@ -1029,7 +1053,7 @@ export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria
           aria-label={ariaLabel}
           data-glass-skip=""
           className="glass-menu"
-          render={<GlassCard {...card} className={MENU_SURFACE} style={tint} />}
+          render={<MenuSurface card={card} className={MENU_SURFACE} style={tint} />}
         >
           {/* A long list (Clock's zones) stays a list, not a column the height of the screen. */}
           <div className={`${MENU_LIST} max-h-[min(calc(var(--list-height,100dvh)-12px),24rem)]!`}>
