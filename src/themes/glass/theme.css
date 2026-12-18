@@ -2117,6 +2117,8 @@ html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-minimized .wi
  */
 html[data-theme="glass"][data-layout]:not(#_) .window-layer {
     height: calc(100% + var(--taskbar-height) + var(--safe-bottom));
+    /* The menu bar is clear, so a window's shadow shows through it rather than ending at its edge. */
+    overflow-clip-margin: 48px;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .draggable-window.is-maximized {
