@@ -1340,18 +1340,30 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg [data-glass-ho
     right: calc(var(--glass-drops, 0) * 56px);
 }
 
+/*
+ * The kit's own drop shadow for this field and its droplets, at rest: 6.6% black, 20 px soft,
+ * 11 px down (0.12 x 0.55, 34 x 0.6 and 22 x 0.5 in glass-layer.tsx). Only the material differs.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg [data-glass-host] > .glass-svg-back {
+    box-shadow: 0 11px 20px rgb(0 0 0 / 0.066), inset 0 0 0 0.5px rgb(255 255 255 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.8);
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .glass-launcher-svg [data-glass-host] > .glass-svg-back {
+    box-shadow: 0 11px 20px rgb(0 0 0 / 0.066), inset 0 0 0 0.5px rgb(255 255 255 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.26);
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg [data-glass-drop] [data-glass-fallback] {
     visibility: visible !important;
     border: 0;
     background: rgb(244 244 246 / 0.66);
-    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.16), 0 8px 24px rgb(0 0 0 / 0.22), inset 0 0 0 0.5px rgb(255 255 255 / 0.7);
+    box-shadow: 0 11px 20px rgb(0 0 0 / 0.066), inset 0 0 0 0.5px rgb(255 255 255 / 0.7);
     -webkit-backdrop-filter: blur(22px) saturate(1.5);
     backdrop-filter: blur(22px) saturate(1.5);
 }
 
 html[data-theme="glass"][data-layout].dark:not(#_) .glass-launcher-svg [data-glass-drop] [data-glass-fallback] {
     background: rgb(38 38 41 / 0.62);
-    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.45), inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
+    box-shadow: 0 11px 20px rgb(0 0 0 / 0.066), inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
 }
 
 /* The kit draws the launcher's placeholder itself; the field's own would show a second copy beside it. */
