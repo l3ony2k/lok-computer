@@ -1908,3 +1908,317 @@ html[data-theme="7"][data-layout]:not(#_) .clock-presets .retro-button[aria-pres
         gap: 0 5px;
     }
 }
+
+/* ==========================================================================
+   Calculator: Windows 7's calc.exe.
+   A pale blue dialog face with no status bar, a menu bar over it, a display
+   that fades from blue to white, and wide slate-edged keys with navy captions
+   that warm to amber under the pointer. Supersedes the short "Calculator"
+   section further up (panel, display and backspace), which this block
+   overrides rule for rule.
+   ========================================================================== */
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-root {
+    --w7c-face: #d9e4f1;
+    --w7c-edge: #8797aa;
+    --w7c-ink: #1e395b;
+    --w7c-key: linear-gradient(#f7fafd, #eaf0f7 48%, #dfe8f2 52%, #d6e1ee);
+    --w7c-key-digit: linear-gradient(#ffffff, #f5f8fc 48%, #ecf1f8 52%, #e3ebf5);
+    --w7c-key-hot: linear-gradient(#fff6d9, #ffe9a8 48%, #ffdc7a 52%, #ffe7a4);
+    --w7c-key-down: linear-gradient(#f7c98a, #f5b458 48%, #f0a436 52%, #f6bd6c);
+    background: var(--w7c-face);
+}
+
+/* Keys are wider than tall, as calc.exe's 34 by 27 keys are: the row's ceiling follows the window's width. */
+html[data-theme="7"][data-layout]:not(#_) .calculator-panel {
+    --calculator-key-max: clamp(36px, calc(22cqw - 8px), 72px);
+    background: linear-gradient(#e6eef8, var(--w7c-face) 120px);
+}
+
+/* What the keys leave goes to the display, the way the history view deepens it; the number stays on its last line. */
+html[data-theme="7"][data-layout]:not(#_) .calculator-panel:not([data-tape]) {
+    grid-template-rows: minmax(min-content, 1fr) minmax(0, max-content);
+}
+
+/* ---------- The menu bar ---------- */
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-root .window-toolbar {
+    min-height: 0;
+    padding: 1px 3px 2px;
+    background: linear-gradient(#ffffff, #f1f4fa 55%, #e4e9f4);
+    border-bottom: 1px solid #b9c3d3;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-root .window-toolbar .app-toolbar-row {
+    gap: 1px;
+    min-height: 0;
+    padding: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-root .window-toolbar .retro-button {
+    height: 22px;
+    min-height: 22px;
+    padding-inline: 7px;
+    color: #000000;
+    font-weight: 400;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-root .window-toolbar .retro-button:hover:not(:disabled, [aria-pressed="true"]) {
+    background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(228, 239, 252, 0.9));
+    border-color: #aecff7;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-root .window-toolbar .retro-button:active:not(:disabled),
+html[data-theme="7"][data-layout]:not(#_) .calculator-root .window-toolbar .retro-button[aria-pressed="true"] {
+    color: #000000;
+    background: linear-gradient(#dcebfc, #c1dcfc);
+    border-color: #7da2ce;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- The display ---------- */
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-display {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 52px;
+    margin: 11px 11px 3px;
+    padding: 2px 6px 3px;
+    color: #000000;
+    background: linear-gradient(#cfdbea, #e6edf6 40%, #fbfcfe 85%, #ffffff);
+    border: 1px solid #8e9cad;
+    border-radius: 2px;
+    box-shadow: inset 0 1px 0 rgba(84, 104, 130, 0.22), 0 1px 0 rgba(255, 255, 255, 0.85);
+    font-family: var(--font-ui);
+}
+
+/* The running sum is the small line calc.exe keeps over the number. */
+html[data-theme="7"][data-layout]:not(#_) .calculator-expression {
+    min-height: 16px;
+    color: #3b4a5e;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    line-height: 16px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-entry {
+    gap: 6px;
+    min-height: 30px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-result {
+    color: #000000;
+    font-family: var(--font-ui);
+    font-size: 23px;
+    line-height: 30px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-result[data-length="medium"] {
+    font-size: 21px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-result[data-length="long"] {
+    font-size: 18px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-result[data-length="extra"] {
+    font-size: 15px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-result[data-length="max"] {
+    font-size: 12px;
+}
+
+/* "Cannot divide by zero" is said in black at the size of dialog text, not greyed. */
+html[data-theme="7"][data-layout]:not(#_) .calculator-result[data-error="true"] {
+    color: #000000;
+    font-size: 15px;
+}
+
+/* Backspace is calc.exe's arrow key, drawn small where the entry begins. */
+html[data-theme="7"][data-layout]:not(#_) .calculator-backspace {
+    width: 26px;
+    height: 20px;
+    color: var(--w7c-ink);
+    background: var(--w7c-key);
+    border: 1px solid var(--w7c-edge);
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-backspace:hover {
+    color: var(--w7c-ink);
+    background: var(--w7c-key-hot);
+    border-color: #e5a23d;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-backspace:active {
+    background: var(--w7c-key-down);
+    border-color: #c2812a;
+    box-shadow: inset 0 1px 2px rgba(120, 70, 10, 0.4);
+}
+
+/* ---------- The keypad ---------- */
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-keys {
+    gap: 5px;
+    padding: 8px 11px 11px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-keys .calculator-key {
+    min-width: 0;
+    padding: 0;
+    color: var(--w7c-ink);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 400;
+    background: var(--w7c-key);
+    border: 1px solid var(--w7c-edge);
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+    text-shadow: none;
+    transition: none;
+}
+
+/* Digits sit on the lightest keys and are set a size up; operators carry larger signs. */
+html[data-theme="7"][data-layout]:not(#_) .calculator-keys .calculator-key[data-kind="digit"] {
+    background: var(--w7c-key-digit);
+    font-size: 16px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-keys .calculator-key:is([data-kind="operator"], [data-kind="equals"]) {
+    font-size: 17px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-keys .calculator-key:hover:not(:disabled) {
+    color: var(--w7c-ink);
+    background: var(--w7c-key-hot);
+    border-color: #e5a23d;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-keys .calculator-key:active:not(:disabled) {
+    color: var(--w7c-ink);
+    background: var(--w7c-key-down);
+    border-color: #c2812a;
+    box-shadow: inset 0 1px 3px rgba(120, 70, 10, 0.45);
+}
+
+/* A key reached from the keyboard shows the dotted focus rectangle inside its edge. */
+html[data-theme="7"][data-layout]:not(#_) .calculator-keys .calculator-key:focus-visible {
+    outline: 1px dotted #1e395b;
+    outline-offset: -4px;
+}
+
+/* ---------- The tape: calc.exe's history, a white list sunk into the face ---------- */
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape {
+    margin: 0 11px 0;
+    background: #ffffff;
+    border: 1px solid #8e9cad;
+    border-radius: 2px;
+    box-shadow: inset 0 1px 0 rgba(84, 104, 130, 0.18), 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape-header {
+    min-height: 28px;
+    padding: 2px 3px 2px 8px;
+    color: var(--w7c-ink);
+    background: linear-gradient(#f4f7fb, #e6edf6);
+    border-bottom: 1px solid #c9d5e3;
+    font-size: var(--c-text-body);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape-header .retro-button {
+    height: 21px;
+    min-height: 21px;
+    padding-inline: 10px;
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape-list {
+    padding: 2px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape-entry {
+    padding: 2px 6px;
+    color: #000000;
+    font-family: var(--font-ui);
+    font-size: var(--c-text-body);
+    line-height: 17px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape-entry > span {
+    color: #3b4a5e;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape-entry > strong {
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape-entry:hover {
+    background: var(--w7-hover);
+    border-color: #b8d6fb;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape-entry:active,
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape-entry:focus-visible {
+    background: var(--w7-select);
+    border-color: #7da2ce;
+    outline: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-tape-empty {
+    padding: 10px 8px;
+    color: #6d6d6d;
+    font-size: var(--c-text-body);
+    text-align: left;
+}
+
+/* ---------- No status bar: the readings sit on the dialog face ---------- */
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-root .window-footer {
+    min-height: 0;
+    padding: 0 12px 6px;
+    background: var(--w7c-face);
+    border-top: 0;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-root .window-footer .app-footer-row {
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .calculator-root .calculator-status {
+    color: #4c5d73;
+}
+
+@container (min-width: 560px) {
+    /* Beside the keypad the history is a list box the height of the dialog. */
+    html[data-theme="7"][data-layout]:not(#_) .calculator-panel[data-tape] {
+        grid-template-rows: minmax(min-content, 1fr) minmax(0, max-content);
+    }
+
+    html[data-theme="7"][data-layout]:not(#_) .calculator-display,
+    html[data-theme="7"][data-layout]:not(#_) .calculator-panel[data-tape] .calculator-display {
+        border: 1px solid #8e9cad;
+    }
+
+    html[data-theme="7"][data-layout]:not(#_) .calculator-tape {
+        margin: 11px 11px 11px 0;
+        border: 1px solid #8e9cad;
+    }
+}

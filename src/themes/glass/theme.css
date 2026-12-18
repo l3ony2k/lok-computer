@@ -2569,7 +2569,7 @@ html[data-theme="glass"][data-layout]:not(#_) .calculator-backspace:active {
     background: var(--g-fill-press);
 }
 
-/* The tape: an inset card, each sum over its result. */
+/* The tape: an inset card. */
 html[data-theme="glass"][data-layout]:not(#_) .calculator-tape {
     margin: 4px 12px;
     border: 0;
@@ -2594,17 +2594,14 @@ html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-list > li + li {
     border-top: 1px solid var(--g-hairline);
 }
 
+/* Between read-out and keys there is little height: a sum and its result share a line. */
 html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0;
-    padding: 5px 8px 6px;
+    padding: 5px 8px;
     border: 0;
     border-radius: 8px;
     font-family: var(--font-ui);
-    font-size: 11px;
-    line-height: 15px;
-    text-align: right;
+    font-size: 12px;
+    line-height: 18px;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry:hover {
@@ -2612,25 +2609,21 @@ html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry:hover {
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry > span {
-    max-width: 100%;
     color: var(--g-label-2);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry > strong {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 17px;
-    font-weight: 400;
-    line-height: 22px;
+    font-size: 13px;
+    font-weight: 500;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-empty {
     padding: 8px 12px 16px;
-    color: var(--g-label-3);
+    color: var(--g-label-2);
 }
 
-/* Beside the keypad the tape is a card down the window's side, and the rows grow again. */
+/* Beside the keypad the tape is a card down the window's side, each sum over its result, and
+   the rows grow again. */
 @container (min-width: 560px) {
     html[data-theme="glass"][data-layout]:not(#_) .calculator-panel[data-tape] {
         --calculator-key-size: var(--calculator-key-fit);
@@ -2643,6 +2636,28 @@ html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-empty {
     html[data-theme="glass"][data-layout]:not(#_) .calculator-tape {
         margin: 8px 8px 8px 0;
         border: 0;
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0;
+        padding: 5px 8px 6px;
+        font-size: 11px;
+        line-height: 15px;
+        text-align: right;
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry > :is(span, strong) {
+        max-width: 100%;
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry > strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 17px;
+        font-weight: 400;
+        line-height: 22px;
     }
 }
 

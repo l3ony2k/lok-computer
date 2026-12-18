@@ -1915,6 +1915,231 @@ html[data-theme="xp"][data-layout]:not(#_) .clock-footer .clock-add .retro-butto
     min-width: 54px;
 }
 
+/* ---------- Calculator: XP's Calculator, Standard view ---------- */
+
+/*
+ * calc.exe is a dialog: everything sits on the face. The display is one edit field across the
+ * top, right-aligned in the dialog's own Tahoma; under it Backspace is a push button with a red
+ * caption, at the right like the Backspace / CE / C row; the keys are Luna push buttons a few
+ * pixels apart with blue captions for digits and functions, red for operators, equals and clear,
+ * and no default button. The tape (calc.exe had none) is a list box with its label and a button
+ * above it. Supersedes nothing but the tokens: the status rule near "Status bars" still applies.
+ */
+html[data-theme="xp"][data-layout]:not(#_) .calculator-root .app-window-layout > .window-content-area,
+html[data-theme="xp"][data-layout]:not(#_) .calculator-root .calculator-panel {
+    background: #ece9d8;
+}
+
+/* The bar over the face is the dialog's own: no rebar band, no gripper. */
+html[data-theme="xp"][data-layout]:not(#_) .calculator-root .window-toolbar {
+    background: #ece9d8;
+    border-bottom: 0;
+    box-shadow: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-root .window-toolbar .app-toolbar-row {
+    padding: 2px 6px 0;
+    background: transparent;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-panel {
+    --calculator-key-min: 36px;
+    --calculator-key-max: 72px;
+}
+
+/* The display: expression and result share one white field; Backspace has the row under it. */
+html[data-theme="xp"][data-layout]:not(#_) .calculator-display {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    margin: 6px 8px 0;
+    padding: 0;
+    color: #000000;
+    background: transparent;
+    border: 0;
+    font-family: var(--font-ui);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-display::before {
+    content: "";
+    grid-area: 1 / 1 / 3 / 2;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-entry {
+    display: contents;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-expression {
+    grid-area: 1 / 1;
+    min-height: 15px;
+    margin: 1px 1px 0;
+    padding: 2px 5px 0;
+    color: #7f7f7f;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+    line-height: 13px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-result,
+html[data-theme="xp"][data-layout]:not(#_) .calculator-result[data-length] {
+    grid-area: 2 / 1;
+    margin: 0 1px 1px;
+    padding: 0 5px 3px;
+    color: #000000;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 19px;
+    letter-spacing: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-result[data-length="max"] {
+    font-size: var(--c-font-size);
+}
+
+/* "Cannot divide by zero" is ordinary text in the field. */
+html[data-theme="xp"][data-layout]:not(#_) .calculator-result[data-error="true"] {
+    color: #000000;
+}
+
+/* Backspace: a push button two key columns wide, its caption in red. */
+html[data-theme="xp"][data-layout]:not(#_) .calculator-backspace {
+    grid-area: 3 / 1;
+    justify-self: end;
+    box-sizing: border-box;
+    width: calc(50% - 2px);
+    height: 25px;
+    margin-top: 6px;
+    color: #ff0000;
+    background: var(--xp-button);
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+    line-height: 1;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-backspace > svg {
+    display: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-backspace::after {
+    content: "Backspace";
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-backspace:hover {
+    color: #ff0000;
+    background: var(--xp-button);
+    border-color: #003c74;
+    box-shadow: var(--xp-hover);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-backspace:active {
+    background: var(--xp-button-pressed);
+    box-shadow: none;
+}
+
+/* Keys: 4 px apart, blue captions, red on the operators, equals and clear. */
+html[data-theme="xp"][data-layout]:not(#_) .calculator-keys {
+    gap: 4px;
+    padding: 4px 8px 8px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-keys .calculator-key {
+    padding: 0;
+    color: #0000ff;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+    font-weight: 400;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-keys .calculator-key:is([data-kind="operator"], [data-kind="equals"], [aria-label="All clear"]) {
+    color: #ff0000;
+}
+
+/* No key is the dialog's default button, so equals drops the default ring. */
+html[data-theme="xp"][data-layout]:not(#_) .calculator-keys .calculator-key[data-kind="equals"]:not(:hover, :focus-visible) {
+    box-shadow: none;
+}
+
+/* The tape: a label and a button on the face, then a list box. */
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape {
+    padding: 6px 8px 2px;
+    background: #ece9d8;
+    border: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-header {
+    padding: 0 0 4px 1px;
+    color: #000000;
+    background: transparent;
+    border: 0;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-list,
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-empty {
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-list {
+    padding: 1px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-empty {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 10px 8px;
+    overflow: hidden;
+    color: #808080;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-entry {
+    padding: 1px 4px 2px;
+    color: #000000;
+    border: 0;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+    line-height: 14px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-entry > span {
+    color: #000000;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-entry > strong {
+    font-weight: 700;
+}
+
+/* A list highlights the row under the pointer the way a drop-down list does. */
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-entry:is(:hover, :focus-visible),
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-entry:is(:hover, :focus-visible) > span {
+    color: #ffffff;
+    background: #316ac5;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .calculator-tape-entry:focus-visible {
+    outline-offset: -1px;
+}
+
+@container (min-width: 560px) {
+    html[data-theme="xp"][data-layout]:not(#_) .calculator-display {
+        border: 0;
+    }
+
+    /* Beside the keypad the list box runs the height of the dialog. */
+    html[data-theme="xp"][data-layout]:not(#_) .calculator-tape {
+        padding: 2px 8px 8px 2px;
+        border: 0;
+    }
+}
+
 /*
  * The window frame does not clip. Its corners are round at the top only, and a clip with unequal
  * corners takes Chrome off its fast path: one window-sized GPU mask per window (ten windows: 355 MB

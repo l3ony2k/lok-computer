@@ -935,54 +935,7 @@ html[data-theme="palm"][data-layout]:not(#_) .clock-row-remove:active {
     background: #000000;
 }
 
-/* ---------- Calculator ---------- */
-
-/* Palm's calculator: a framed display over big rounded keys with bold figures. */
-html[data-theme="palm"][data-layout]:not(#_) .calculator-panel {
-    background: transparent;
-}
-
-html[data-theme="palm"][data-layout]:not(#_) .calculator-display {
-    margin: 8px 8px 0;
-    padding: 4px 8px 6px;
-    background: transparent;
-    border: 1px solid #000000;
-    border-image: var(--palm-frame) 5 / 5px;
-}
-
-html[data-theme="palm"][data-layout]:not(#_) .calculator-backspace,
-html[data-theme="palm"][data-layout]:not(#_) .calculator-backspace:hover {
-    color: #000000;
-    background: transparent;
-    border-color: transparent;
-}
-
-html[data-theme="palm"][data-layout]:not(#_) .calculator-keys .calculator-key {
-    font-size: var(--c-text-heading);
-    font-weight: 700;
-}
-
-html[data-theme="palm"][data-layout]:not(#_) .calculator-tape {
-    border: 0;
-}
-
-html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-header {
-    background: var(--palm-dots) left bottom repeat-x;
-    border: 0;
-    font-weight: 700;
-}
-
-html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-entry,
-html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-entry:hover {
-    background: var(--palm-dots) left bottom repeat-x;
-    border: 0;
-}
-
-html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-entry:active {
-    --log-muted: var(--palm-paper);
-    color: var(--palm-paper);
-    background: #000000;
-}
+/* Calculator: see the block at the end of the file. */
 
 /* ---------- Notepad ---------- */
 
@@ -1774,4 +1727,131 @@ html[data-theme="palm"][data-layout]:not(#_) .clock-presets > .retro-button[aria
     background: #000000;
     border: 1px solid #000000;
     border-image: none;
+}
+
+/* ---------- Calculator, after Palm's Calc ----------
+   (supersedes the earlier calculator rules that stood before Notepad)
+
+   Calc was one form: a framed readout with the figure in the large bold face,
+   and under it rounded keys in heavy frames that invert under the pen. Digits
+   and operators carry large bold figures; the clearing keys carry the small
+   bold caption, as C and CE did. Everything is ink on the LCD. */
+html[data-theme="palm"][data-layout]:not(#_) .calculator-panel {
+    /* The window is the whole screen and cannot be sized, so the keys take
+       what a tall phone has, up to about square. */
+    --calculator-key-min: 36px;
+    --calculator-key-max: 96px;
+    background: transparent;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-display {
+    margin: 6px 6px 0;
+    padding: 2px 6px 4px;
+    background: transparent;
+    border: 1px solid #000000;
+    border-image: var(--palm-frame) 5 / 5px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-expression {
+    min-height: 13px;
+    line-height: 13px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-result {
+    font-weight: 700;
+    line-height: 26px;
+}
+
+/* An error is the word in the readout, in the plain face. */
+html[data-theme="palm"][data-layout]:not(#_) .calculator-result[data-error="true"] {
+    font-weight: 400;
+    color: #000000;
+}
+
+/* The backspace mark is bare ink that inverts while the pen is on it. */
+html[data-theme="palm"][data-layout]:not(#_) .calculator-backspace,
+html[data-theme="palm"][data-layout]:not(#_) .calculator-backspace:hover {
+    width: 24px;
+    height: 20px;
+    color: #000000;
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-backspace:active {
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-keys {
+    gap: 4px;
+    padding: 6px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-keys .calculator-key {
+    font-size: var(--c-text-heading);
+    font-weight: 700;
+    line-height: 1;
+    border-image-source: var(--palm-frame-bold);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-keys .calculator-key[data-kind="function"] {
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-keys .calculator-key:active:not(:disabled) {
+    color: var(--palm-paper);
+    border-image-source: var(--palm-frame-on);
+}
+
+/* The keypad is worked with the pen: the key last tapped shows no ring. */
+html[data-theme="palm"][data-layout]:not(#_) .calculator-keys .calculator-key:focus-visible {
+    outline: 0;
+}
+
+/* The tape is a list on the form: a bold label, a dotted rule under every line. */
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape {
+    margin-top: 4px;
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-header {
+    padding: 2px 6px 3px 8px;
+    font-weight: 700;
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-entry,
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-entry:hover {
+    min-height: 20px;
+    padding: 0 8px;
+    align-items: center;
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-entry > strong {
+    font-weight: 700;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-entry:active {
+    --log-muted: var(--palm-paper);
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .calculator-tape-empty {
+    padding: 6px 8px;
+    text-align: left;
+}
+
+/* Turned on its side the tape stands beside the keys, behind a dotted rule. */
+@container (min-width: 560px) {
+    html[data-theme="palm"][data-layout]:not(#_) .calculator-tape {
+        margin-top: 0;
+        background: var(--palm-dots-v) left top repeat-y;
+        border: 0;
+    }
 }

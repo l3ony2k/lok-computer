@@ -916,3 +916,259 @@ html[data-theme="cs16"][data-layout]:not(#_) .clock-row-meta {
 html[data-theme="cs16"][data-layout]:not(#_) .clock-controls > .retro-button {
     margin-left: 0;
 }
+
+/* ---------- Calculator: a VGUI dialog with the HUD's money readout ----------
+ *
+ * The game shipped no calculator, so this is the one its dialogs would hold.
+ * The display is the HUD on a dark sunken panel, as in Clock: amber digits
+ * (255,160,0), the running sum above them in the dimmed amber of an idle HUD
+ * number, and the red of "not enough money" for an error. Backspace is a
+ * boxed arrow like the title bar's controls. Keys are VGUI buttons on the
+ * olive dialog face, told apart by caption colour only: light digits, label
+ * green functions, operators in the accent yellow of a checked label, and
+ * equals as the dialog's default button in its black frame. The tape is a
+ * ListPanel: raised column headers over a dark sunken list, tight rows
+ * without rules, the selection bar under the pointer.
+ */
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-panel {
+    --calculator-key-min: 36px;
+    --calculator-key-max: 72px;
+    --calc-hud: #ffa000;
+    --calc-hud-dim: #bd7b07;
+    --calc-hud-red: #ff1010;
+    --calc-hud-bg: #1f2419;
+    --calc-col-result: 96px;
+    background: var(--cs-bg);
+}
+
+/* Display */
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-display {
+    margin: 6px 6px 0;
+    padding: 4px 8px 5px;
+    color: var(--calc-hud);
+    background: var(--calc-hud-bg);
+    border: 0;
+    box-shadow: var(--cs-sunken);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-expression {
+    --c-type-size: var(--c-text-small);
+    min-height: 14px;
+    color: var(--calc-hud-dim);
+    font-family: var(--c-font-small);
+    line-height: 14px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-entry {
+    gap: 6px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-result {
+    color: var(--calc-hud);
+    font-family: var(--font-ui);
+    font-weight: 400;
+    line-height: 32px;
+    letter-spacing: 0;
+}
+
+/* The 2x cell holds ten characters at the minimum width; longer values use the native one. */
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-result:is([data-length="medium"], [data-length="long"], [data-length="extra"], [data-length="max"]) {
+    --c-type-size: var(--c-text-body);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-result[data-error="true"] {
+    color: var(--calc-hud-red);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-backspace,
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-backspace:hover {
+    width: 18px;
+    height: 18px;
+    background: var(--cs-bg) url("./icons/scroll-left.svg") center / 16px 15px no-repeat;
+    border: 0;
+    box-shadow: var(--cs-raised);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-backspace:hover {
+    background-image: url("./icons/scroll-left-hover.svg");
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-backspace:active {
+    background-position: calc(50% + 1px) calc(50% + 1px);
+    box-shadow: var(--cs-sunken);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-backspace svg {
+    display: none;
+}
+
+/* Keys */
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-keys {
+    gap: 4px;
+    padding: 6px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-keys .calculator-key {
+    justify-content: center;
+    padding: 0;
+    color: var(--cs-text);
+    font-family: var(--font-ui);
+    font-weight: 400;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-keys .calculator-key[data-kind="function"] {
+    color: var(--cs-text-3);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-keys .calculator-key:is([data-kind="operator"], [data-kind="equals"]) {
+    color: var(--cs-accent);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-keys .calculator-key:hover:not(:disabled) {
+    color: #ffffff;
+}
+
+/* A pressed VGUI button sinks and its caption moves one pixel down and right. */
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-keys .calculator-key:active:not(:disabled) {
+    padding: 2px 0 0 2px;
+    color: var(--cs-accent);
+    box-shadow: var(--cs-sunken);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-keys .calculator-key[data-kind="equals"]:active:not(:disabled) {
+    box-shadow: var(--cs-sunken), 0 0 0 1px #000000;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-keys .calculator-key:focus-visible {
+    outline: 1px solid #000000;
+    outline-offset: -1px;
+}
+
+/* Tape */
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape {
+    padding: 6px 6px 0;
+    background: var(--cs-bg);
+    border: 0;
+}
+
+@container (min-width: 560px) {
+    html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape {
+        padding: 6px 6px 6px 0;
+    }
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-header {
+    --c-type-size: var(--c-text-body);
+    min-height: 24px;
+    padding: 0 0 4px 2px;
+    color: var(--cs-text);
+    background: transparent;
+    border: 0;
+    font-family: var(--font-ui);
+}
+
+/* A border, not an inset shadow: rows scroll inside it and the headers stick under it. */
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-list {
+    display: flex;
+    flex-direction: column;
+    background: var(--cs-bg-2);
+    border: 1px solid;
+    border-color: var(--cs-dark) var(--cs-light) var(--cs-light) var(--cs-dark);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-list > li {
+    flex: 0 0 auto;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-list::before,
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-list::after {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    flex: 0 0 var(--c-header-height);
+    padding: 0 6px;
+    overflow: hidden;
+    color: var(--cs-text);
+    background: var(--cs-bg);
+    box-shadow: var(--cs-raised);
+    line-height: var(--c-header-height);
+    white-space: nowrap;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-list::before {
+    content: "Calculation" / "";
+    order: -2;
+    margin-bottom: 1px;
+}
+
+/* The second header is the list's last box, moved up onto the first one's right end. */
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-list::after {
+    content: "Result" / "";
+    order: -1;
+    align-self: flex-end;
+    width: var(--calc-col-result);
+    margin-top: calc(-1px - var(--c-header-height));
+    margin-bottom: 1px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-entry {
+    align-items: center;
+    gap: 0;
+    min-height: 20px;
+    padding: 0 0 0 6px;
+    color: var(--cs-text);
+    border: 0;
+    font-family: var(--font-ui);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-entry > span {
+    flex: 1 1 auto;
+    color: var(--cs-text);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-entry > strong {
+    box-sizing: border-box;
+    min-width: var(--calc-col-result);
+    padding: 0 6px;
+    color: var(--cs-accent);
+    font-weight: 400;
+    text-align: left;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-entry:is(:hover, :focus-visible),
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-entry:is(:hover, :focus-visible) > :is(span, strong) {
+    color: #ffffff;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-entry:is(:hover, :focus-visible) {
+    background: var(--cs-accent-2);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-entry:focus-visible {
+    outline: 1px solid #000000;
+    outline-offset: -1px;
+}
+
+/* The empty list keeps its panel. */
+html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-empty {
+    --c-type-size: var(--c-text-body);
+    flex: 1 1 auto;
+    padding: 12px 8px;
+    color: var(--cs-text-3);
+    background: var(--cs-bg-2);
+    box-shadow: var(--cs-sunken);
+    font-family: var(--font-ui);
+}
+
+@media (hover: none) {
+    html[data-theme="cs16"][data-layout]:not(#_) .calculator-backspace {
+        width: 24px;
+        height: 24px;
+    }
+
+    html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-entry {
+        min-height: 28px;
+    }
+}

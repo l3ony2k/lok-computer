@@ -35,7 +35,9 @@ export function adjustWindowToViewport(
   let adjY = currentWindow.y;
   let adjWidth = currentWindow.width;
   let adjHeight = currentWindow.height;
-  const { minWidth, minHeight } = currentWindow;
+  // A minimum larger than the screen cannot be had: the window then takes the screen.
+  const minWidth = Math.min(currentWindow.minWidth, viewport.width);
+  const minHeight = Math.min(currentWindow.minHeight, viewport.height);
 
   // Pass 1: Apply Minimum Dimensions
   if (adjWidth < minWidth) {

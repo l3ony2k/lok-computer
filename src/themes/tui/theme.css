@@ -1310,3 +1310,264 @@ html[data-theme="tui"][data-layout]:not(#_) .clock-controls > .retro-button {
         justify-content: flex-start;
     }
 }
+
+/* ==========================================================================
+ * Calculator: the pop-up calculator of a Turbo Vision program. A grey dialog
+ * in a black double frame with its shadow on the blue window: the display is
+ * an input line (white on blue, the expression on its first row, the result
+ * in double size under it, errors in light red), and the keys are one-row
+ * green buttons, each with its half-cell shadow, a row of shadow between the
+ * rows. Digits are black, functions white, operators the hot-key yellow and
+ * = the default button's bright cyan. The tape is a list viewer in a
+ * single-line box named in its top border, like the Clock's lists.
+ *
+ * Cells: the dialog is 43 columns (344px): ║, a blank, four keys of eight
+ * cells with shadow and gap, a blank, ║; and 16 rows. A key fills its grid row (two
+ * text rows, three under a finger); the button and its shadow are painted on
+ * it as backgrounds, so the whole row takes the click and nothing is given a
+ * fixed size. No earlier calculator rules existed in this file.
+ * ========================================================================== */
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-panel {
+    --calculator-key-min: 32px;
+    --calculator-key-max: 32px;
+    --tui-calc-face: 16px;
+    /* The toolbar ends a pixel into a row; this puts the dialog back on whole ones. */
+    padding-top: 15px;
+    background: var(--vga-blue);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) :is(.calculator-display, .calculator-keys) {
+    position: relative;
+    box-sizing: border-box;
+    width: min(100%, 344px);
+    justify-self: center;
+    color: var(--vga-black);
+    background: var(--vga-gray);
+    border: 0;
+    box-shadow: var(--tv-shadow);
+}
+
+/* ╔═══╗ over the display, ╚═══╝ under the keys; the sides run through both. */
+html[data-theme="tui"][data-layout]:not(#_) :is(.calculator-display, .calculator-keys)::before {
+    content: "";
+    position: absolute;
+    inset: 5px 2px 0;
+    border: double var(--vga-black);
+    border-width: 3px 5px 0;
+    pointer-events: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-keys::before {
+    inset: 0 2px 8px;
+    border-width: 0 5px 3px;
+}
+
+/* Display: three rows of input line between a frame row and a blank one. */
+html[data-theme="tui"][data-layout]:not(#_) .calculator-display {
+    padding: 16px 24px 16px 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-expression {
+    min-height: 16px;
+    padding: 0 8px;
+    color: var(--vga-gray);
+    background: var(--vga-blue);
+    line-height: 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-entry {
+    gap: 8px;
+    height: 32px;
+    padding-right: 8px;
+    color: var(--vga-white);
+    background: var(--vga-blue);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-result {
+    color: var(--vga-white);
+    line-height: 32px;
+}
+
+/* Double size holds fourteen digits; anything longer is set at cell size (the shared tier list would keep it double). */
+html[data-theme="tui"][data-layout]:not(#_) .calculator-result:is([data-length="long"], [data-length="extra"], [data-length="max"]) {
+    --c-type-size: var(--c-text-body);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-result[data-error="true"] {
+    color: var(--log-error);
+}
+
+/* Backspace: the ← of code page 437 in three cells at the start of the line (the drawn icon is not text). */
+html[data-theme="tui"][data-layout]:not(#_) .calculator-backspace,
+html[data-theme="tui"][data-layout]:not(#_) .calculator-backspace:hover {
+    width: 24px;
+    height: 32px;
+    color: var(--vga-bright-cyan);
+    background: transparent;
+    border: 0;
+    line-height: 32px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-backspace > svg {
+    display: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-backspace::before {
+    content: "\2190";
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-backspace:is(:hover, :focus-visible) {
+    color: var(--vga-black);
+    background: var(--vga-cyan);
+    outline: 0;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-backspace:active {
+    color: var(--vga-white);
+}
+
+/* Keys. Each key carries its own shadow and gap; the dialog's last row is the frame. */
+html[data-theme="tui"][data-layout]:not(#_) .calculator-keys {
+    align-self: start;
+    gap: 0;
+    padding: 0 8px 16px 16px;
+    --c-btn-bg:
+        linear-gradient(var(--vga-green), var(--vga-green)) 0 0 / calc(100% - 16px) var(--tui-calc-face) no-repeat,
+        linear-gradient(var(--vga-black), var(--vga-black)) 8px 8px / calc(100% - 16px) var(--tui-calc-face) no-repeat;
+    --c-btn-bg-hover: var(--c-btn-bg);
+    /* Pressed: the button moves one cell right onto its shadow. */
+    --c-btn-bg-active: linear-gradient(var(--vga-green), var(--vga-green)) 8px 0 / calc(100% - 16px) var(--tui-calc-face) no-repeat;
+    --c-btn-shadow: none;
+    --c-btn-shadow-hover: none;
+    --c-btn-shadow-default: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-keys .calculator-key {
+    align-items: flex-start;
+    margin: 0;
+    padding: 0 16px 0 0;
+    line-height: var(--tui-calc-face);
+    transform: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-keys .calculator-key:active {
+    padding: 0 8px;
+    transform: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-keys .calculator-key[data-kind="function"] {
+    color: var(--vga-white);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-keys .calculator-key[data-kind="operator"] {
+    color: var(--vga-yellow);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-keys .calculator-key[data-kind="equals"] {
+    color: var(--vga-bright-cyan);
+}
+
+/* × and − are not in code page 437: the keys read * and -, as a DOS keypad does. */
+html[data-theme="tui"][data-layout]:not(#_) .calculator-keys .calculator-key:is([aria-label="Multiply"], [aria-label="Subtract"]) {
+    font-size: 0;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-keys .calculator-key:is([aria-label="Multiply"], [aria-label="Subtract"])::after {
+    content: "*";
+    font-size: var(--c-text-body);
+    line-height: var(--tui-calc-face);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-keys .calculator-key[aria-label="Subtract"]::after {
+    content: "-";
+}
+
+/* A finger gets three text rows a key, the button two of them. */
+@media (hover: none) {
+    html[data-theme="tui"][data-layout]:not(#_) .calculator-panel {
+        --calculator-key-min: 48px;
+        --calculator-key-max: 48px;
+        --tui-calc-face: 32px;
+    }
+}
+
+/* Tape: ┌─ Tape ───┐ around a list viewer, one text row a calculation, a cyan bar under the pointer. */
+html[data-theme="tui"][data-layout]:not(#_) .calculator-tape {
+    position: relative;
+    margin: 7px 13px 7px 29px;
+    overflow: visible;
+    background: transparent;
+    border: solid var(--tv-frame);
+    border-width: 1px 2px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-tape-header {
+    justify-content: flex-end;
+    min-height: 32px;
+    padding: 8px 3px 0 11px;
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-tape-header > span {
+    position: absolute;
+    top: -8px;
+    left: 11px;
+    padding: 0 8px;
+    color: var(--text-color);
+    background: var(--vga-blue);
+    line-height: 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-tape-entry {
+    gap: 16px;
+    min-height: 16px;
+    padding: 0 11px;
+    border: 0;
+    line-height: 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-tape-entry > strong {
+    font-weight: 400;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-tape-entry:is(:hover, :focus-visible),
+html[data-theme="tui"][data-layout]:not(#_) .calculator-tape-entry:is(:hover, :focus-visible) > :is(span, strong) {
+    color: var(--vga-black);
+    background: var(--vga-cyan);
+    outline: 0;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .calculator-tape-empty {
+    padding: 0 11px 8px;
+    line-height: 16px;
+    text-align: left;
+}
+
+@media (hover: none) {
+    html[data-theme="tui"][data-layout]:not(#_) .calculator-tape-entry {
+        min-height: 32px;
+        align-items: center;
+    }
+}
+
+/* Too narrow for a column: the list opens under the dialog, which stays whole and where it was. */
+@container (max-width: 559.98px) {
+    html[data-theme="tui"][data-layout]:not(#_) .calculator-panel[data-tape] {
+        grid-template-rows: auto auto minmax(0, 1fr);
+        grid-template-areas: "display" "keys" "tape";
+    }
+
+    html[data-theme="tui"][data-layout]:not(#_) .calculator-tape {
+        margin: 23px 13px 7px;
+    }
+}
+
+/* A phone held sideways has some twenty text rows: the keypad goes back to one-row buttons, closer set. */
+@media (max-height: 480px) and (orientation: landscape) {
+    html[data-theme="tui"][data-layout]:not(#_) .calculator-panel {
+        --calculator-key-min: 24px !important;
+        --calculator-key-max: 24px !important;
+    }
+}

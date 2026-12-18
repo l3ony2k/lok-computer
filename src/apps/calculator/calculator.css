@@ -292,3 +292,15 @@ html:not(#_) .calculator-keys .calculator-key {
         border-left: 1px solid var(--internal-border);
     }
 }
+
+/*
+ * A phone held sideways: the window is the screen, about 330 px tall, and cannot grow. The key
+ * rows may shrink below a finger's comfort so that all five stay on it (important: every theme
+ * sets its own smallest row).
+ */
+@media (max-height: 480px) and (orientation: landscape) {
+    .calculator-panel,
+    .calculator-keys {
+        --calculator-key-min: 18px !important;
+    }
+}

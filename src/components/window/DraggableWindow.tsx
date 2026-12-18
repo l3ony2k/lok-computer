@@ -397,8 +397,10 @@ export const DraggableWindow = memo(function DraggableWindow({ window: windowPro
           { x: 0, y: 0 } :
           { x: windowProps.x ?? 50, y: windowProps.y ?? 50 }
         }
-        minWidth={windowProps.minWidth ?? WINDOW_DEFAULTS.MIN_WIDTH}
-        minHeight={shaded ? 0 : windowProps.minHeight ?? WINDOW_DEFAULTS.MIN_HEIGHT}
+        // A window that fills the screen is as large as the screen, however small: an app's own
+        // minimum (the calculator's keypad) would push it under the bar on a phone held sideways.
+        minWidth={fillsScreen ? 0 : windowProps.minWidth ?? WINDOW_DEFAULTS.MIN_WIDTH}
+        minHeight={shaded || fillsScreen ? 0 : windowProps.minHeight ?? WINDOW_DEFAULTS.MIN_HEIGHT}
         bounds="parent"
         style={{
           zIndex: windowProps.zIndex,

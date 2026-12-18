@@ -56,6 +56,8 @@
     font-weight: 400;
     font-display: swap;
     src: url("./fonts/profont-coverage.woff2") format("woff2");
+    /* The file maps Latin-1 by Mac Roman position (a no-break space draws Ê, ÷ draws Ö): ASCII only. */
+    unicode-range: U+0020-007E;
 }
 
 /* Edge pixels for light text (the Deskbar leaf, desktop labels on the teal). */
@@ -1160,18 +1162,6 @@ html[data-theme="beos"][data-layout]:not(#_) .chance-wheel-reset:disabled {
     box-shadow: var(--c-btn-shadow-disabled);
 }
 
-/* ---------- Calculator ---------- */
-
-html[data-theme="beos"][data-layout]:not(#_) .calculator-root:focus-visible {
-    outline: 0;
-}
-
-html[data-theme="beos"][data-layout]:not(#_) .calculator-display {
-    background: #ffffff;
-    border: 2px solid transparent;
-    border-image: var(--be-img-well) 2;
-}
-
 /* ---------- Clock: readouts on the panel, the zones in a list view ---------- */
 
 html[data-theme="beos"][data-layout]:not(#_) .app-window-layout:has(> .window-content-area > .clock-body) > .window-content-area {
@@ -1559,4 +1549,183 @@ html[data-theme="beos"][data-layout]:not(#_) .clock-controls {
 
 html[data-theme="beos"][data-layout]:not(#_) .clock-controls > .retro-button {
     margin-left: 0;
+}
+
+/* ==========================================================================
+   Calculator: a panel of BButtons under a text view in a well, the tape a
+   list view in its own frame. Replaces the earlier calculator rules (root
+   focus and the display's well), which lived above the Clock block.
+   ========================================================================== */
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-root:focus-visible {
+    outline: 0;
+}
+
+/* The whole client is one grey panel view; only the display and the tape are wells. */
+html[data-theme="beos"][data-layout]:not(#_) .calculator-root .app-window-layout > .window-content-area {
+    background: #d8d8d8;
+    border: 0;
+    border-image: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-panel {
+    --calculator-key-min: 30px;
+    background: transparent;
+}
+
+/* Display: be_plain_font throughout (the fixed font has no ÷ × −), digits in equal columns. */
+html[data-theme="beos"][data-layout]:not(#_) .calculator-display {
+    margin: 8px 8px 0;
+    padding: 4px 6px 5px;
+    font-family: var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    color: #000000;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-expression {
+    font-family: var(--font-ui);
+    color: #606060;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-entry {
+    gap: 6px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-result {
+    color: #000000;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-result[data-error="true"] {
+    color: #606060;
+}
+
+/* The backspace mark is drawn on the field, not a button: it darkens under the pointer and goes navigation blue while held. */
+html[data-theme="beos"][data-layout]:not(#_) .calculator-backspace {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    color: #808080;
+    background: transparent;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-backspace:hover {
+    color: #000000;
+    background: transparent;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-backspace:active {
+    color: var(--be-nav);
+}
+
+/* Keys: room between them for the default button's second frame. */
+html[data-theme="beos"][data-layout]:not(#_) .calculator-keys {
+    gap: 6px;
+    padding: 8px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-keys .calculator-key {
+    padding: 0;
+    font-size: var(--c-font-size);
+}
+
+/* Digits keep the stock light face; functions and operators sit one step darker, like the panel. */
+html[data-theme="beos"][data-layout]:not(#_) .calculator-key:is([data-kind="function"], [data-kind="operator"]) {
+    --c-btn-bg: #d0d0d0;
+    --c-btn-bg-hover: #d0d0d0;
+    --c-btn-shadow: inset 1px 1px #d0d0d0, inset -1px -1px #888888, inset 2px 2px #f0f0f0, inset -2px -2px #c0c0c0, inset 3px 3px #f0f0f0;
+    --c-btn-shadow-hover: var(--c-btn-shadow);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-key[data-kind="operator"],
+html[data-theme="beos"][data-layout]:not(#_) .calculator-key[data-kind="equals"] {
+    font-weight: 700;
+}
+
+/* Tape: a label and a button on the panel, the entries a list view in a well. */
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape {
+    border: 0;
+    background: transparent;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-header {
+    padding: 6px 8px 5px;
+    border-bottom: 0;
+    color: #000000;
+    background: transparent;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-list,
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-empty {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 8px;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-empty {
+    padding: 6px 8px;
+    overflow: hidden;
+    text-align: left;
+    color: #606060;
+}
+
+/* List rows: no rules between them, no hover; a held row takes the selection grey. */
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-entry {
+    min-height: 18px;
+    padding: 2px 6px;
+    border-bottom: 0;
+    font-family: var(--font-ui);
+    color: #000000;
+    transition: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-entry:hover {
+    background: transparent;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-entry:active {
+    background: #989898;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-entry:focus-visible {
+    outline: 1px solid var(--be-nav);
+    outline-offset: -1px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-entry > span {
+    color: #606060;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-entry:active > span {
+    color: #000000;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-entry > strong {
+    font-weight: 700;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .calculator-status {
+    color: #000000;
+}
+
+/* Beside the keypad the tape's well runs to the panel's foot and lines up with the display's top. */
+@container (min-width: 560px) {
+    html[data-theme="beos"][data-layout]:not(#_) .calculator-tape {
+        border: 0;
+        padding-bottom: 8px;
+    }
+
+    html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-list,
+    html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-empty {
+        margin-left: 0;
+    }
+
+    html[data-theme="beos"][data-layout]:not(#_) .calculator-tape-header {
+        padding-left: 2px;
+    }
 }

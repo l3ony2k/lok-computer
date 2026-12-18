@@ -975,3 +975,189 @@ html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-presets .ret
 html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-presets .retro-button[aria-pressed="true"] {
     background-image: url("./icons/radio-on.svg");
 }
+
+/* ---------- Calculator: the Calculator desk accessory ---------- */
+
+/*
+ * The 1984 desk accessory: a grey body, one white display plate with the figure in Chicago at its
+ * own size, and square white keys that cast a hard shadow and invert while pressed. All keys are
+ * alike, the equals key too; one bit, so no kind is told by tone. The tape, which the accessory
+ * never had, is a list box on the same body.
+ */
+html[data-theme="system"][data-layout]:not(#_) .calculator-panel {
+    --calculator-key-min: 36px;
+    --calculator-key-max: 64px;
+    background: var(--mac-gray);
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-panel .calculator-display {
+    margin: 8px 10px 0 8px;
+    padding: 2px 6px 3px;
+    color: #000000;
+    background: #ffffff;
+    border: 1px solid #000000;
+}
+
+/* Geneva 9 for the sum being built, Chicago 12 for the figure: never the doubled heading cell. */
+html[data-theme="system"][data-layout]:not(#_) .calculator-display .calculator-expression {
+    min-height: 14px;
+    font-family: var(--font-small);
+    line-height: 14px;
+    color: #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-display .calculator-entry {
+    gap: 6px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-display .calculator-result {
+    --c-type-size: var(--c-text-body);
+    font-family: var(--font-ui);
+    font-weight: 400;
+    line-height: 18px;
+    letter-spacing: 0;
+    color: #000000;
+}
+
+/* A figure too long for Chicago in the smallest window drops to Geneva, still on the grid. */
+html[data-theme="system"][data-layout]:not(#_) .calculator-display .calculator-result:is([data-length="extra"], [data-length="max"]) {
+    font-family: var(--font-small);
+}
+
+/* The backspace mark, redrawn on the pixel grid; pressed, it inverts like any Mac control. */
+html[data-theme="system"][data-layout]:not(#_) .calculator-display .calculator-backspace,
+html[data-theme="system"][data-layout]:not(#_) .calculator-display .calculator-backspace:hover {
+    width: 23px;
+    height: 15px;
+    color: #000000;
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-display .calculator-backspace:active {
+    color: #ffffff;
+    background: #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-display .calculator-backspace svg {
+    display: none;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-display .calculator-backspace::before {
+    content: "";
+    width: 15px;
+    height: 9px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='9' viewBox='0 0 15 9' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h11v9H4V8h10V1H4zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM0 4h1v1H0zM1 5h1v1H1zM2 6h1v1H2zM3 7h1v1H3zM6 2h1v1H6zM10 2h1v1h-1zM7 3h1v1H7zM9 3h1v1H9zM8 4h1v1H8zM7 5h1v1H7zM9 5h1v1H9zM6 6h1v1H6zM10 6h1v1h-1z'/%3E%3C/svg%3E") center / 15px 9px no-repeat;
+}
+
+/* Room on the right and below for the keys' shadows. */
+html[data-theme="system"][data-layout]:not(#_) .calculator-panel .calculator-keys {
+    gap: 8px;
+    padding: 8px 10px 10px 8px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-keys .calculator-key,
+html[data-theme="system"][data-layout]:not(#_) .calculator-keys .calculator-key:hover:not(:disabled),
+html[data-theme="system"][data-layout]:not(#_) .calculator-keys .calculator-key:active:not(:disabled) {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-ui);
+    font-weight: 400;
+    color: #000000;
+    background: #ffffff;
+    border: 1px solid #000000;
+    border-image: none;
+    border-radius: 0;
+    box-shadow: 2px 2px 0 #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-keys .calculator-key:active:not(:disabled) {
+    color: #ffffff;
+    background: #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-keys .calculator-key:focus-visible {
+    outline: 1px dotted #000000;
+    outline-offset: -4px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-keys .calculator-key:active:focus-visible {
+    outline-color: #ffffff;
+}
+
+/*
+ * The Chicago recreation has no U+2212 and draws its plus-minus as a stray tick, so those two
+ * caps are spelled in glyphs it has: the accessory's minus key wore the hyphen.
+ */
+html[data-theme="system"][data-layout]:not(#_) .calculator-keys .calculator-key:is([aria-label="Subtract"], [aria-label="Change sign"]) {
+    font-size: 0;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-keys .calculator-key:is([aria-label="Subtract"], [aria-label="Change sign"])::after {
+    content: "-";
+    font-size: 16px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-keys .calculator-key[aria-label="Change sign"]::after {
+    content: "+/-";
+}
+
+/* The tape: a white list box on the grey body, beside the keypad or between display and keys. */
+html[data-theme="system"][data-layout]:not(#_) .calculator-panel .calculator-tape {
+    margin: 8px 10px 0 8px;
+    background: #ffffff;
+    border: 1px solid #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-tape .calculator-tape-header {
+    padding: 3px 4px 3px 8px;
+    color: #000000;
+    background: #ffffff;
+    border-bottom: 1px solid #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-tape .calculator-tape-list {
+    padding: 2px 0;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-tape .calculator-tape-entry,
+html[data-theme="system"][data-layout]:not(#_) .calculator-tape .calculator-tape-entry:hover {
+    min-height: 18px;
+    padding: 0 8px;
+    font-family: var(--font-ui);
+    color: #000000;
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-tape .calculator-tape-entry > span {
+    font-family: var(--font-small);
+    color: inherit;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-tape .calculator-tape-entry > strong {
+    font-weight: 400;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-tape .calculator-tape-entry:is(:active, :focus-visible) {
+    color: #ffffff;
+    background: #000000;
+    outline: 0;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-tape .calculator-tape-empty {
+    padding: 8px;
+    font-family: var(--font-small);
+    color: #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .calculator-root .calculator-status {
+    color: #000000;
+}
+
+@container (min-width: 560px) {
+    html[data-theme="system"][data-layout]:not(#_) .calculator-panel .calculator-tape {
+        margin: 8px 8px 10px 0;
+    }
+}
