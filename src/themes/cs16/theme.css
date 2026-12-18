@@ -1172,3 +1172,8 @@ html[data-theme="cs16"][data-layout]:not(#_) .calculator-tape-empty {
         min-height: 28px;
     }
 }
+
+/* Links: the embed code is the console's face at the console's size. */
+html[data-theme="cs16"][data-layout]:not(#_):not(#_) .links-embed-code {
+    font-size: 13px;
+}

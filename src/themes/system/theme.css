@@ -1161,3 +1161,8 @@ html[data-theme="system"][data-layout]:not(#_) .calculator-root .calculator-stat
         margin: 8px 8px 10px 0;
     }
 }
+
+/* Links: the embed code is Monaco at the terminal's size, not the 16 px of Chicago's fields. */
+html[data-theme="system"][data-layout]:not(#_):not(#_) .links-embed-code {
+    font-size: 12px;
+}
