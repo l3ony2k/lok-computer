@@ -18,6 +18,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-15',
     title: 'One DOS',
     notes: [
+      'Glass: the Dock, menus, the launcher, notifications and alerts are glass over the live page. Windows, video and scrolling show through as they happen, where they used to be photographed.',
       'Clock gains Berlin, a stopwatch with laps and a countdown timer, each on its own tab; both keep time through a reload.',
       'Windows in the one-at-a-time themes (TUI, Palm) keep only Close: there is nothing to minimize, zoom or shade.',
       'The console’s rm answers like the real one.',

@@ -133,12 +133,6 @@ const getFallbackLabel = (item: ArenaItem) => {
 const PreviewImage = ({ item }: { item: ArenaItem }) => {
   const [failed, setFailed] = useState(false);
   const source = getPreviewImageUrl(item);
-  // Glass pictures the page behind its Dock and menus, and may only draw an image it is allowed
-  // to read: asked for with CORS, a tile is drawn as it is; without, the glass downloaded and
-  // decoded every tile a second time. A host that refuses CORS gets the plain request back.
-  const glass = useGlassKit() !== null;
-  const [plain, setPlain] = useState(false);
-  const readable = glass && !plain;
 
   if (!source || failed) {
     return <span className={item.kind === "channel" ? getVisibilityClass(item.visibility) : ""}>{getFallbackLabel(item)}</span>;
@@ -150,8 +144,7 @@ const PreviewImage = ({ item }: { item: ArenaItem }) => {
       alt={item.image?.altText || getFileTitle(item)}
       loading="lazy"
       draggable={false}
-      crossOrigin={readable ? "anonymous" : undefined}
-      onError={() => (readable ? setPlain(true) : setFailed(true))}
+      onError={() => setFailed(true)}
     />
   );
 };

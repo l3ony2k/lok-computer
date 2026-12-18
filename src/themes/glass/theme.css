@@ -1188,7 +1188,7 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-item[aria-pressed="tru
     opacity: 0.9;
 }
 
-/* PROTOTYPE: the Dock on an SVG-filter glass (svgDock.tsx). Layout the kit's group gave it. */
+/* the Dock on an SVG-filter glass (svgDock.tsx). Layout the kit's group gave it. */
 html[data-theme="glass"][data-layout]:not(#_) .glass-dock-svg {
     display: flex;
     align-items: center;
@@ -1238,7 +1238,7 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-svg .glass-dock-rule {
     background: color-mix(in srgb, currentColor 22%, transparent);
 }
 
-/* PROTOTYPE: a menu's card on the SVG glass: the menus' frost and tone, and their shadow. */
+/* a menu's card on the SVG glass: the menus' frost and tone, and their shadow. */
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-card {
     position: relative;
     color: #1d1d1f;
@@ -1307,7 +1307,7 @@ html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-menu {
 }
 
 /*
- * PROTOTYPE: the kit's search with the SVG glass for its material. The kit still opens the field,
+ * the kit's search with the SVG glass for its material. The kit still opens the field,
  * lands the list and places the droplets; its own canvas is not drawn.
  */
 html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg canvas {
@@ -1371,7 +1371,7 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-launcher input::placeholder
     color: transparent !important;
 }
 
-/* PROTOTYPE: the launcher on the SVG glass: Spotlight's field over its list, one card. */
+/* the launcher on the SVG glass: Spotlight's field over its list, one card. */
 /* The panel itself is clear: its glass is the layer behind its rows (a filter on the panel would be all that layer could see). */
 html[data-theme="glass"][data-layout]:not(#_) .launcher-panel.launcher-panel-svg.glass-svg-card {
     background: none !important;
@@ -1448,7 +1448,7 @@ html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .launcher-inpu
     box-shadow: none !important;
 }
 
-/* PROTOTYPE: a notification on the SVG glass. sonner's own fade would leave the glass nothing to frost. */
+/* a notification on the SVG glass. sonner's own fade would leave the glass nothing to frost. */
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toaster [data-sonner-toast] {
     opacity: 1 !important;
     padding: 0 !important;
@@ -1515,7 +1515,7 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions button[da
     background: var(--g-accent);
 }
 
-/* PROTOTYPE: the alert on the SVG glass, centred over a dimmed desktop. */
+/* the alert on the SVG glass, centred over a dimmed desktop. */
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-alert-layer {
     position: fixed;
     inset: 0;
@@ -2379,6 +2379,13 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
+
+    /* The live glass (the Dock, menus, the launcher, notifications, alerts) is a solid surface. */
+    html[data-theme="glass"][data-layout]:not(#_) .live-glass {
+        background: var(--g-surface);
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
 }
 
 /* ---------- Touch: the lights keep their size, their targets grow ---------- */
@@ -2416,28 +2423,227 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
     }
 }
 
-/* The kit's toaster stands under the menu bar, like macOS notifications (its region is placed inline). */
-html[data-theme="glass"] .glass-toaster {
-    top: calc(var(--c-menubar-height) + var(--safe-top) + 8px) !important;
-}
-
-/* Calculator: round keys, as large as their row (40 to 56 px), centred in their columns. */
+/*
+ * Calculator, as the Mac's: one plain face with the read-out lying on it (no box), and a cluster
+ * of round keys 8 px apart, light grey functions, dark digits, orange operators and equals.
+ *
+ * Keys are circles as large as their row (40 to 72 px). The columns are as wide as a row is
+ * tall, so the gaps are even both ways: `--calculator-key-size` works the row out from the
+ * window's height (the root is a size container) less what stands above and below the keys
+ * (toolbar and footer 72 px, read-out 78, the keypad's own padding 20 and four gaps 32). It only
+ * sets column widths and type: a key still takes its height from its row and never more than its
+ * column, so where the sum is off the gaps are uneven and nothing overlaps.
+ */
 html[data-theme="glass"][data-layout]:not(#_) .calculator-panel {
     --calculator-key-min: 40px;
-    --calculator-key-max: 56px;
+    --calculator-key-max: 72px;
+    --calculator-key-fit: clamp(var(--calculator-key-min), calc((100cqh - 202px) / 5), var(--calculator-key-max));
+    --calculator-key-size: var(--calculator-key-fit);
+    --calculator-function: #d4d4d9;
+    --calculator-function-text: #1d1d1f;
+    --calculator-digit: #3a3a3c;
+    --calculator-digit-text: #ffffff;
+    --calculator-operator: #ff9500;
+    --calculator-operator-text: #ffffff;
+    background: var(--g-grouped);
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .calculator-panel {
+    --calculator-function: #a2a2a7;
+    --calculator-function-text: #1d1d1f;
+    --calculator-digit: #48484a;
+    --calculator-operator: #ff9f0a;
+}
+
+/* The tape between read-out and keys: the rows are at their smallest. */
+html[data-theme="glass"][data-layout]:not(#_) .calculator-panel[data-tape] {
+    --calculator-key-size: var(--calculator-key-min);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .calculator-keys {
+    grid-template-columns: repeat(4, minmax(0, var(--calculator-key-size)));
+    justify-content: center;
     align-content: center;
     justify-items: center;
-    gap: 8px 6px;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px 12px;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .calculator-keys [data-glass-host] {
     height: 100%;
     width: auto;
+    max-width: 100%;
     aspect-ratio: 1;
+    margin: 0;
     padding: 0;
+    border-color: transparent;
+    font-family: var(--font-ui);
+    font-size: calc(var(--calculator-key-size) * 0.4);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+/* Tinted glass takes its colour from the key's own fill (the kit reads it, then draws it). */
+html[data-theme="glass"][data-layout]:not(#_) .calculator-keys .calculator-key[data-kind="digit"] {
+    background-color: var(--calculator-digit);
+    color: var(--calculator-digit-text);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-keys .calculator-key[data-kind="function"] {
+    background-color: var(--calculator-function);
+    color: var(--calculator-function-text);
+    font-size: calc(var(--calculator-key-size) * 0.34);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-keys .calculator-key:is([data-kind="operator"], [data-kind="equals"]) {
+    background-color: var(--calculator-operator);
+    color: var(--calculator-operator-text);
+    font-size: calc(var(--calculator-key-size) * 0.5);
+    font-weight: 400 !important;
+}
+
+/* The read-out: light figures in the system face, one fixed height whatever their length. */
+html[data-theme="glass"][data-layout]:not(#_) .calculator-display {
+    padding: 8px 16px 4px;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-ui);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-expression {
+    min-height: 18px;
+    padding-left: 36px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--g-label-2);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-entry {
+    height: 48px;
+}
+
+/* Each length band is as large as its longest figure allows in the narrowest window. */
+html[data-theme="glass"][data-layout]:not(#_) .calculator-result {
+    font-size: min(40px, calc((100cqw - 72px) / 6.2));
+    font-weight: 300;
+    line-height: 48px;
+    letter-spacing: -0.01em;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-result[data-length="medium"] {
+    font-size: min(28px, calc((100cqw - 72px) / 8.7));
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-result[data-length="long"] {
+    font-size: min(22px, calc((100cqw - 72px) / 11.2));
+    font-weight: 400;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-result[data-length="extra"] {
+    font-size: min(16px, calc((100cqw - 72px) / 14.9));
+    font-weight: 400;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-result[data-length="max"] {
+    font-size: min(13px, calc((100cqw - 72px) / 16.5));
+    font-weight: 400;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-result[data-error="true"] {
+    color: var(--g-label-2);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-backspace {
+    border: 0;
+    border-radius: 50%;
+    color: var(--g-label-2);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-backspace:hover {
+    color: var(--g-label);
+    background: var(--g-fill-hover);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-backspace:active {
+    background: var(--g-fill-press);
+}
+
+/* The tape: an inset card, each sum over its result. */
+html[data-theme="glass"][data-layout]:not(#_) .calculator-tape {
+    margin: 4px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--g-fill);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-header {
+    padding: 4px 4px 4px 12px;
+    border: 0;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--g-label-2);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-list {
+    padding: 0 6px 6px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-list > li + li {
+    border-top: 1px solid var(--g-hairline);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    padding: 5px 8px 6px;
+    border: 0;
+    border-radius: 8px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    line-height: 15px;
+    text-align: right;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry:hover {
+    background: var(--g-fill-hover);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry > span {
+    max-width: 100%;
+    color: var(--g-label-2);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-entry > strong {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 22px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .calculator-tape-empty {
+    padding: 8px 12px 16px;
+    color: var(--g-label-3);
+}
+
+/* Beside the keypad the tape is a card down the window's side, and the rows grow again. */
+@container (min-width: 560px) {
+    html[data-theme="glass"][data-layout]:not(#_) .calculator-panel[data-tape] {
+        --calculator-key-size: var(--calculator-key-fit);
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .calculator-display {
+        border: 0;
+    }
+
+    html[data-theme="glass"][data-layout]:not(#_) .calculator-tape {
+        margin: 8px 8px 8px 0;
+        border: 0;
+    }
 }
 
 /* Media's playback row: transport, order, speed and volume are wider than a phone's window,

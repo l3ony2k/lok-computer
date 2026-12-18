@@ -155,7 +155,7 @@ export const KeyboardLauncher: React.FC = () => {
 
   if (!isOpen) return null;
 
-  // PROTOTYPE: on the SVG glass the launcher is lok's own panel over a glass layer.
+  // Glass: the kit's search field, on Glass's live glass.
   if (kit) {
     const recentItems: LauncherItem[] = recent.slice(0, RECENT_LIMIT).map((entry) => ({
       id: `recent:${entry.componentType}:${JSON.stringify(entry.props ?? {})}`,

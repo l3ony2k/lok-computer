@@ -1,28 +1,15 @@
 /**
- * PROTOTYPE (branch glass-svg-dock): the Dock on LiveGlass, whose bend is an SVG filter in
- * `backdrop-filter`. Chromium's compositor bends the live page behind it, so nothing is pictured
- * and nothing goes stale; Safari and Firefox get its frost and lit rim. Compared against KitDock,
- * which pictures the page into a WebGL texture. Chosen with `?dock=svg` (kept in localStorage,
- * `?dock=kit` goes back).
+ * The Dock, on LiveGlass: its bend is an SVG filter in `backdrop-filter`, so Chromium's compositor
+ * bends the live page behind it (nothing is pictured, nothing goes stale); Safari and Firefox get
+ * its frost and lit rim. A Mac's Dock is never empty, so its first item opens the launcher; then a
+ * hairline, then one item per window: its app's icon, its window's name a label above it under the
+ * pointer or the keyboard's focus (theme.css), a dot under it while its window is open.
  */
 import type { CSSProperties } from 'react';
 import { LiveGlass } from './liveGlass';
 import { CustomIcon } from '@/components/window/CustomIcon';
 import { openLauncher } from '@/lib/launcher';
 import launchpadIcon from '@/assets/icons/launchpad.png';
-
-const KEY = 'lok.glassDock';
-
-export const dockEngine = (): 'svg' | 'kit' => {
-  if (typeof window === 'undefined') return 'kit';
-  try {
-    const asked = new URLSearchParams(window.location.search).get('dock');
-    if (asked === 'svg' || asked === 'kit') window.localStorage.setItem(KEY, asked);
-    return window.localStorage.getItem(KEY) === 'svg' ? 'svg' : 'kit';
-  } catch {
-    return 'kit';
-  }
-};
 
 export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crowded }: {
   windows: readonly { id: string; title: string; iconType?: string; minimized?: boolean }[];
@@ -31,18 +18,13 @@ export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crow
   onMenu: (id: string, x: number, y: number) => void;
   compact: boolean;
   crowded: boolean;
-  scheme?: 'light' | 'dark';
 }) {
   const menuAt = (id: string, item: Element) => {
     const rect = item.getBoundingClientRect();
     const dock = item.closest('.glass-dock')?.getBoundingClientRect() ?? rect;
     onMenu(id, rect.left + rect.width / 2, dock.top);
   };
-  // Measurement only: a full-width strip of the same glass over the menu bar's band.
-  const bar = typeof window !== 'undefined' && window.localStorage.getItem('lok.glassBarTest') === '1';
   return (
-    <>
-    {bar && <LiveGlass aria-hidden="true" style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 28, borderRadius: 0, pointerEvents: 'none' }} />}
     <LiveGlass
       role="toolbar"
       aria-label="Dock"
@@ -76,6 +58,5 @@ export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crow
         </button>
       ))}
     </LiveGlass>
-    </>
   );
 }

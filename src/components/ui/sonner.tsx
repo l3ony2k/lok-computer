@@ -7,10 +7,9 @@ import { Toaster as Sonner, toast as sonner } from "sonner"
 type ToasterProps = React.ComponentProps<typeof Sonner>
 
 /**
- * PROTOTYPE (glass-svg-dock): Glass's notifications on the SVG glass. sonner stacks and times
- * them; each is lok's own card over a glass layer, at the top right under the menu bar.
+ * Glass's notifications. sonner stacks and times them; each is lok's own card over a glass layer, at the top right under the menu bar.
  */
-function SvgToast({ kit, id, title, options }: { kit: GlassKit; id: string | number; title: string; options?: ToastOptions }) {
+function GlassToast({ kit, id, title, options }: { kit: GlassKit; id: string | number; title: string; options?: ToastOptions }) {
   const press = (button: ToastButton) => () => { button.onClick(); sonner.dismiss(id) }
   return (
     <div className="glass-svg-card glass-svg-toast" role="status">
@@ -29,12 +28,12 @@ function SvgToast({ kit, id, title, options }: { kit: GlassKit; id: string | num
   )
 }
 
-function SvgToaster({ kit }: { kit: GlassKit }) {
+function GlassToasts({ kit }: { kit: GlassKit }) {
   const { colorScheme } = useTheme()
   useEffect(() => {
     setToastBackend({
       show: (_kind, title, options) => sonner.custom(
-        (id) => <SvgToast kit={kit} id={id} title={title} options={options} />,
+        (id) => <GlassToast kit={kit} id={id} title={title} options={options} />,
         { id: options?.id, duration: options?.duration },
       ),
       dismiss: (id) => { sonner.dismiss(id) },
@@ -46,13 +45,12 @@ function SvgToaster({ kit }: { kit: GlassKit }) {
 
 /**
  * Toast frame and type come from the `[data-sonner-toast]` rules in index.css, so every theme
- * restyles them. Glass draws the kit's glass toaster instead (raise toasts through src/lib/toast.ts).
+ * restyles them. Glass draws its own card on its live glass instead (raise toasts through src/lib/toast.ts).
  */
 const Toaster = (props: ToasterProps) => {
   const { colorScheme } = useTheme()
   const kit = useGlassKit()
-  if (kit?.svgSurfaces()) return <SvgToaster kit={kit} />
-  if (kit) return <kit.KitToaster />
+  if (kit) return <GlassToasts kit={kit} />
   return <Sonner theme={colorScheme} {...props} />
 }
 

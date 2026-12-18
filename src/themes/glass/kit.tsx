@@ -9,7 +9,7 @@
  * theme id there, `glass`, which the kit would read as light). Kit classes used in this folder
  * are compiled into kit.css: run `bun run glass:css` after changing them.
  */
-import { SvgDock, dockEngine } from './svgDock';
+import { SvgDock } from './svgDock';
 import { LiveGlass } from './liveGlass';
 import './kit.css';
 import { createPortal } from 'react-dom';
@@ -19,26 +19,19 @@ import { GlassButton } from './liquid-glass/glass-button';
 import { GlassTabs } from './liquid-glass/glass-tabs';
 import { GlassSelect } from './liquid-glass/glass-select';
 import { GlassSearch, type GlassSearchItem, type GlassSearchLayer } from './liquid-glass/glass-search';
-import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from './liquid-glass/glass-dialog';
-import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from './liquid-glass/glass-button-group';
+import { GlassButtonGroup, GlassButtonGroupItem } from './liquid-glass/glass-button-group';
 import { Switch } from './liquid-glass/controls/Switch';
 import { RangeSlider } from './liquid-glass/controls/RangeSlider';
 import { useTheme } from '@/hooks/useTheme';
 import { Check, ChevronsUpDown, Folder, History, LayoutGrid, Power } from 'lucide-react';
 import { CustomIcon } from '@/components/window/CustomIcon';
-import { openLauncher } from '@/lib/launcher';
-import launchpadIcon from '@/assets/icons/launchpad.png';
 import { useResizeObserver } from '@/hooks/useResizeObserver';
-import { GlassToaster, toast as kitToast } from './liquid-glass/glass-toast';
 import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/react/menu';
-import { GlassCard } from './liquid-glass/glass-card';
-import { SURFACE_CARD } from './liquid-glass/glass-popup';
 import {
   GlassMenuCheckboxItem, GlassMenuItem, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuSeparator, GlassMenuShortcut,
   GlassMenuSub, GlassMenuSubContent, GlassMenuSubTrigger,
 } from './liquid-glass/glass-menu';
 import { isDivider, type MenuEntry } from '@/components/menu/menuModel';
-import { setToastBackend, type ToastBackend, type ToastButton } from '@/lib/toast';
 import { COHESION, getGlassEngine } from './liquid-glass/engine';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -59,270 +52,8 @@ COHESION.on = false;
  * a Mac's do); the Dock, menus, launcher and toasts, a handful of surfaces, keep the light. The
  * engine's own API: each view's `lens()` is wrapped as it is added; the kit is untouched.
  */
-const LIT_SURFACES = '.glass-dock, .glass-menu, .glass-launcher, .glass-toaster';
+const LIT_SURFACES = '.glass-menu, .glass-launcher';
 const glassEngine = typeof window === 'undefined' ? null : getGlassEngine();
-
-/**
- * Clear glass takes a picture of the page behind it (a walk of the DOM, 2–20 ms each). The engine
- * cannot know when the page changes, so while it is awake it lets every picture age out after
- * 120 ms; and any mouse move wakes it. The Dock therefore pictured the whole desktop eight times
- * a second for as long as the pointer moved anywhere: a dropped frame each time.
- *
- * lok does know when its page changes, so a picture is taken again only when it could differ:
- * the glass moved or resized, the engine re-read its colours (`refresh`: theme, resize),
- * something in the page changed (DOM mutations, scrolling, typing, an image arriving) or an
- * animation is running. A painter that returns false tells the engine "the same picture as
- * before" (its documented contract), and the engine keeps the texture it has.
- */
-const WINDOW = '.draggable-window';
-/** A picture taken while things still move may be of a half-way state: one more comes this long after the last change. */
-const BACKDROP_SETTLE_MS = 250;
-interface Stamp { seq: number; at: number }
-/** A change outside every window, and what changed: glass far from it has nothing new behind it. */
-interface Spot extends Stamp { element: Element; added: boolean; was?: DOMRect }
-/** Where each such element was when a glass last asked: one that has since left the glass is still a change behind it. */
-const judgedBoxes = new WeakMap<Element, DOMRect>();
-const SPOTS = 8;
-const pageChanges = {
-  seq: 0,
-  /** Inside any window. */
-  inWindows: { seq: 0, at: 0 } as Stamp,
-  /** Outside every window: the desktop, overlays, and the windows' own boxes as they move. */
-  outside: { seq: 0, at: 0 } as Stamp,
-  /** The last few of those, by element; `dropped` is the newest one no longer among them. */
-  spots: [] as Spot[],
-  dropped: 0,
-  /** Inside one window. */
-  windows: new WeakMap<Element, Stamp>(),
-};
-function pageChanged(node: Node | null, added = false) {
-  const element = node instanceof Element ? node : node?.parentElement;
-  // Glass is no part of any picture (`data-glass-skip`): what the engine writes on it changes none.
-  if (!element || element.closest('[data-glass-skip]')) return;
-  const stamp = { seq: ++pageChanges.seq, at: performance.now() };
-  const win = element.closest(WINDOW);
-  if (win) {
-    pageChanges.windows.set(win, stamp);
-    pageChanges.inWindows = stamp;
-  } else {
-    pageChanges.outside = stamp;
-    const spots = pageChanges.spots;
-    const known = spots.findIndex((spot) => spot.element === element);
-    if (known >= 0) spots.splice(known, 1);
-    spots.push({ ...stamp, element, added, was: judgedBoxes.get(element) });
-    if (spots.length > SPOTS) pageChanges.dropped = spots.shift()!.seq;
-  }
-  nudgeBackdrops();
-}
-function readPageRecords(records: MutationRecord[]) {
-  let last: Node | null = null;
-  for (const record of records) {
-    // What was added says where the change is; its parent (the body, for a menu) would say "everywhere".
-    if (record.type === 'childList' && record.addedNodes.length > 0 && record.removedNodes.length === 0) {
-      for (const node of record.addedNodes) pageChanged(node, true);
-      continue;
-    }
-    if (record.target === last) continue;
-    last = record.target;
-    pageChanged(record.target);
-  }
-}
-
-/**
- * The newest change outside every window that lies behind (or within 64 px of) this box, since
- * `seq`. A menu opening under the menu bar is no reason to picture the page behind the Dock.
- */
-function outsideChangeNear(box: DOMRect, seq: number, now: number): Stamp | null {
-  // More changed than is remembered: anywhere.
-  if (pageChanges.dropped > seq) return pageChanges.outside;
-  let newest: Stamp | null = null;
-  for (const spot of pageChanges.spots) {
-    if (spot.seq <= seq && now - spot.at >= BACKDROP_SETTLE_MS) continue;
-    const r = spot.element.getBoundingClientRect();
-    judgedBoxes.set(spot.element, r);
-    const far = (at: DOMRect) => at.right < box.left - 64 || at.left > box.right + 64 || at.bottom < box.top - 64 || at.top > box.bottom + 64;
-    // Gone, or without a box of its own (a wrapper): it cannot be placed, so it counts. So does
-    // one whose earlier place is unknown, unless it has only just come into the page: an icon
-    // flung from the Dock is far by the time anyone asks, and its label stayed in the glass.
-    const placed = spot.element.isConnected && (r.width > 0 || r.height > 0) && (spot.added || !!spot.was);
-    if (placed && far(r) && (!spot.was || far(spot.was))) continue;
-    if (!newest || spot.seq > newest.seq) newest = spot;
-  }
-  return newest;
-}
-
-/**
- * Pixels that change with no change to the page: a playing video, an app's canvas. Nothing
- * reports those, so glass over one keeps picturing it (at the gate's pace). Looked for at most
- * twice a second per glass, and again whenever the page has changed since. (An animated GIF is
- * not among them: the browser hands a picture of the page the same frame of it every time.)
- */
-const liveMedia = new WeakMap<object, { at: number; live: boolean }>();
-function liveMediaUnder(view: object, box: DOMRect, now: number): boolean {
-  const known = liveMedia.get(view);
-  if (known && now - known.at < 500 && known.at >= Math.max(pageChanges.inWindows.at, pageChanges.outside.at)) return known.live;
-  let live = false;
-  for (const element of document.querySelectorAll<HTMLElement>(`${WINDOW} :is(video, canvas:not([data-glass-skip]))`)) {
-    if (element instanceof HTMLVideoElement && (element.paused || element.ended)) continue;
-    const r = element.getBoundingClientRect();
-    if (r.width <= 0 || r.right <= box.left || r.left >= box.right || r.bottom <= box.top || r.top >= box.bottom) continue;
-    // Scrolled out of its window's sight, it is behind nothing.
-    const frame = element.closest(WINDOW)?.getBoundingClientRect();
-    if (frame && (frame.bottom <= box.top || frame.top >= box.bottom || frame.right <= box.left || frame.left >= box.right)) continue;
-    live = true;
-    break;
-  }
-  liveMedia.set(view, { at: now, live });
-  return live;
-}
-const pageObserver = typeof document !== 'undefined' && typeof MutationObserver !== 'undefined' ? new MutationObserver(readPageRecords) : null;
-if (pageObserver) {
-  pageObserver.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
-  const onEvent = (event: Event) => pageChanged(event.target instanceof Node ? (event.target instanceof Document ? document.body : event.target) : null);
-  for (const type of ['scroll', 'input', 'load', 'play', 'playing', 'pause', 'transitionend', 'animationend', 'transitioncancel', 'animationcancel']) {
-    document.addEventListener(type, onEvent, { capture: true, passive: true });
-  }
-}
-
-/** What in the page (glass aside) is animating now, by where it is; read at most once a frame. */
-const animating = { at: -1, outside: false, windows: new Set<Element>() };
-function readAnimations(now: number) {
-  if (now - animating.at < 8) return animating;
-  animating.at = now;
-  animating.outside = false;
-  animating.windows.clear();
-  for (const animation of document.getAnimations()) {
-    if (animation.playState !== 'running') continue;
-    const target = (animation.effect as KeyframeEffect | null)?.target;
-    if (!target || target.closest('[data-glass-skip]')) continue;
-    const win = target.closest(WINDOW);
-    if (win) animating.windows.add(win);
-    else animating.outside = true;
-  }
-  return animating;
-}
-
-/** The windows that lie under (or within 64 px of) this box. */
-function windowsNear(box: DOMRect): Element[] {
-  const near: Element[] = [];
-  for (const win of document.querySelectorAll(WINDOW)) {
-    const r = win.getBoundingClientRect();
-    if (r.width > 0 && r.right > box.left - 64 && r.left < box.right + 64 && r.bottom > box.top - 64 && r.top < box.bottom + 64) near.push(win);
-  }
-  return near;
-}
-
-type BackdropPaint = (back: CanvasRenderingContext2D, front: CanvasRenderingContext2D) => boolean | void;
-interface BackdropState { key: string; seq: number; at: number; cost: number; force: boolean; near: boolean; midAnimation: boolean; pending: boolean }
-interface BackdropView { canvas: HTMLCanvasElement; repaint?: boolean; visible: boolean }
-const backdropStates = new WeakMap<object, BackdropState>();
-/** The glass that pictures the page: a handful (the Dock, an open menu, a clear dropdown). */
-const backdropViews = new Set<BackdropView>();
-/**
- * A changing page is pictured again this often at most: just past the kit's own 120 ms (inside
- * it the kit hands back the picture it has, and the gate would count that as taken), longer when a
- * picture is dear (an image grid scrolled under the Dock cost 15–40 ms a picture, a stall each
- * time): pictures may take an eighth of the main thread, no more.
- */
-const BACKDROP_EVERY_MS = 130;
-const BACKDROP_COST_SHARE = 8;
-/** A glass that only moves or grows (the Dock swelling under the pointer) is pictured at most every other frame. */
-const BACKDROP_OWN_MS = 30;
-const BACKDROP_DEAR_MS = 12;
-const BACKDROP_PAUSE_MS = 150;
-
-/**
- * The page changed: the glass over it is asked to draw again (the engine sleeps while nothing of
- * its own moves, so a window scrolled by the wheel under the Dock would otherwise stay as it was
- * pictured until the pointer next moved). Each glass still decides whether the change was behind
- * it, in `gateBackdrop`.
- */
-let backdropNudge = 0;
-function nudgeBackdrops() {
-  if (backdropNudge || backdropViews.size === 0) return;
-  backdropNudge = window.setTimeout(() => {
-    backdropNudge = 0;
-    let any = false;
-    for (const view of backdropViews) {
-      if (!view.visible) continue;
-      view.repaint = true;
-      any = true;
-    }
-    if (any) glassEngine?.wake();
-  }, BACKDROP_EVERY_MS);
-}
-
-function gateBackdrop(view: BackdropView, refraction: { paint: BackdropPaint; live?: boolean }, refresh: boolean) {
-  let state = backdropStates.get(view);
-  if (!state) backdropStates.set(view, (state = { key: '', seq: -1, at: 0, cost: 0, force: true, near: false, midAnimation: false, pending: false }));
-  backdropViews.add(view);
-  if (refresh) state.force = true;
-  const paint = refraction.paint;
-  const held = state;
-  const gated = (back: CanvasRenderingContext2D, front: CanvasRenderingContext2D) => {
-    const host = view.canvas.parentElement;
-    if (!host) return paint(back, front);
-    // Changes not yet reported count for this decision.
-    if (pageObserver) readPageRecords(pageObserver.takeRecords());
-    const now = performance.now();
-    const box = host.getBoundingClientRect();
-    const win = host.closest(WINDOW);
-    // Glass in a window is placed by where it is in that window: dragged along, it has the same
-    // panel behind it, and the picture it has is still the picture.
-    const frame = win?.getBoundingClientRect();
-    const key = `${back.canvas.width}:${back.canvas.height}:${Math.round((box.left - (frame?.left ?? 0)) * 2)}:${Math.round((box.top - (frame?.top ?? 0)) * 2)}:${Math.round(box.width * 2)}:${Math.round(box.height * 2)}`;
-    // Glass in a window has only that window behind it. Glass on the desktop (the Dock, a menu)
-    // has what is near it of the desktop, and the windows too while one lies under it.
-    // Only those windows: one scrolled at the far side of the screen is not behind the Dock.
-    const under = win ? [] : windowsNear(box);
-    const near = under.length > 0;
-    const fresh = (stamp: Stamp | null | undefined) => !!stamp && (stamp.seq > held.seq || now - stamp.at < BACKDROP_SETTLE_MS);
-    const changed = win
-      ? fresh(pageChanges.windows.get(win))
-      : fresh(outsideChangeNear(box, held.seq, now)) || under.some((each) => fresh(pageChanges.windows.get(each)));
-    const motion = readAnimations(now);
-    const moving = win ? motion.windows.has(win) : motion.outside || under.some((each) => motion.windows.has(each));
-    const live = near && liveMediaUnder(view, box, now);
-    // The glass itself changed: almost at once. The page behind it changed: at the gate's pace.
-    // A window coming under the glass or leaving it is a change behind it, taken at the gate's
-    // pace: asked for sooner, the kit's painter (which keeps a picture 120 ms while its glass
-    // stays put) answered with the old one, and a window pulled away briskly stayed in the Dock.
-    const reshaped = key !== held.key;
-    const behind = moving || live || held.midAnimation || changed || held.pending || near !== held.near;
-    if (!held.force && !reshaped && !behind) return false;
-    // A picture put off is still owed: what asked for it may have left by the next look.
-    held.pending = true;
-    const dear = held.cost > BACKDROP_DEAR_MS;
-    const wait = held.force ? 0 : reshaped && !dear ? Math.max(BACKDROP_OWN_MS, held.cost * 2) : Math.max(BACKDROP_EVERY_MS, held.cost * BACKDROP_COST_SHARE);
-    // A dear picture (a grid of images) is not taken in the middle of a scroll or a burst of
-    // changes, where it would stall them: it waits for a pause, a second at most. That holds for
-    // one the engine asks for too (each image of the grid arriving asks), though not for a glass
-    // that has no picture yet.
-    const busy = dear && held.key !== '' && now - held.at < 1000
-      && now - Math.max(pageChanges.inWindows.at, pageChanges.outside.at) < BACKDROP_PAUSE_MS;
-    if (busy || now - held.at < wait) {
-      nudgeBackdrops();
-      return false;
-    }
-    held.at = now;
-    held.force = false;
-    held.pending = false;
-    held.key = key;
-    held.seq = pageChanges.seq;
-    held.near = near;
-    held.midAnimation = moving;
-    const result = paint(back, front);
-    held.cost = performance.now() - now;
-    // Taking the picture may itself touch the page (the engine measures a colour on a probe
-    // element): those records are dropped, or each picture would ask for the next.
-    pageObserver?.takeRecords();
-    // Nothing will say when a video's next frame is drawn: asked again.
-    if (live) nudgeBackdrops();
-    return result;
-  };
-  // The engine reads the painter's arity: one that takes only `back` has no front layer.
-  refraction.paint = paint.length > 1 ? gated : (((back: CanvasRenderingContext2D) => gated(back, back)) as BackdropPaint);
-}
 
 /**
  * Glass inside a window lies on a flat panel. At the kit's full lighting (made for glass over a
@@ -335,17 +66,12 @@ const WINDOW_GLASS = { strength: 0.45, shadow: 0.5 };
 const softened = new WeakSet<object>();
 if (glassEngine) {
   const add = glassEngine.add;
-  const remove = glassEngine.remove;
-  glassEngine.remove = (view) => {
-    backdropViews.delete(view);
-    remove(view);
-  };
   glassEngine.add = (view) => {
     const lens = view.lens;
     let still: boolean | undefined;
     let svgHosted: boolean | undefined;
     view.lens = (refresh) => {
-      // PROTOTYPE: glass that the SVG filter draws (the launcher) is not the engine's to picture or paint.
+      // Glass that the SVG filter draws (the launcher's field) is not the engine's to picture or paint.
       if (svgHosted === undefined && view.canvas.isConnected) svgHosted = !!view.canvas.closest('.glass-launcher-svg');
       if (svgHosted) return null as unknown as ReturnType<typeof lens>;
       const read = lens(refresh);
@@ -361,7 +87,6 @@ if (glassEngine) {
         read.strength *= WINDOW_GLASS.strength;
         read.shadow *= WINDOW_GLASS.shadow;
       }
-      if (read?.refraction) gateBackdrop(view, read.refraction, refresh === true);
       return read;
     };
     add(view);
@@ -703,143 +428,25 @@ export function KitRange({ value, onChange, min, max, step, disabled, className,
   );
 }
 
-/** Whether the person asked for less transparency; the kit's glass takes no media query of its own. */
-function useReducedTransparency() {
-  const query = '(prefers-reduced-transparency: reduce)';
-  const [reduced, setReduced] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
-  useEffect(() => {
-    if (typeof matchMedia !== 'function') return;
-    const list = matchMedia(query);
-    const update = () => setReduced(list.matches);
-    list.addEventListener('change', update);
-    return () => list.removeEventListener('change', update);
-  }, []);
-  return reduced;
-}
-
 /** The smallest tile of a phone's Dock, in px; theme.css's compact `--dock-tile` clamp starts here. */
 const DOCK_MIN_TILE = 32;
 
 
-/**
- * The Dock: one GlassButtonGroup (48 px, the kit's `lg`) of clear glass floating over the
- * wallpaper, which it bends (tinted and solid when transparency is reduced). A Mac's Dock is never
- * empty, so its first item opens the launcher; then a hairline, then one item per window. An item
- * is its app's icon, its window's name a label above it under the pointer or the keyboard's focus
- * (theme.css draws it): the Dock never changes width under the pointer. A dot under an item says
- * its window is open, the front window's dot is stronger.
- */
+/** The Dock (svgDock.tsx), told how wide the screen is. */
 export function KitDock({ windows, activeWindow, onSelect, onMenu }: {
   windows: readonly { id: string; title: string; iconType?: string; minimized?: boolean }[];
   activeWindow: string | null;
   onSelect: (id: string) => void;
   onMenu: (id: string, x: number, y: number) => void;
 }) {
-  const reduced = useReducedTransparency();
-  // Clear glass takes its tone from what it bends; a Mac's Dock follows the appearance instead.
-  const { colorScheme } = useTheme();
-  const tint = { '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties;
   // A desktop's Dock is a shelf of large tiles (56 px, in a 64 px shelf with rounded-rectangle
-  // corners); a phone keeps the kit's 40 px row, which fits its width.
+  // corners); a phone keeps a 40 px row, which fits its width.
   const compact = useIsMobile();
   // A phone's tiles stop shrinking at a size a finger can still hit (DOCK_MIN_TILE in step with
   // theme.css); past that the Dock scrolls sideways instead of running off the screen.
   const crowded = compact && typeof window !== 'undefined'
     && (windows.length + 1) * (DOCK_MIN_TILE + 4) + 48 > window.innerWidth;
-  const item = 'glass-dock-item';
-  const menuAt = (id: string, item: Element) => {
-    // The menu stands above the Dock, centred on the item, as on a Mac.
-    const rect = item.getBoundingClientRect();
-    const dock = item.closest('.glass-dock')?.getBoundingClientRect() ?? rect;
-    onMenu(id, rect.left + rect.width / 2, dock.top);
-  };
-  if (dockEngine() === 'svg') {
-    return <SvgDock windows={windows} activeWindow={activeWindow} onSelect={onSelect} onMenu={onMenu} compact={compact} crowded={crowded} scheme={colorScheme === 'dark' ? 'dark' : 'light'} />;
-  }
-  return (
-    <KitRoot>
-      <GlassButtonGroup
-        size="lg"
-        material={reduced ? 'tinted' : 'clear'}
-        aria-label="Dock"
-        className={`glass-dock text-neutral-900 dark:text-white ${compact ? '' : 'rounded-[24px]!'} ${reduced ? 'bg-white dark:bg-neutral-800' : ''}`}
-        data-dock-size={compact ? 'compact' : 'regular'}
-        data-dock-crowded={crowded || undefined}
-        // The tiles share the screen's width: theme.css sizes them from how many there are.
-        style={{ ...tint, '--dock-count': windows.length + 1 } as CSSProperties}
-      >
-        <GlassButtonGroupItem aria-label="Apps" data-dock-label="Apps" onClick={() => openLauncher()} className={item} data-dock-apps="">
-          <img src={launchpadIcon} alt="" aria-hidden="true" draggable={false} className="glass-dock-icon" />
-        </GlassButtonGroupItem>
-        {windows.length > 0 && <GlassButtonGroupSeparator />}
-        {windows.map((window, index) => (
-          <GlassButtonGroupItem
-            key={window.id}
-            aria-label={window.title}
-            data-dock-label={window.title}
-            className={item}
-            data-taskbar-window-id={window.id}
-            data-minimized={window.minimized || undefined}
-            aria-pressed={activeWindow === window.id}
-            aria-keyshortcuts={index < 9 ? `Alt+${index + 1}` : undefined}
-            onClick={() => onSelect(window.id)}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              menuAt(window.id, event.currentTarget);
-            }}
-          >
-            <CustomIcon iconType={window.iconType} className="glass-dock-icon" />
-          </GlassButtonGroupItem>
-        ))}
-      </GlassButtonGroup>
-    </KitRoot>
-  );
-}
-
-const action = (button?: ToastButton) => button && { label: button.label, onAction: () => { button.onClick(); } };
-const cancel = (button?: ToastButton) => button && { label: button.label, onCancel: () => { button.onClick(); } };
-
-/** lok's toasts (src/lib/toast.ts) drawn as the kit's glass toasts while this is mounted. */
-const kitBackend: ToastBackend = {
-  show: (kind, title, options = {}) => {
-    const shown = kind === 'default' ? kitToast : kitToast[kind];
-    return shown(title, {
-      id: options.id === undefined ? undefined : String(options.id),
-      description: options.description,
-      duration: options.duration,
-      action: action(options.action),
-      cancel: cancel(options.cancel),
-    });
-  },
-  dismiss: (id) => { kitToast.dismiss(id === undefined ? undefined : String(id)); },
-};
-
-/** Glass's toaster: the kit's stack at the top right, under the menu bar, like macOS notifications. */
-export function KitToaster() {
-  const { colorScheme } = useTheme();
-  const reduced = useReducedTransparency();
-  useEffect(() => {
-    setToastBackend(kitBackend);
-    return () => setToastBackend(null);
-  }, []);
-  return (
-    <KitRoot>
-      {/* A notification follows the appearance (white glass in light, black in dark), not the wallpaper under it. */}
-      <span className="contents" style={{ '--glass-tint': colorScheme === 'dark' ? '#000000' : '#ffffff' } as CSSProperties}>
-        <GlassToaster
-          side="top"
-          align="end"
-          title="Notifications"
-          // A notification slides in; the page (the menu bar right above it) stays still.
-          gather={false}
-          // The menus' material: a notification lands on the desktop's icons, and their labels must
-          // turn to colour behind it, not stay readable through it.
-          {...(reduced ? { tint: 1, blur: 0 } : { tint: colorScheme === 'dark' ? MENU_CARD.tint : MENU_TINT_LIGHT, blur: MENU_CARD.blur })}
-          className="glass-toaster w-[min(22.5rem,calc(100vw-2rem))] text-neutral-900 dark:text-white"
-        />
-      </span>
-    </KitRoot>
-  );
+  return <SvgDock windows={windows} activeWindow={activeWindow} onSelect={onSelect} onMenu={onMenu} compact={compact} crowded={crowded} />;
 }
 
 /** The kit's menu surface (glass-menu.tsx's SURFACE), on the card its submenus use. */
@@ -852,58 +459,30 @@ const MENU_LIST = 'flex max-h-[calc(var(--list-height,100dvh)-12px)] flex-col ov
 /** A Mac menu row: 28 px, not the kit's 40 px touch row (its glass is the card's, not the row's). */
 const ROW = 'h-6! rounded-[7px]! px-2.5! gap-2! font-normal! data-[highlighted]:bg-(--g-accent)! data-[highlighted]:text-white!';
 
-/**
- * One material for every menu (the system menu, its submenus, context menus, a dropdown's list):
- * the kit's surface card, frosted harder and tinted more than its default (its `blur` and `tint`
- * props), so that words and icons behind a menu turn to colour instead of showing through it.
- */
-const MENU_CARD = { ...SURFACE_CARD, tint: 0.76, blur: 24 };
-/** White glass takes more of the wallpaper's colour than charcoal does: a light menu over the blue came out periwinkle, so it is tinted harder. */
-const MENU_TINT_LIGHT = 0.88;
-/** A dark menu is charcoal glass, as a Mac's is: tinted black at this strength it came out darker than the windows under it. */
-const MENU_DARK = '#28282a';
-
-/**
- * The card and tone every menu, dropdown list and the launcher share. A macOS menu follows the
- * appearance (white glass in light, charcoal in dark), where the kit's card would take its tone
- * from what it lies on in the page; under reduced transparency nothing shows through it.
- */
-function useMenuCard() {
+/** A dark menu is charcoal, as a Mac's is; a light one white. Its glass is theme.css's `.glass-svg-menu`. */
+function useMenuTone() {
   const { colorScheme } = useTheme();
-  const reduced = useReducedTransparency();
-  const dark = colorScheme === 'dark';
-  return {
-    card: reduced ? { ...MENU_CARD, tint: 1, blur: 0 } : dark ? MENU_CARD : { ...MENU_CARD, tint: MENU_TINT_LIGHT },
-    tint: { '--glass-tint': dark ? MENU_DARK : '#ffffff' } as CSSProperties,
-  };
+  return { '--glass-tint': colorScheme === 'dark' ? '#28282a' : '#ffffff' } as CSSProperties;
 }
 
 /**
- * PROTOTYPE (glass-svg-dock): a menu's card. With `?dock=svg` it sits on LiveGlass, frosted as the
- * kit's menu card is and bent at its rim by the compositor; otherwise the kit's GlassCard.
+ * A menu's card. The glass is a layer behind the rows, not the card itself: a submenu opens inside
+ * its parent's card, and anything inside an element with a backdrop filter can only filter that
+ * element.
  */
 const MenuSurface = forwardRef(function MenuSurface(
-  { card, className = '', children, ...rest }: { card: ReturnType<typeof useMenuCard>['card'] } & HTMLAttributes<HTMLDivElement>,
+  { className = '', children, ...rest }: HTMLAttributes<HTMLDivElement>,
   ref: Ref<HTMLDivElement>,
 ) {
-  if (dockEngine() === 'svg') {
-    // The glass is a layer behind the rows, not the card itself: a submenu opens inside its parent's
-    // card, and anything inside an element with a backdrop filter can only filter that element.
-    return (
-      <div ref={ref} {...rest} className={`${className} glass-svg-card`}>
-        <LiveGlass aria-hidden="true" className="glass-svg-back glass-svg-menu" />
-        {children}
-      </div>
-    );
-  }
-  const kit = { ref, ...card, ...rest, className } as ComponentProps<typeof GlassCard>;
-  return <GlassCard {...kit}>{children}</GlassCard>;
+  return (
+    <div ref={ref} {...rest} className={`${className} glass-svg-card`}>
+      <LiveGlass aria-hidden="true" className="glass-svg-back glass-svg-menu" />
+      {children}
+    </div>
+  );
 });
 
-/** PROTOTYPE: whether surfaces over the page (menus, the launcher, toasts) are on the SVG glass. */
-export const svgSurfaces = () => dockEngine() === 'svg';
-
-/** PROTOTYPE: the SVG glass as a layer behind a panel's content (the panel takes `glass-svg-card`). */
+/** Glass's live glass as a layer behind a panel's content (the panel takes `glass-svg-card`). */
 export function KitGlassBack() {
   return <LiveGlass aria-hidden="true" className="glass-svg-back" />;
 }
@@ -916,7 +495,6 @@ function RowCheck({ checked }: { checked: boolean }) {
 
 function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
   const choices = items.some((entry) => !isDivider(entry) && entry.checked !== undefined);
-  const { card } = useMenuCard();
   // Once any row has an icon, every row keeps its column, so the words line up.
   const iconColumn = items.some((entry) => !isDivider(entry) && entry.icon);
   return (
@@ -932,7 +510,7 @@ function KitMenuEntries({ items }: { items: readonly MenuEntry[] }) {
               <GlassMenuSubContent
                 className="[--list-height:var(--available-height)]"
                 // The parent's card, not the kit's larger submenu (24 px corners, 15 px words); solid under reduced transparency.
-                {...{ render: <MenuSurface card={card} className={`${MENU_SURFACE} [--list-height:var(--available-height)]`} /> }}
+                {...{ render: <MenuSurface className={`${MENU_SURFACE} [--list-height:var(--available-height)]`} /> }}
               >
                 {/* Never the card itself (its glass is drawn past its box): a long list scrolls inside it. */}
                 <div className={MENU_LIST}>
@@ -978,7 +556,7 @@ export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', 
   /** Stay in the page, hidden, while closed (the system menu): its glass is measured once, not on every open. */
   keepMounted?: boolean;
 }) {
-  const { card, tint } = useMenuCard();
+  const tint = useMenuTone();
   return (
     <KitRoot className="contents">
       <Menu open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
@@ -992,7 +570,7 @@ export function KitMenu({ items, open, onClose, anchor, label, side = 'bottom', 
           aria-label={label}
           data-glass-skip=""
           className="glass-menu"
-          render={<MenuSurface card={card} className={MENU_SURFACE} style={tint} />}
+          render={<MenuSurface className={MENU_SURFACE} style={tint} />}
         >
           <div className={MENU_LIST}>
             <KitMenuEntries items={items} />
@@ -1047,7 +625,7 @@ export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria
   title?: string;
   'aria-label'?: string;
 }) {
-  const { card, tint } = useMenuCard();
+  const tint = useMenuTone();
   const current = options.find((option) => option.value === value);
   return (
     <Menu>
@@ -1069,7 +647,7 @@ export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria
           aria-label={ariaLabel}
           data-glass-skip=""
           className="glass-menu"
-          render={<MenuSurface card={card} className={MENU_SURFACE} style={tint} />}
+          render={<MenuSurface className={MENU_SURFACE} style={tint} />}
         >
           {/* A long list (Clock's zones) stays a list, not a column the height of the screen. */}
           <div className={`${MENU_LIST} max-h-[min(calc(var(--list-height,100dvh)-12px),24rem)]!`}>
@@ -1088,39 +666,11 @@ export function KitPopUp({ value, onValueChange, options, disabled, title, 'aria
 }
 
 /**
- * A question that must be answered (the system dialogs): the kit's alert GlassDialog, laid out
- * as Apple's alerts are, Cancel first and the main action trailing. Focus starts on Cancel.
+ * A question that must be answered (the system dialogs), laid out as Apple's alerts are, centred
+ * over a dimmed desktop. Cancel is the blue button, has focus, and Escape presses it, as macOS
+ * does for a disruptive choice.
  */
 export function KitAlert({ title, message, cancel, confirm, onConfirm, onCancel }: {
-  title: ReactNode;
-  message: ReactNode;
-  cancel: ReactNode;
-  confirm: ReactNode;
-  onConfirm: () => void;
-  onCancel: () => void;
-}) {
-  // Closing after the main action is not a cancel.
-  const answered = useRef(false);
-  if (svgSurfaces()) return <SvgAlert title={title} message={message} cancel={cancel} confirm={confirm} onConfirm={onConfirm} onCancel={onCancel} />;
-  return (
-    <KitRoot className="contents">
-      <GlassDialog alert open onOpenChange={(open) => { if (!open && !answered.current) onCancel(); }}>
-        <GlassDialogContent>
-          <GlassDialogTitle>{title}</GlassDialogTitle>
-          <GlassDialogDescription>{message}</GlassDialogDescription>
-          <GlassDialogFooter>
-            {/* The blue button is the one Return presses and focus starts on: Cancel, as macOS does for a disruptive choice. */}
-            <GlassDialogClose variant="solid">{cancel}</GlassDialogClose>
-            <GlassDialogClose onClick={() => { answered.current = true; onConfirm(); }}>{confirm}</GlassDialogClose>
-          </GlassDialogFooter>
-        </GlassDialogContent>
-      </GlassDialog>
-    </KitRoot>
-  );
-}
-
-/** PROTOTYPE: the alert on the SVG glass. Cancel is the blue button, has focus, and Escape presses it. */
-function SvgAlert({ title, message, cancel, confirm, onConfirm, onCancel }: {
   title: ReactNode; message: ReactNode; cancel: ReactNode; confirm: ReactNode; onConfirm: () => void; onCancel: () => void;
 }) {
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -1158,7 +708,9 @@ const LAYER_ICONS: Record<string, ReactNode> = {
 /**
  * The launcher: the kit's GlassSearch, one field over lok's groups as its layers. Each layer
  * searches with lok's own ranking (`rank`, the fuzzy match), so results stay what they were; an
- * empty field lets its layers out as droplets, Recent first.
+ * empty field shows its layers as round buttons beside it, Recent first. The kit keeps the
+ * field's motion; its material is LiveGlass, laid into the kit's glass host, and the kit's own
+ * canvas there is neither pictured nor painted (the engine wrapper above, theme.css).
  */
 export function KitLauncher({ groups, rank, onRun }: {
   groups: readonly { name: string; items: readonly LauncherEntry[] }[];
@@ -1166,7 +718,7 @@ export function KitLauncher({ groups, rank, onRun }: {
   onRun: (id: string) => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const { card, tint } = useMenuCard();
+  const tint = useMenuTone();
   // Recent repeats what the other layers hold: it answers only once its own layer is chosen, as
   // lok's launcher never mixed recent items into a search.
   const [layer, setLayer] = useState<string | null>(null);
@@ -1175,12 +727,10 @@ export function KitLauncher({ groups, rank, onRun }: {
   useEffect(() => {
     root.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
   }, []);
-  // PROTOTYPE: with the SVG glass on, the kit keeps the field's motion and LiveGlass is its material.
-  const svg = svgSurfaces();
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    if (svg) setHost(root.current?.querySelector<HTMLElement>('[data-glass-host]') ?? null);
-  }, [svg]);
+    setHost(root.current?.querySelector<HTMLElement>('[data-glass-host]') ?? null);
+  }, []);
   const toItem = (entry: LauncherEntry): GlassSearchItem => ({
     value: entry.id,
     label: entry.label,
@@ -1201,7 +751,7 @@ export function KitLauncher({ groups, rank, onRun }: {
   return (
     <KitRoot className="contents">
       {/* Spotlight follows the appearance; the field would otherwise take its tone from the page under it. */}
-      <div ref={root} className={svg ? 'glass-launcher glass-launcher-svg' : 'glass-launcher'} style={{ ...tint, '--glass-drops': Math.min(4, layers.length) } as CSSProperties}>
+      <div ref={root} className="glass-launcher glass-launcher-svg" style={{ ...tint, '--glass-drops': Math.min(4, layers.length) } as CSSProperties}>
         {host && createPortal(<LiveGlass aria-hidden="true" className="glass-svg-back glass-svg-menu" />, host)}
         <GlassSearch
           label="Search"
@@ -1211,9 +761,6 @@ export function KitLauncher({ groups, rank, onRun }: {
           arrive
           tempo="quick"
           layersAfter={0}
-          // The menus' material: over a white window the kit's clearer card had no edge, and beside it the wallpaper showed through sharp.
-          tint={card.tint}
-          blur={card.blur}
           empty={asked ? `Nothing matches “${asked}”` : 'Nothing matches'}
           limit={14}
           className="w-full"

@@ -1,5 +1,6 @@
 /**
- * PROTOTYPE (branch glass-svg-dock): glass whose bend is an SVG filter in `backdrop-filter`.
+ * Glass over the live page (the Dock, menus, the launcher, notifications, alerts): its bend is an
+ * SVG filter in `backdrop-filter`.
  * Chromium's compositor bends the live page behind it, so nothing is pictured and nothing goes
  * stale. The filter is written the moment the box has a size (a layout effect, before the first
  * paint), so the bend is there with the glass, not a beat after it. Safari and Firefox do not take
