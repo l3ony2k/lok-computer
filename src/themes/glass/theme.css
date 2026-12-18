@@ -1291,6 +1291,57 @@ html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-back {
     box-shadow: 0 10px 30px rgb(0 0 0 / 0.42), 0 1px 3px rgb(0 0 0 / 0.3), inset 0 0 0 0.5px rgb(255 255 255 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.28);
 }
 
+/*
+ * A menu is thicker glass than the Dock, as a Mac's is: what lies behind it is a wash of colour, not
+ * something to read through the items, under a deeper tone; the rim still bends and catches light.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-menu {
+    --lg-blur: 22px;
+    background-color: rgb(244 244 246 / 0.66);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.16), 0 14px 40px rgb(0 0 0 / 0.26), 0 2px 6px rgb(0 0 0 / 0.12), inset 0 0 0 0.5px rgb(255 255 255 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.8);
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-menu {
+    background-color: rgb(38 38 41 / 0.62);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 14px 40px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3), inset 0 0 0 0.5px rgb(255 255 255 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.26);
+}
+
+/*
+ * PROTOTYPE: the kit's search with the SVG glass for its material. The kit still opens the field,
+ * lands the list and places the droplets; its own canvas is not drawn.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg canvas {
+    display: none !important;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg [data-glass-host] {
+    isolation: isolate;
+    color: #1d1d1f;
+    background: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .glass-launcher-svg [data-glass-host] {
+    color: #fff;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg [data-glass-drop] [data-glass-fallback] {
+    visibility: visible !important;
+    border: 0;
+    background: rgb(244 244 246 / 0.66);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.16), 0 8px 24px rgb(0 0 0 / 0.22), inset 0 0 0 0.5px rgb(255 255 255 / 0.7);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .glass-launcher-svg [data-glass-drop] [data-glass-fallback] {
+    background: rgb(38 38 41 / 0.62);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.45), inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
+}
+
 /* PROTOTYPE: the launcher on the SVG glass: Spotlight's field over its list, one card. */
 /* The panel itself is clear: its glass is the layer behind its rows (a filter on the panel would be all that layer could see). */
 html[data-theme="glass"][data-layout]:not(#_) .launcher-panel.launcher-panel-svg.glass-svg-card {

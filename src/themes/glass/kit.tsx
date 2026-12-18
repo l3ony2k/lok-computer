@@ -343,7 +343,11 @@ if (glassEngine) {
   glassEngine.add = (view) => {
     const lens = view.lens;
     let still: boolean | undefined;
+    let svgHosted: boolean | undefined;
     view.lens = (refresh) => {
+      // PROTOTYPE: glass that the SVG filter draws (the launcher) is not the engine's to picture or paint.
+      if (svgHosted === undefined && view.canvas.isConnected) svgHosted = !!view.canvas.closest('.glass-launcher-svg');
+      if (svgHosted) return null as unknown as ReturnType<typeof lens>;
       const read = lens(refresh);
       // Decided once a view is in the page: a control does not move between windows and the Dock.
       if (read && still === undefined) {
@@ -604,6 +608,9 @@ export function KitTabs<T extends string>({ label, value, options, onChange, cla
         // The kit's small group track (p-0.5, corners concentric at 16 px), so tabs stand 32 px
         // tall like the buttons beside them: one height per row, as the kit asks.
         className={`w-fit max-w-full p-0.5! rounded-[16px]! ${className ?? ''}`}
+        // The kit's dark pill (neutral-700) is a shade from its own track on a dark panel; a Mac's
+        // selected segment is a clear step lighter, with a hairline of light on it.
+        highlightClassName="bg-white shadow-[0_1px_2px_rgb(0_0_0/0.12)] dark:bg-[#636366] dark:shadow-[inset_0_0.5px_0_rgb(255_255_255/0.22),0_1px_2px_rgb(0_0_0/0.3)]"
       />
     </KitRootSpan>
   );
@@ -836,14 +843,14 @@ export function KitToaster() {
 }
 
 /** The kit's menu surface (glass-menu.tsx's SURFACE), on the card its submenus use. */
-const MENU_SURFACE = 'glass-menu-card overflow-visible! [--list-height:var(--available-height)] min-w-44 rounded-[14px] p-[5px] text-[13px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100!';
+const MENU_SURFACE = 'glass-menu-card overflow-visible! [--list-height:var(--available-height)] min-w-44 rounded-[12px] p-[5px] text-[13px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:duration-100 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:scale-100!';
 
 /** The list inside a menu card: it scrolls, without a bar as on a Mac, when taller than the room (the card itself must not). */
 const MENU_LIST = 'flex max-h-[calc(var(--list-height,100dvh)-12px)] flex-col overflow-y-auto overscroll-contain [scrollbar-width:none]';
 
 /** lok's menu model as the kit's menu parts. Rows beside a checked row are checkbox rows. */
 /** A Mac menu row: 28 px, not the kit's 40 px touch row (its glass is the card's, not the row's). */
-const ROW = 'h-7! rounded-[9px]! px-2.5! gap-2! font-normal! data-[highlighted]:bg-(--g-accent)! data-[highlighted]:text-white!';
+const ROW = 'h-6! rounded-[7px]! px-2.5! gap-2! font-normal! data-[highlighted]:bg-(--g-accent)! data-[highlighted]:text-white!';
 
 /**
  * One material for every menu (the system menu, its submenus, context menus, a dropdown's list):
@@ -884,7 +891,7 @@ const MenuSurface = forwardRef(function MenuSurface(
     // card, and anything inside an element with a backdrop filter can only filter that element.
     return (
       <div ref={ref} {...rest} className={`${className} glass-svg-card`}>
-        <LiveGlass aria-hidden="true" className="glass-svg-back" />
+        <LiveGlass aria-hidden="true" className="glass-svg-back glass-svg-menu" />
         {children}
       </div>
     );
@@ -1168,6 +1175,12 @@ export function KitLauncher({ groups, rank, onRun }: {
   useEffect(() => {
     root.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
   }, []);
+  // PROTOTYPE: with the SVG glass on, the kit keeps the field's motion and LiveGlass is its material.
+  const svg = svgSurfaces();
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (svg) setHost(root.current?.querySelector<HTMLElement>('[data-glass-host]') ?? null);
+  }, [svg]);
   const toItem = (entry: LauncherEntry): GlassSearchItem => ({
     value: entry.id,
     label: entry.label,
@@ -1188,7 +1201,8 @@ export function KitLauncher({ groups, rank, onRun }: {
   return (
     <KitRoot className="contents">
       {/* Spotlight follows the appearance; the field would otherwise take its tone from the page under it. */}
-      <div ref={root} className="glass-launcher" style={tint}>
+      <div ref={root} className={svg ? 'glass-launcher glass-launcher-svg' : 'glass-launcher'} style={tint}>
+        {host && createPortal(<LiveGlass aria-hidden="true" className="glass-svg-back glass-svg-menu" />, host)}
         <GlassSearch
           label="Search"
           // Constant: the layer's chip names the layer, and a changed placeholder is drawn twice.
