@@ -68,6 +68,8 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
 
 export interface UserSettings {
   wallpaper?: string;
+  /** Pictures added by address, newest first; they stay offered after another is chosen. */
+  wallpaperHistory?: string[];
   oneko?: OnekoSettings;
   crt?: CrtSettings;
   debug?: DebugSettings;

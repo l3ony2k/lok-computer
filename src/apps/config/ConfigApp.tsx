@@ -31,7 +31,7 @@ import {
   type WindowSettings,
 } from "@/hooks/useUserSettings";
 import { launcherShortcutLabel } from "@/lib/launcher";
-import { WALLPAPER_PRESETS } from "@/config/wallpapers";
+import { WALLPAPER_PRESETS, rememberWallpaper, wallpaperLabel } from "@/config/wallpapers";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { DESKTOP_ICON_ORDER_RESET_EVENT } from "@/lib/desktopIconOrder";
 import { useTheme } from "@/hooks/useTheme";
@@ -198,20 +198,66 @@ export const ConfigApp: React.FC<ConfigAppProps> = ({ initialCategory, focusSett
     void loadStats();
   }, []);
 
+  // Pictures added by address stay on offer. One chosen before the history existed is still shown.
+  const history = settings.wallpaperHistory ?? [];
+  const isPreset = (url: string) => WALLPAPER_PRESETS.some((preset) => preset.url === url);
+  const added = settings.wallpaper && !isPreset(settings.wallpaper) && !history.includes(settings.wallpaper)
+    ? [settings.wallpaper, ...history]
+    : history;
+  const themeWallpaper = THEMES[theme].wallpaper;
+
   const handleCustomWallpaper = () => {
-    if (!customWallpaperUrl) {
-      setCustomError("Please enter a URL");
+    const url = customWallpaperUrl.trim();
+    if (!url) {
+      setCustomError("Enter the address of a picture");
       return;
     }
 
     try {
-      new URL(customWallpaperUrl);
-      updateSetting("wallpaper", customWallpaperUrl);
-      setCustomWallpaperUrl("");
-      setCustomError("");
+      new URL(url);
     } catch {
-      setCustomError("Invalid URL format");
+      setCustomError("That is not a web address");
+      return;
     }
+    updateSetting("wallpaper", url);
+    updateSetting("wallpaperHistory", rememberWallpaper(added, url));
+    setCustomWallpaperUrl("");
+    setCustomError("");
+  };
+
+  const forgetWallpaper = (url: string) => {
+    updateSetting("wallpaperHistory", added.filter((entry) => entry !== url));
+    if (settings.wallpaper === url) updateSetting("wallpaper", undefined);
+  };
+
+  /** A picture's tile; `url` undefined is the theme's own desktop. */
+  const wallpaperTile = (url: string | undefined, name: string, onForget?: () => void) => {
+    const active = (settings.wallpaper || undefined) === url;
+    const picture = url ?? themeWallpaper;
+    return (
+      <div key={url ?? "theme"} className="config-wallpaper-tile">
+        <button
+          type="button"
+          className="config-wallpaper-option"
+          data-active={active || undefined}
+          aria-pressed={active}
+          onClick={() => updateSetting("wallpaper", url)}
+          title={name}
+        >
+          <span
+            className={picture ? undefined : "config-wallpaper-pattern"}
+            style={picture ? { backgroundImage: `url("${picture}")` } : undefined}
+          />
+          {active && <CheckCircle className="h-4 w-4" />}
+        </button>
+        <span className="config-wallpaper-name text-xs">{name}</span>
+        {onForget && (
+          <button type="button" className="config-wallpaper-forget" aria-label={`Remove ${name}`} title="Remove from the list" onClick={onForget}>
+            <X className="h-3 w-3" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+    );
   };
 
   const handleClearCache = async () => {
@@ -336,41 +382,38 @@ export const ConfigApp: React.FC<ConfigAppProps> = ({ initialCategory, focusSett
               </ConfigSection>
 
               <ConfigSection title="Wallpaper" icon={Image} id="wallpaper" highlighted={highlighted === "wallpaper"}>
-                <div className="config-setting-heading">
-                  <span>Current wallpaper</span>
-                  {settings.wallpaper && (
-                    <RetroButton size="sm" onClick={() => updateSetting("wallpaper", undefined)}>
-                      <X className="h-3 w-3" /> Remove
-                    </RetroButton>
-                  )}
-                </div>
-
-                <div className="config-wallpaper-preview">
-                  {settings.wallpaper ? (
-                    <div style={{ backgroundImage: `url("${settings.wallpaper}")` }} />
-                  ) : (
-                    <span>Theme default</span>
-                  )}
+                <div className="config-wallpaper-current">
+                  <div className="config-wallpaper-preview">
+                    {settings.wallpaper || themeWallpaper ? (
+                      <div style={{ backgroundImage: `url("${settings.wallpaper || themeWallpaper}")` }} />
+                    ) : (
+                      <div className="config-wallpaper-pattern" />
+                    )}
+                  </div>
+                  <div className="config-wallpaper-caption">
+                    <strong>{settings.wallpaper ? wallpaperLabel(settings.wallpaper) : `${THEMES[theme].name} default`}</strong>
+                    <span className="text-xs">
+                      {settings.wallpaper ? "Shown under every theme." : "Each theme brings its own desktop."}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="config-wallpaper-grid">
-                  {WALLPAPER_PRESETS.map((wallpaper) => (
-                    <button
-                      key={wallpaper.url}
-                      type="button"
-                      className="config-wallpaper-option"
-                      data-active={settings.wallpaper === wallpaper.url || undefined}
-                      onClick={() => updateSetting("wallpaper", wallpaper.url)}
-                      title={wallpaper.name}
-                    >
-                      <span style={{ backgroundImage: `url("${wallpaper.url}")` }} />
-                      {settings.wallpaper === wallpaper.url && <CheckCircle className="h-4 w-4" />}
-                    </button>
-                  ))}
+                  {wallpaperTile(undefined, "Theme default")}
+                  {WALLPAPER_PRESETS.map((wallpaper) => wallpaperTile(wallpaper.url, wallpaper.name))}
                 </div>
 
+                {added.length > 0 && (
+                  <>
+                    <div className="config-setting-heading"><span>Your pictures</span></div>
+                    <div className="config-wallpaper-grid">
+                      {added.map((url) => wallpaperTile(url, wallpaperLabel(url), () => forgetWallpaper(url)))}
+                    </div>
+                  </>
+                )}
+
                 <label className="config-input-label">
-                  <span>Custom wallpaper URL</span>
+                  <span>Add a picture by address</span>
                   <div className="app-joined-control">
                     <input
                       type="url"
@@ -379,10 +422,11 @@ export const ConfigApp: React.FC<ConfigAppProps> = ({ initialCategory, focusSett
                         setCustomWallpaperUrl(event.target.value);
                         setCustomError("");
                       }}
+                      onKeyDown={(event) => { if (event.key === "Enter") handleCustomWallpaper(); }}
                       placeholder="https://example.com/image.jpg"
                       className="search-input"
                     />
-                    <RetroButton onClick={handleCustomWallpaper}>Set</RetroButton>
+                    <RetroButton onClick={handleCustomWallpaper}>Add</RetroButton>
                   </div>
                   {customError && <small className="config-error">{customError}</small>}
                 </label>
