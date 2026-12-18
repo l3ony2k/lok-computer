@@ -1541,3 +1541,370 @@ html[data-theme="7"][data-layout]:not(#_) .window-titlebar > span.truncate {
     /* The let-out box lies over the icon beside it; clicks and drags go to the bar beneath. */
     pointer-events: none;
 }
+
+/* ==========================================================================
+   Clock: the Date and Time property sheet.
+   A white tab page framed on the grey dialog, readouts in plain Segoe UI
+   (blue, like a main instruction; never a bold monospace), groups under a
+   label with a rule, zones and laps as details views with a column header,
+   the duration as labelled edit boxes, commands at the right of the grey.
+   ========================================================================== */
+
+/* The sheet: grey dialog, the page set in from it with a thin frame. */
+html[data-theme="7"][data-layout]:not(#_) .clock-window {
+    background: #f0f0f0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-window > .window-toolbar {
+    /* Above the page, so the selected tab covers the page's top line. */
+    position: relative;
+    z-index: 1;
+    padding: 0 7px;
+    background: #f0f0f0;
+    border: 0;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-window > .window-toolbar .app-tab-bar {
+    padding-inline: 0 2px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-window > .window-content-area {
+    margin: 0 7px;
+    background: #ffffff;
+    border: 1px solid #898c95;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-window > .window-footer {
+    background: #f0f0f0;
+    border: 0;
+    box-shadow: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-footer {
+    padding: 8px 7px;
+    gap: 6px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+
+/* OK, Cancel, Apply: at the right, 75 px wide, the default one first. */
+html[data-theme="7"][data-layout]:not(#_) .clock-controls {
+    justify-content: flex-end;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-controls .retro-button {
+    min-width: 75px;
+    margin-left: 0;
+}
+
+/* Readouts are the dialog's own face: regular weight, blue, proportional figures set tabular. */
+html[data-theme="7"][data-layout]:not(#_) .clock-window :is(.clock-beats, .clock-local-time, .clock-big) {
+    color: var(--w7-group);
+    font-family: inherit;
+    font-weight: 400;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-window .clock-caption {
+    color: #6d6d6d;
+    font-family: inherit;
+    font-size: var(--c-text-body);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-window :is(.clock-row-meta, .clock-row-time, .clock-local-offset, .clock-field-input) {
+    font-family: inherit;
+    font-size: var(--c-text-body);
+}
+
+/* A group: its name in blue, a rule running off to the right, the contents set in under it. */
+html[data-theme="7"][data-layout]:not(#_) :is(.clock-local, .clock-set) {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    justify-items: start;
+    gap: 2px 8px;
+    padding: 10px 12px 6px;
+    text-align: left;
+    background: none;
+    border: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :is(.clock-local, .clock-set)::before {
+    content: attr(aria-label);
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1 / auto / -1;
+    margin-bottom: 4px;
+    padding-right: 8px;
+    color: var(--w7-group);
+    line-height: 16px;
+    background: #ffffff;
+}
+
+html[data-theme="7"][data-layout]:not(#_) :is(.clock-local, .clock-set)::after {
+    content: "";
+    position: absolute;
+    top: 18px;
+    left: 12px;
+    right: 12px;
+    height: 1px;
+    background: linear-gradient(to right, #e2e2e2 60%, rgba(226, 226, 226, 0));
+}
+
+html[data-theme="7"][data-layout]:not(#_) :is(.clock-local, .clock-set) > * {
+    margin-left: 10px;
+}
+
+/* Internet time heads the page: the figure, then what it is, on one line. */
+html[data-theme="7"][data-layout]:not(#_) .clock-internet {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    padding: 12px 22px 2px;
+    text-align: left;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-window .clock-beats {
+    font-size: 21px;
+    line-height: 28px;
+}
+
+/* Local time, as the Date and Time page sets it out: the time, the date, then the zone. */
+html[data-theme="7"][data-layout]:not(#_) .clock-local {
+    grid-template-areas:
+        ". ."
+        "time  date"
+        "label offset";
+    padding-bottom: 12px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-window .clock-local-time {
+    font-size: 21px;
+    line-height: 28px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-local-date {
+    margin-left: 0;
+    color: #6d6d6d;
+    font-size: var(--c-text-body);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-local-label {
+    font-weight: 400;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-local-offset {
+    margin-left: 0;
+    color: #6d6d6d;
+}
+
+/* Zones and laps are details views: a thin column header, text ranged left in its column. */
+html[data-theme="7"][data-layout]:not(#_) .clock-list {
+    position: relative;
+    padding: 0 2px 2px;
+    border-top: 1px solid #e3e9ef;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-list::before,
+html[data-theme="7"][data-layout]:not(#_) .clock-list::after,
+html[data-theme="7"][data-layout]:not(#_) .clock-row:first-child::before {
+    height: 24px;
+    padding-left: 6px;
+    color: #4c607a;
+    line-height: 23px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-list::before {
+    content: "Name";
+    display: block;
+    margin: 0 -2px 2px;
+    padding-left: 11px;
+    background: linear-gradient(#ffffff, #ffffff 50%, #f7f8fa 50%, #f1f2f4);
+    box-shadow: inset 0 -1px #d5d5d5;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-list::after,
+html[data-theme="7"][data-layout]:not(#_) .clock-row:first-child::before {
+    position: absolute;
+    top: 0;
+    box-sizing: border-box;
+    border-left: 1px solid #e2e4e7;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-list::after {
+    content: "Time";
+    right: 0;
+    width: 103px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-row:first-child::before {
+    content: "Difference";
+    right: 103px;
+    width: 106px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) ol.clock-list::before {
+    content: "Lap";
+}
+
+html[data-theme="7"][data-layout]:not(#_) ol.clock-list::after {
+    content: "Split";
+    width: 103px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-lap:first-child::before {
+    content: "Total";
+    right: 103px;
+    width: 100px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-row {
+    gap: 0;
+    min-height: 24px;
+    padding: 0 3px 0 8px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-row-meta {
+    flex: 0 0 106px;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 5px;
+    color: #6d6d6d;
+    text-align: left;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-row-delta {
+    min-width: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-row-time {
+    flex: 0 0 70px;
+    min-width: 0;
+    text-align: left;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-lap {
+    padding-right: 0;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-lap .clock-row-meta {
+    flex-basis: 100px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-lap .clock-row-time {
+    flex-basis: 94px;
+    min-width: 0;
+}
+
+/* The newest lap is the selected row. */
+html[data-theme="7"][data-layout]:not(#_) .clock-lap:first-child {
+    background: var(--w7-select);
+    border-color: #7da2ce;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme="7"][data-layout]:not(#_) .window-surface:not([data-active]) .clock-lap:first-child {
+    background: var(--w7-select-idle);
+    border-color: #d9d9d9;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-lap .clock-row-meta {
+    color: #000000;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-empty {
+    padding: 14px 12px;
+    color: #6d6d6d;
+    border-top: 1px solid #e3e9ef;
+}
+
+/* Stopwatch and timer: the reading at the head of the page, ranged left like any dialog text. */
+html[data-theme="7"][data-layout]:not(#_) .clock-readout {
+    align-items: flex-start;
+    gap: 0;
+    padding: 12px 22px 12px;
+    border: 0;
+    text-align: left;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-window .clock-big {
+    font-size: clamp(28px, 9cqi, 36px);
+    line-height: 1.25;
+}
+
+/* Time is up: the reading goes red and its note is said in plain dialog text; the balloon rings. */
+html[data-theme="7"][data-layout]:not(#_) .clock-readout[data-done] .clock-big {
+    color: #c8141e;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-readout[data-done] .clock-caption {
+    color: #000000;
+}
+
+/* The length: labelled edit boxes on one line, the label before its box and ending in a colon. */
+html[data-theme="7"][data-layout]:not(#_) .clock-set {
+    gap: 8px 8px;
+    padding-top: 4px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-set::after {
+    top: 12px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-set > * {
+    grid-column: 1 / -1;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-fields {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-field {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-field-label {
+    order: -1;
+    color: #000000;
+    font-size: var(--c-text-body);
+    text-transform: capitalize;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-field-label::after {
+    content: ":";
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-window .clock-field-input {
+    width: 46px;
+    height: 23px;
+    padding: 0 2px 0 5px;
+    text-align: left;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-presets {
+    justify-content: flex-start;
+}
+
+html[data-theme="7"][data-layout]:not(#_) .clock-presets .retro-button[aria-pressed="true"] {
+    font-weight: 400;
+}
+
+@container (max-width: 400px) {
+    /* A narrow window keeps the day and the difference on one line of their column. */
+    html[data-theme="7"][data-layout]:not(#_) .clock-row-meta {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0 5px;
+    }
+}

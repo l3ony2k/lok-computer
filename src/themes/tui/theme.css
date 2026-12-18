@@ -954,3 +954,359 @@ html[data-theme="tui"][data-layout]:not(#_) .system-dialog-actions {
     gap: 16px;
     padding: 16px 16px 0;
 }
+
+/* ==========================================================================
+ * Clock: a Turbo Vision clock. Each part is a single-line group box with its
+ * name set in the top border (┌─ Stopwatch ──┐); readouts are yellow double
+ * size digits; zones and laps are list viewers with yellow column heads, one
+ * text row each and a cyan bar under the pointer; the timer's length is typed
+ * as hours:min:sec input lines and its presets are a radio-button cluster;
+ * a finished timer turns into a red message box with blinking text.
+ *
+ * Cells: the client area starts 6px into the window, so a 13px margin puts a
+ * box's ║ in the middle of the third column and its text on the fifth.
+ * ========================================================================== */
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    /* The tab strip ends on a half row; this puts the boxes back on whole ones. */
+    padding: 8px 0 0;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) :is(.clock-internet, .clock-local, .clock-readout, .clock-set, .clock-list) {
+    position: relative;
+    margin: 7px 13px;
+    background: transparent;
+    border: solid var(--tv-frame);
+    border-width: 1px 2px;
+}
+
+/* The box's name, breaking its top line. */
+html[data-theme="tui"][data-layout]:not(#_) :is(.clock-readout, .clock-set, .clock-list)::before,
+html[data-theme="tui"][data-layout]:not(#_) .clock-internet .clock-caption,
+html[data-theme="tui"][data-layout]:not(#_) .clock-local-label,
+html[data-theme="tui"][data-layout]:not(#_) .clock-local-offset {
+    position: absolute;
+    top: -8px;
+    left: 11px;
+    max-width: calc(100% - 22px);
+    padding: 0 8px;
+    overflow: hidden;
+    color: var(--text-color);
+    background: var(--c-client-bg);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) :is(.clock-readout, .clock-set, .clock-list)::before {
+    content: attr(aria-label);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-local-label {
+    max-width: calc(100% - 22px - 11ch);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-local-offset {
+    right: 11px;
+    left: auto;
+}
+
+/* Readouts: double-size yellow digits, no faux bold and no tracking on a bitmap face. */
+html[data-theme="tui"][data-layout]:not(#_) :is(.clock-beats, .clock-local-time, .clock-big) {
+    color: var(--vga-yellow);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 32px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-internet {
+    align-items: flex-start;
+    gap: 0;
+    padding: 8px 11px;
+    text-align: left;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-local {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0 16px;
+    padding: 8px 11px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-local-date {
+    line-height: 16px;
+}
+
+/* Room for both: Internet time and local time side by side. */
+@container (min-width: 600px) {
+    html[data-theme="tui"][data-layout]:not(#_) .clock-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    html[data-theme="tui"][data-layout]:not(#_) .clock-body > :not(.clock-internet, .clock-local) {
+        grid-column: 1 / -1;
+    }
+
+    html[data-theme="tui"][data-layout]:not(#_) .clock-internet {
+        margin-right: 3px;
+    }
+
+    html[data-theme="tui"][data-layout]:not(#_) .clock-local {
+        margin-left: 3px;
+    }
+}
+
+/* Stopwatch and timer: the digits on the box's third row, the status line under them. */
+html[data-theme="tui"][data-layout]:not(#_) .clock-readout {
+    gap: 0;
+    min-height: 82px;
+    padding: 24px 11px 8px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-readout .clock-caption {
+    letter-spacing: 0;
+    line-height: 16px;
+    text-transform: none;
+}
+
+/* Time is up: Turbo Vision's red message box, and the text-mode blink attribute. */
+html[data-theme="tui"][data-layout]:not(#_) .clock-readout[data-done],
+html[data-theme="tui"][data-layout]:not(#_) .clock-readout[data-done]::before {
+    background: var(--vga-red);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-readout[data-done] {
+    /* Out to the cell edges: 7px above and below the line, 3px beside it. */
+    box-shadow: 0 -4px 0 3px var(--vga-red), 0 4px 0 3px var(--vga-red);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-readout[data-done] .clock-big {
+    color: var(--vga-yellow);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-readout[data-done] .clock-caption {
+    color: var(--vga-white);
+    animation: tui-clock-blink 1s steps(1, end) infinite;
+}
+
+@keyframes tui-clock-blink {
+    50% { visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="tui"][data-layout]:not(#_) .clock-readout[data-done] .clock-caption {
+        animation: none;
+    }
+}
+
+/* Zones and laps: a list viewer. Column heads on the first row, then one text row each. */
+html[data-theme="tui"][data-layout]:not(#_) .clock-list {
+    padding: 24px 3px 8px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-list::after,
+html[data-theme="tui"][data-layout]:not(#_) .clock-row:first-child::before {
+    position: absolute;
+    top: 8px;
+    color: var(--vga-yellow);
+    line-height: 16px;
+    white-space: pre;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-row:first-child::before {
+    content: "Zone";
+    left: 11px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-lap:first-child::before {
+    content: "Lap";
+}
+
+/* Set over the columns below: a six-cell offset, a five-cell time, the three-cell close box. */
+html[data-theme="tui"][data-layout]:not(#_) .clock-list::after {
+    content: "Offset   Time";
+    right: 51px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) ol.clock-list::after {
+    content: "Total      Split";
+    right: 11px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-row {
+    gap: 16px;
+    min-height: 16px;
+    padding: 0 8px;
+    border-bottom: 0;
+    line-height: 16px;
+    transition: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-row:is(:hover, :focus-within),
+html[data-theme="tui"][data-layout]:not(#_) .clock-row:is(:hover, :focus-within) .clock-row-meta {
+    color: var(--vga-black);
+    background: var(--vga-cyan);
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-row-meta {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 8px;
+    line-height: 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-row-meta > span {
+    line-height: 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-row-day {
+    font-style: normal;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-row-delta {
+    min-width: 6ch;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-lap .clock-row-meta {
+    min-width: 8ch;
+}
+
+/* The row's close box, [■], drawn from the title bar's glyph; the × it holds is not in code page 437. */
+html[data-theme="tui"][data-layout]:not(#_) .clock-row-remove,
+html[data-theme="tui"][data-layout]:not(#_) .clock-row-remove:hover,
+html[data-theme="tui"][data-layout]:not(#_) .clock-row-remove:focus-visible {
+    width: 24px;
+    height: 16px;
+    color: transparent;
+    background: url("./icons/close.svg") center / 24px 16px no-repeat;
+    border: 0;
+    outline: 0;
+    opacity: 1;
+    transition: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-row-remove:is(:active, :focus-visible) {
+    background-image: url("./icons/close-active.svg");
+}
+
+/* With a pointer the box shows on the row under it (and on the row holding the keyboard). */
+@media (hover: hover) {
+    html[data-theme="tui"][data-layout]:not(#_) .clock-row:not(:hover, :focus-within) .clock-row-remove {
+        opacity: 0;
+    }
+}
+
+/* A finger gets two text rows to aim at. */
+@media (hover: none) {
+    html[data-theme="tui"][data-layout]:not(#_) .clock-row:not(.clock-lap) {
+        min-height: 32px;
+    }
+
+    html[data-theme="tui"][data-layout]:not(#_) .clock-row-remove {
+        height: 32px;
+    }
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-empty {
+    padding: 8px 26px;
+    line-height: 16px;
+    text-align: left;
+}
+
+/* Timer length: three input lines, labels above, colons between; no spin buttons in text mode. */
+html[data-theme="tui"][data-layout]:not(#_) .clock-set {
+    gap: 16px;
+    padding: 24px 11px 8px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-fields {
+    gap: 8px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-field {
+    position: relative;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 0;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-field + .clock-field::after {
+    content: ":";
+    position: absolute;
+    right: 100%;
+    bottom: 0;
+    width: 8px;
+    line-height: 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-field-label {
+    padding: 0 8px;
+    color: var(--text-color);
+    line-height: 16px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-field-input {
+    box-sizing: border-box;
+    width: 48px;
+    text-align: right;
+    appearance: textfield;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-field-input::-webkit-inner-spin-button,
+html[data-theme="tui"][data-layout]:not(#_) .clock-field-input::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+/* Presets: a radio-button cluster, ( ) 1 min (•) 5 min, not five push buttons. */
+html[data-theme="tui"][data-layout]:not(#_) .clock-presets {
+    gap: 0 8px;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-presets .retro-button,
+html[data-theme="tui"][data-layout]:not(#_) .clock-presets .retro-button:hover,
+html[data-theme="tui"][data-layout]:not(#_) .clock-presets .retro-button:active {
+    height: 16px;
+    min-height: 16px;
+    margin: 0;
+    padding: 0 8px 0 32px;
+    color: var(--text-color);
+    background: url("./icons/radio-off.svg") 0 0 / 24px 16px no-repeat;
+    box-shadow: none;
+    transform: none;
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-presets .retro-button[aria-pressed="true"] {
+    color: var(--vga-yellow);
+    background-image: url("./icons/radio-on.svg");
+}
+
+html[data-theme="tui"][data-layout]:not(#_) .clock-presets .retro-button:focus-visible {
+    color: var(--vga-black);
+    background-color: var(--vga-cyan);
+}
+
+/* Start, Lap and Reset stay together in the middle on a narrow screen (clock.css pushes each to the right there). */
+html[data-theme="tui"][data-layout]:not(#_) .clock-controls > .retro-button {
+    margin-left: 0;
+}
+
+/* A narrow screen stacks the cluster in a column, as a dialog would. */
+@container (max-width: 520px) {
+    html[data-theme="tui"][data-layout]:not(#_) .clock-presets {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    html[data-theme="tui"][data-layout]:not(#_) .clock-presets .retro-button {
+        justify-content: flex-start;
+    }
+}

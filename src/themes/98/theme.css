@@ -1205,3 +1205,325 @@ html[data-theme="98"][data-layout]:not(#_) .about-changelog-entry[data-current="
 html[data-theme="98"][data-layout]:not(#_) .arena-file-table .arena-file-list-thumbnail:not(:has(img)) {
     background: transparent;
 }
+
+/* ---------- Clock, as this system would have shipped it ----------
+   World is a page of Date/Time Properties: group boxes with the time in a
+   sunken field, and the zones in a report-view list under column headers.
+   Stopwatch and Timer count on CD Player's display, olive digits on a black
+   sunken panel, with the page's push buttons at the bottom right. Appended
+   block; it overrides the short Clock section above. */
+
+html[data-theme="98"][data-layout]:not(#_) .clock-window .clock-caption {
+    font-family: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* World: Internet time and local time are two group boxes side by side. */
+html[data-theme="98"][data-layout]:not(#_) .clock-body:has(> .clock-internet) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px 8px;
+    padding: 12px 8px 8px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) :is(.clock-internet, .clock-local, .clock-set) {
+    padding: 0 8px 8px;
+    background: transparent;
+    border: 1px solid #808080;
+    box-shadow: 1px 1px 0 #ffffff, inset 1px 1px 0 #ffffff;
+    text-align: left;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-internet {
+    align-items: stretch;
+    gap: 4px;
+}
+
+/* The group box's caption sits on its top edge. */
+html[data-theme="98"][data-layout]:not(#_) .clock-internet .clock-caption,
+html[data-theme="98"][data-layout]:not(#_) .clock-local-label,
+html[data-theme="98"][data-layout]:not(#_) .clock-set::before {
+    order: -1;
+    align-self: flex-start;
+    justify-self: start;
+    max-width: 100%;
+    margin: -7px 0 0 -1px;
+    padding: 0 3px;
+    color: #000000;
+    background: #c0c0c0;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 13px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-internet::after {
+    content: "No time zones";
+    color: #000000;
+    font-size: 11px;
+    line-height: 13px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-local {
+    grid-template-areas:
+        "label label"
+        "time  time"
+        "date  offset";
+    row-gap: 4px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-local-offset {
+    font-family: inherit;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-window :is(.clock-beats, .clock-local-time) {
+    padding: 1px 4px 2px;
+    overflow: hidden;
+    color: #000000;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+    font-weight: 400;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+
+/* The zones and the laps: a report view. The two header buttons are the
+   list's own boxes; the second carries two captions a tab stop apart. */
+html[data-theme="98"][data-layout]:not(#_) .clock-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-rows: max-content;
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    --clock-col-a: 96px;
+    --clock-col-b: 48px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) ul.clock-list {
+    grid-column: 1 / -1;
+}
+
+html[data-theme="98"][data-layout]:not(#_) ol.clock-list {
+    margin: 0 8px 8px;
+    --clock-col-a: 76px;
+    --clock-col-b: 76px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-list::before,
+html[data-theme="98"][data-layout]:not(#_) .clock-list::after {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    grid-row: 1;
+    height: 17px;
+    padding: 0 6px;
+    overflow: hidden;
+    color: #000000;
+    background-color: #c0c0c0;
+    box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080;
+    font-size: 11px;
+    line-height: 16px;
+    white-space: pre;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-list::before {
+    grid-column: 1;
+    content: "Location";
+    content: "Location" / "";
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-list::after {
+    grid-column: 2;
+    width: calc(var(--clock-col-a) + var(--clock-col-b) + 20px);
+    content: "Difference\9Time";
+    content: "Difference\9Time" / "";
+    tab-size: var(--clock-col-a);
+    background-image:
+        linear-gradient(#808080, #808080), linear-gradient(#0a0a0a, #0a0a0a), linear-gradient(#ffffff, #ffffff),
+        linear-gradient(#808080, #808080), linear-gradient(#0a0a0a, #0a0a0a), linear-gradient(#ffffff, #ffffff);
+    background-repeat: no-repeat;
+    background-size: 1px 100%;
+    background-position:
+        calc(var(--clock-col-a) - 2px) 0, calc(var(--clock-col-a) - 1px) 0, var(--clock-col-a) 0,
+        calc(var(--clock-col-a) + var(--clock-col-b) - 2px) 0, calc(var(--clock-col-a) + var(--clock-col-b) - 1px) 0, calc(var(--clock-col-a) + var(--clock-col-b)) 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) ol.clock-list::before {
+    content: "Lap";
+    content: "Lap" / "";
+}
+
+html[data-theme="98"][data-layout]:not(#_) ol.clock-list::after {
+    width: calc(var(--clock-col-a) + var(--clock-col-b));
+    content: "Total\9Split";
+    content: "Total\9Split" / "";
+    background-image: linear-gradient(#808080, #808080), linear-gradient(#0a0a0a, #0a0a0a), linear-gradient(#ffffff, #ffffff);
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row {
+    grid-column: 1 / -1;
+    gap: 0;
+    height: 17px;
+    padding: 0;
+    color: #000000;
+    transition: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row-label {
+    padding: 0 6px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row-meta {
+    flex: 0 0 var(--clock-col-a);
+    flex-direction: row;
+    align-items: baseline;
+    gap: 5px;
+    padding: 0 6px;
+    overflow: hidden;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row-delta {
+    order: -1;
+    min-width: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row-day {
+    font-style: normal;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row .clock-row-time {
+    flex: 0 0 var(--clock-col-b);
+    min-width: 0;
+    padding: 0 6px;
+    font-family: inherit;
+    text-align: left;
+}
+
+/* The row with the keyboard in it is the selected one. */
+html[data-theme="98"][data-layout]:not(#_) .clock-row:focus-within {
+    color: #ffffff;
+    background: #000080;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row-remove {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 14px;
+    margin: 0 2px;
+    color: #808080;
+    opacity: 1;
+    transition: none;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row-remove:hover {
+    color: #000000;
+    background: #c0c0c0;
+    box-shadow: inset -1px -1px #808080, inset 1px 1px #ffffff;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row-remove:active {
+    box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row:focus-within .clock-row-remove:not(:hover) {
+    color: #ffffff;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-row-remove:focus-visible {
+    outline: 1px dotted #ffff7f;
+    outline-offset: -1px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-empty {
+    grid-column: 1 / -1;
+    padding: 2px 10px;
+    color: #000000;
+    text-align: left;
+}
+
+/* Stopwatch and Timer: CD Player's display. */
+html[data-theme="98"][data-layout]:not(#_) .clock-readout {
+    gap: 3px;
+    margin: 10px 8px 8px;
+    padding: 9px 12px 7px;
+    background: #000000;
+    border: 2px solid transparent;
+    border-image: var(--w98-sunken-img) 2;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-readout :is(.clock-big, .clock-caption) {
+    color: #808000;
+    letter-spacing: 0;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-readout[data-done] :is(.clock-big, .clock-caption) {
+    color: #ff0000;
+}
+
+/* The length is a group box: "[ 0 ] hours [ 5 ] min [ 0 ] sec", then the presets. */
+html[data-theme="98"][data-layout]:not(#_) .clock-set {
+    align-items: flex-start;
+    gap: 10px;
+    margin: 6px 8px 8px;
+    padding: 0 10px 10px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-set::before {
+    content: "Count down from";
+    margin-left: -3px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-fields {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-field {
+    flex-direction: row;
+    gap: 5px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-window .clock-field-input {
+    width: 40px;
+    font-family: inherit;
+    text-align: left;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-field-label {
+    color: #000000;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-presets {
+    justify-content: flex-start;
+}
+
+/* The page's commands are dialog push buttons, lined up at the right. */
+html[data-theme="98"][data-layout]:not(#_) .app-footer-row.clock-controls {
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 6px 2px 2px;
+}
+
+html[data-theme="98"][data-layout]:not(#_) .clock-controls > .retro-button {
+    margin-left: 0;
+    min-width: 75px;
+    height: 23px;
+    min-height: 23px;
+}
+
+@container (max-width: 250px) {
+    html[data-theme="98"][data-layout]:not(#_) .clock-body:has(> .clock-internet) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr);
+    }
+
+    html[data-theme="98"][data-layout]:not(#_) .clock-controls > .retro-button {
+        min-width: 0;
+    }
+}

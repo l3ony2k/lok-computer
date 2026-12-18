@@ -1374,3 +1374,189 @@ html[data-theme="beos"][data-layout]:not(#_) .about-changelog-entry time {
     font-size: inherit;
     color: #505050;
 }
+
+/* ---------- Clock, after the Time preferences panel ----------
+   Every readout is the panel's time field: black figures in a white well. The
+   local zone and the timer's length sit in labelled BBoxes, the zones and laps
+   are a BListView at the list's own row height, the length is three
+   BTextControls with the label in front, and the buttons line up from the right
+   with the default one last, as in an alert. */
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-window :is(.clock-beats, .clock-big, .clock-local-time) {
+    padding: 3px 10px 2px;
+    letter-spacing: 0;
+    line-height: 1.2;
+    background: #ffffff;
+    border: 2px solid transparent;
+    border-image: var(--be-img-well) 2;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-window :is(.clock-beats, .clock-big) {
+    min-width: 11ch;
+}
+
+/* Captions are plain labels, not tracked capitals. */
+html[data-theme="beos"][data-layout]:not(#_) .clock-window .clock-caption {
+    font-family: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #000000;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-internet {
+    gap: 5px;
+    padding: 14px 12px 12px;
+}
+
+/* The local zone: a BBox named after the place. */
+html[data-theme="beos"][data-layout]:not(#_) .clock-local {
+    grid-template-areas:
+        "label label"
+        "time  offset"
+        "date  date";
+    align-items: center;
+    row-gap: 4px;
+    margin: 4px 8px 10px;
+    padding: 0 10px 8px;
+    border: 2px solid transparent;
+    border-image: var(--be-img-box) 2;
+    box-shadow: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-local-label {
+    justify-self: start;
+    margin: -9px 0 2px -5px;
+    padding: 0 5px 0 4px;
+    background: #d8d8d8;
+    font-weight: 400;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-window .clock-local-time {
+    justify-self: start;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-window :is(.clock-local-offset, .clock-local-date) {
+    font-family: inherit;
+    color: #000000;
+}
+
+/* Zones and laps: list rows in the plain font, figures in columns. */
+html[data-theme="beos"][data-layout]:not(#_) .clock-row {
+    gap: 12px;
+    min-height: 18px;
+    padding: 1px 4px 1px 6px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-window :is(.clock-row-time, .clock-row-meta) {
+    font-family: inherit;
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-row-meta {
+    color: #505050;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-row-day {
+    font-style: normal;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-lap {
+    padding-right: 8px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-row-remove,
+html[data-theme="beos"][data-layout]:not(#_) .clock-row-remove:hover {
+    width: 16px;
+    height: 16px;
+    font-size: var(--c-font-size);
+    background: transparent;
+    border: 0;
+    transition: none;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-row-remove:active {
+    color: #ffffff;
+    background: #606060;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-empty {
+    padding: 4px 12px 12px;
+    color: #000000;
+}
+
+/* Stopwatch and timer: the field on the panel, an etched line under it. */
+html[data-theme="beos"][data-layout]:not(#_) .clock-readout {
+    gap: 5px;
+    margin: 0 8px;
+    padding: 14px 4px 12px;
+    border-bottom: 0;
+    background:
+        linear-gradient(#989898, #989898) left bottom 1px / 100% 1px no-repeat,
+        linear-gradient(#ffffff, #ffffff) left bottom / 100% 1px no-repeat;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-readout ~ :is(.clock-list, .clock-empty) {
+    margin-top: 10px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-readout[data-done] .clock-caption {
+    font-weight: 700;
+    color: var(--log-error);
+}
+
+/* The length: a BBox labelled from the section's name. */
+html[data-theme="beos"][data-layout]:not(#_) .clock-set {
+    position: relative;
+    gap: 12px;
+    margin: 18px 8px 8px;
+    padding: 14px 8px 12px;
+    border: 2px solid transparent;
+    border-image: var(--be-img-box) 2;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-set::before {
+    content: attr(aria-label);
+    position: absolute;
+    top: -10px;
+    left: 6px;
+    padding: 0 5px 0 4px;
+    background: #d8d8d8;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-fields {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-field {
+    flex-direction: row-reverse;
+    gap: 5px;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-window .clock-field-label {
+    font-family: inherit;
+    font-size: var(--c-font-size);
+    color: #000000;
+    text-transform: capitalize;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-field-label::after {
+    content: ":";
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-window .clock-field-input {
+    width: 5ch;
+    font-family: inherit;
+    text-align: right;
+}
+
+/* Buttons from the right edge, the default one rightmost. */
+html[data-theme="beos"][data-layout]:not(#_) .clock-controls {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+}
+
+html[data-theme="beos"][data-layout]:not(#_) .clock-controls > .retro-button {
+    margin-left: 0;
+}

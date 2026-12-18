@@ -1595,3 +1595,183 @@ html[data-theme="palm"][data-layout]:not(#_) .menu-item-button:is(:hover, [data-
 html[data-theme="palm"][data-layout]:not(#_) .menu-item-shell.has-submenu:hover > .menu-item-button {
     border: 0;
 }
+
+/* ---------- Clock, after Palm's Clock, World Clock and Set Time ---------- */
+
+/* Palm's Clock drew the time as the form's one big bold figure, three device
+   pixels to the dot, with a plain line of the system face under it. */
+html[data-theme="palm"][data-layout]:not(#_) .clock-window :is(.clock-big, .clock-beats) {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-window .clock-big {
+    font-size: 33px;
+    line-height: 33px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-window .clock-caption {
+    font-family: var(--font-ui);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-internet {
+    padding: 10px 8px 8px;
+}
+
+/* World Clock: the home city in bold over its time, the other cities a plain list. */
+html[data-theme="palm"][data-layout]:not(#_) .clock-local {
+    padding: 6px 8px 7px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-window .clock-local-time {
+    font-weight: 700;
+    line-height: 24px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-row {
+    padding: 0 2px 0 8px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-row-day {
+    font-style: normal;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-empty {
+    padding: 8px;
+    text-align: left;
+}
+
+/* Stopwatch and timer: the figure on the bare form over a dotted rule. */
+html[data-theme="palm"][data-layout]:not(#_) .clock-readout {
+    gap: 3px;
+    padding: 14px 8px 10px;
+    background: var(--palm-dots) left bottom repeat-x;
+    border: 0;
+}
+
+/* Time is up: the alarm inverts the figure, the LCD's only alert colour. */
+html[data-theme="palm"][data-layout]:not(#_) .clock-readout[data-done] {
+    --log-muted: var(--palm-paper);
+    color: var(--palm-paper);
+    background: #000000;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-readout[data-done] .clock-big {
+    color: var(--palm-paper);
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-readout[data-done] .clock-caption {
+    font-weight: 700;
+}
+
+/* Laps are table rows: a line of the system face each, the newest in bold. */
+html[data-theme="palm"][data-layout]:not(#_) .clock-lap,
+html[data-theme="palm"][data-layout]:not(#_) .clock-lap:hover {
+    min-height: 20px;
+    padding: 0 8px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-lap:first-child {
+    font-weight: 700;
+}
+
+/* Command buttons sit in a row from the form's bottom left corner. */
+html[data-theme="palm"][data-layout]:not(#_) .clock-controls {
+    justify-content: flex-start;
+    gap: 6px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-controls > .retro-button {
+    margin-left: 0;
+}
+
+/* Set Time: each part is a boxed bold figure, colons between, and the box
+   being written in is inverted. */
+html[data-theme="palm"][data-layout]:not(#_) .clock-set {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 8px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-fields {
+    gap: 14px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-field {
+    position: relative;
+    gap: 2px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-field + .clock-field::before {
+    content: ":";
+    position: absolute;
+    top: -3px;
+    left: -10px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 30px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-window input.clock-field-input[type="number"] {
+    width: 44px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0;
+    font-family: var(--font-ui);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 28px;
+    /* The field rule's dotted writing line outranks this one (its :is() holds an id); sized away instead. */
+    background-color: transparent;
+    background-size: 0 0;
+    border: 1px solid #000000;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-window .clock-field-input::-webkit-inner-spin-button,
+html[data-theme="palm"][data-layout]:not(#_) .clock-window .clock-field-input::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-window input.clock-field-input[type="number"]:focus {
+    color: var(--palm-paper);
+    caret-color: var(--palm-paper);
+    background: #000000;
+}
+
+/* The usual lengths are one row of push buttons, like AM and PM. */
+html[data-theme="palm"][data-layout]:not(#_) .clock-presets {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-presets > .retro-button,
+html[data-theme="palm"][data-layout]:not(#_) .clock-presets > .retro-button:hover:not(:disabled, [aria-pressed="true"]) {
+    height: 20px;
+    min-height: 20px;
+    padding: 0 6px;
+    color: #000000;
+    background: transparent;
+    border: 1px solid #000000;
+    border-image: none;
+    box-shadow: none;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-presets > .retro-button + .retro-button {
+    margin-left: -1px;
+}
+
+html[data-theme="palm"][data-layout]:not(#_) .clock-presets > .retro-button:active:not(:disabled),
+html[data-theme="palm"][data-layout]:not(#_) .clock-presets > .retro-button[aria-pressed="true"] {
+    color: var(--palm-paper);
+    background: #000000;
+    border: 1px solid #000000;
+    border-image: none;
+}

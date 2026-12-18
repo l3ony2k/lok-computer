@@ -583,3 +583,336 @@ html[data-theme="cs16"][data-layout]:not(#_) .console-layout * {
 html[data-theme="cs16"][data-layout]:not(#_) .calendar-panel svg {
     color: var(--cs-text);
 }
+
+/* ---------- Clock: the HUD round timer over a server-browser list ----------
+ *
+ * Readouts are the game's HUD: amber digits (255,160,0) on a dark sunken
+ * panel, the round timer's clock glyph beside the stopwatch and countdown,
+ * and the red flash of the last seconds when the time is up. Zones and laps
+ * are a VGUI ListPanel: a dark sunken list that fills the dialog, raised
+ * column headers, tight rows without rules, the selection bar under the
+ * pointer. Buttons sit bottom right, as in every VGUI dialog.
+ */
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-window {
+    --clk-hud: #ffa000;
+    --clk-hud-red: #ff1010;
+    --clk-hud-bg: #1f2419;
+    --clk-col-meta: 84px;
+    --clk-col-time: 44px;
+    --clk-col-tail: 24px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-body {
+    gap: 6px;
+    padding: 6px;
+    background: var(--cs-bg);
+}
+
+@container (min-width: 401px) {
+    html[data-theme="cs16"][data-layout]:not(#_) .clock-body:has(> .clock-internet) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    html[data-theme="cs16"][data-layout]:not(#_) .clock-body > .clock-local {
+        grid-area: 1 / 1;
+    }
+
+    html[data-theme="cs16"][data-layout]:not(#_) .clock-body > .clock-internet {
+        grid-area: 1 / 2;
+    }
+
+    html[data-theme="cs16"][data-layout]:not(#_) .clock-body > :is(.clock-list, .clock-empty) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* HUD panels */
+html[data-theme="cs16"][data-layout]:not(#_) :is(.clock-internet, .clock-local, .clock-readout) {
+    background: var(--clk-hud-bg);
+    border: 0;
+    box-shadow: var(--cs-sunken);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-internet {
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-local {
+    row-gap: 0;
+    padding: 6px 8px 8px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-readout {
+    gap: 6px;
+    padding: 16px 8px 12px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-window :is(.clock-beats, .clock-local-time, .clock-big) {
+    color: var(--clk-hud);
+    font-family: var(--font-ui);
+    font-weight: 400;
+    line-height: 32px;
+    letter-spacing: 0;
+}
+
+/* The round timer's clock glyph, drawn on the heading's 2x grid. */
+html[data-theme="cs16"][data-layout]:not(#_) .clock-window .clock-big::before {
+    content: "";
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM2 1h2v1H2zM8 1h2v1H8zM1 2h1v2H1zM10 2h1v2h-1zM0 4h1v4H0zM11 4h1v4h-1zM1 8h1v2H1zM10 8h1v2h-1zM2 10h2v1H2zM8 10h2v1H8zM4 11h4v1H4zM5 3h1v4H5zM6 6h3v1H6z'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM2 1h2v1H2zM8 1h2v1H8zM1 2h1v2H1zM10 2h1v2h-1zM0 4h1v4H0zM11 4h1v4h-1zM1 8h1v2H1zM10 8h1v2h-1zM2 10h2v1H2zM8 10h2v1H8zM4 11h4v1H4zM5 3h1v4H5zM6 6h3v1H6z'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+}
+
+@keyframes cs16-clock-flash {
+    0%, 49.9% { color: var(--clk-hud-red); }
+    50%, 100% { color: var(--clk-hud); }
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-readout[data-done] .clock-big {
+    color: var(--clk-hud-red);
+    animation: cs16-clock-flash 1s step-end infinite;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-readout[data-done] .clock-caption {
+    color: var(--clk-hud-red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="cs16"][data-layout]:not(#_) .clock-readout[data-done] .clock-big {
+        animation: none;
+    }
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-window :is(.clock-caption, .clock-local-offset, .clock-local-date, .clock-field-label) {
+    --c-type-size: var(--c-text-small);
+    color: var(--cs-text-3);
+    font-family: var(--c-font-small);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-local-label {
+    color: #ffffff;
+    font-weight: 400;
+}
+
+/* ListPanel */
+html[data-theme="cs16"][data-layout]:not(#_) .clock-list {
+    position: relative;
+    flex: 1 1 auto;
+    padding: 1px;
+    background: var(--cs-bg-2);
+    box-shadow: var(--cs-sunken);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) ol.clock-list {
+    --clk-col-meta: 64px;
+    --clk-col-time: 64px;
+    --clk-col-tail: 6px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-list::before,
+html[data-theme="cs16"][data-layout]:not(#_) .clock-list::after,
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row:first-child::before {
+    box-sizing: border-box;
+    height: var(--c-header-height);
+    padding: 0 6px;
+    overflow: hidden;
+    color: var(--cs-text);
+    background: var(--cs-bg);
+    box-shadow: var(--cs-raised);
+    font-family: var(--font-ui);
+    font-style: normal;
+    line-height: var(--c-header-height);
+    white-space: nowrap;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-list::before {
+    content: "Location" / "";
+    display: block;
+    margin-bottom: 1px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-list::after {
+    content: "Time" / "";
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: calc(var(--clk-col-time) + var(--clk-col-tail));
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row:first-child::before {
+    content: "Offset" / "";
+    position: absolute;
+    top: 1px;
+    right: calc(1px + var(--clk-col-time) + var(--clk-col-tail));
+    width: var(--clk-col-meta);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) ol.clock-list::before { content: "Lap" / ""; }
+html[data-theme="cs16"][data-layout]:not(#_) ol.clock-list::after { content: "Split" / ""; }
+html[data-theme="cs16"][data-layout]:not(#_) ol.clock-list .clock-row:first-child::before { content: "Total" / ""; }
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row {
+    gap: 0;
+    min-height: 20px;
+    padding: 0 0 0 6px;
+    border: 0;
+    transition: none;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row:is(:hover, :focus-within) {
+    color: #ffffff;
+    background: var(--cs-accent-2);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row:is(:hover, :focus-within) .clock-row-meta {
+    color: #ffffff;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row-meta {
+    box-sizing: border-box;
+    width: var(--clk-col-meta);
+    padding-left: 6px;
+    gap: 4px;
+    font-family: var(--c-font-small);
+    text-align: left;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row-day {
+    font-style: normal;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row-delta {
+    min-width: 0;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row .clock-row-time {
+    box-sizing: border-box;
+    width: var(--clk-col-time);
+    min-width: 0;
+    padding-left: 6px;
+    font-family: var(--font-ui);
+    text-align: left;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-lap .clock-row-time {
+    margin-right: var(--clk-col-tail);
+    color: var(--cs-accent);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-lap:is(:hover, :focus-within) .clock-row-time {
+    color: #ffffff;
+}
+
+/* Remove: the title bar's boxed close, one size down. */
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row-remove,
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row-remove:hover {
+    width: 16px;
+    height: 16px;
+    margin: 0 4px;
+    color: transparent;
+    background: var(--cs-bg) url("./icons/close.svg") center / 14px 14px no-repeat;
+    border: 0;
+    box-shadow: var(--cs-raised);
+    transition: none;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row-remove:active {
+    background-position: calc(50% + 1px) calc(50% + 1px);
+    box-shadow: var(--cs-sunken);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row-remove:focus-visible {
+    outline: 1px solid #000000;
+    outline-offset: 0;
+}
+
+/* "No servers responded to the query": the empty list keeps its panel. */
+html[data-theme="cs16"][data-layout]:not(#_) .clock-empty {
+    flex: 1 1 auto;
+    padding: 12px 8px;
+    color: var(--cs-text-3);
+    background: var(--cs-bg-2);
+    box-shadow: var(--cs-sunken);
+}
+
+@media (hover: none) {
+    html[data-theme="cs16"][data-layout]:not(#_) .clock-row {
+        min-height: 28px;
+    }
+
+    html[data-theme="cs16"][data-layout]:not(#_) .clock-row-remove {
+        opacity: 1;
+    }
+}
+
+/* Length: labelled text entries on the left, like an Options page. */
+html[data-theme="cs16"][data-layout]:not(#_) .clock-set {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 2px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-fields {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-field {
+    flex-direction: row;
+    gap: 5px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-window .clock-field-input {
+    width: 44px;
+    padding: 0 5px;
+    font-family: var(--font-ui);
+    text-align: left;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-field-input::-webkit-inner-spin-button,
+html[data-theme="cs16"][data-layout]:not(#_) .clock-field-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-field-input:focus {
+    color: var(--cs-accent);
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-presets {
+    justify-content: flex-start;
+    gap: 4px;
+}
+
+/* OK / Cancel / Apply: bottom right, 72 px wide. */
+html[data-theme="cs16"][data-layout]:not(#_) .clock-controls {
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-controls .retro-button {
+    min-width: 72px;
+}
+
+/* A narrow window stacks day over offset: keep both on the column's left edge. */
+html[data-theme="cs16"][data-layout]:not(#_) .clock-row-meta {
+    align-items: flex-start;
+}
+
+html[data-theme="cs16"][data-layout]:not(#_) .clock-controls > .retro-button {
+    margin-left: 0;
+}

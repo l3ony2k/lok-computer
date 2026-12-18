@@ -1562,6 +1562,359 @@ html[data-theme="xp"][data-layout]:not(#_) .about-changelog-entry ul {
     list-style: disc;
 }
 
+/* ---------- Clock: a Date and Time Properties sheet ---------- */
+
+/*
+ * XP shipped no clock program; the time lived in a property sheet. So the Clock is one: tabs on a
+ * page inset in the dialog face, group boxes named in blue, the time in an edit field, zones and
+ * laps in a report list view under column headers, a duration in spin boxes followed by their
+ * unit ("Wait: 10 minutes"), and the command buttons at the bottom right of the dialog.
+ */
+html[data-theme="xp"][data-layout]:not(#_) .clock-window > .window-toolbar {
+    position: relative;
+    z-index: 1;
+    padding: 6px 6px 0;
+    background: #ece9d8;
+    border-bottom: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window > .window-toolbar > .app-tab-bar {
+    padding: 0 2px;
+    background: transparent;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window > .window-content-area {
+    margin: 0 6px;
+    background: #fcfcfe;
+    border: 1px solid #919b9c;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window .clock-body {
+    gap: 12px;
+    padding: 12px 10px 10px;
+    background: transparent;
+}
+
+/* Group boxes, each named by its own label. */
+html[data-theme="xp"][data-layout]:not(#_) .clock-body > section {
+    position: relative;
+    padding: 14px 10px 10px;
+    background: transparent;
+    border: 1px solid #d0d0bf;
+    border-radius: 4px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-body > section::before {
+    content: attr(aria-label);
+    position: absolute;
+    top: -8px;
+    left: 8px;
+    padding: 0 3px;
+    color: #0046d5;
+    background: #fcfcfe;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+    font-weight: 400;
+    line-height: 14px;
+    white-space: nowrap;
+}
+
+/* World: the two times side by side like the Date and Time groups, the zones under them. */
+html[data-theme="xp"][data-layout]:not(#_) .clock-body:has(> .clock-internet) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 10px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-body > .clock-local {
+    grid-area: 1 / 1;
+    row-gap: 4px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-body > .clock-internet {
+    grid-area: 1 / 2;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 4px;
+    text-align: left;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-body:has(> .clock-internet) > :is(.clock-list, .clock-empty) {
+    grid-area: 2 / 1 / 3 / 3;
+}
+
+@container (max-width: 340px) {
+    html[data-theme="xp"][data-layout]:not(#_) .clock-body:has(> .clock-internet) {
+        display: flex;
+    }
+
+    html[data-theme="xp"][data-layout]:not(#_) .clock-body > .clock-local {
+        order: -1;
+    }
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-local-label {
+    font-weight: 400;
+}
+
+/* Time readouts are edit fields, in the dialog face's own type. */
+html[data-theme="xp"][data-layout]:not(#_) .clock-window :is(.clock-local-time, .clock-beats, .clock-big) {
+    box-sizing: border-box;
+    color: #000000;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+    font-family: var(--font-ui);
+    font-weight: 400;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window :is(.clock-local-time, .clock-beats) {
+    justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+    padding: 2px 8px 3px 5px;
+    font-size: 18px;
+    line-height: 22px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window .clock-big {
+    min-width: 6.5em;
+    padding: 4px 12px 5px;
+    font-size: 28px;
+    line-height: 34px;
+    text-align: center;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window :is(.clock-caption, .clock-local-offset, .clock-local-date) {
+    color: #000000;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window :is(.clock-local-offset, .clock-local-date) {
+    color: #5a5a5a;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-body > .clock-readout {
+    gap: 6px;
+    padding: 16px 10px 12px;
+}
+
+/* A finished countdown says so the way a message box does: the information mark beside the text. */
+html[data-theme="xp"][data-layout]:not(#_) .clock-readout[data-done] .clock-big {
+    color: #000000;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-readout[data-done] .clock-caption {
+    min-height: 16px;
+    padding-left: 21px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23d6dff7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8 .5a7 6.5 0 0 1 2.6 12.5L8 15.5 5.4 13A7 6.5 0 0 1 8 .5z' fill='url(%23g)' stroke='%237b8eb8'/%3E%3Crect x='7' y='6' width='2' height='5' fill='%231c48c0'/%3E%3Crect x='7' y='3' width='2' height='2' fill='%231c48c0'/%3E%3C/svg%3E") left center / 16px 16px no-repeat;
+    font-weight: 700;
+    line-height: 16px;
+}
+
+/* Zones and laps: a list view in report mode. The header is the list's top band; each column's
+   title hangs from the first row's cell, so it always sits over its column. */
+html[data-theme="xp"][data-layout]:not(#_) .clock-body > .clock-list {
+    flex: 1 1 auto;
+    min-height: 82px;
+    padding: 20px 0 1px;
+    background:
+        linear-gradient(180deg, #ebeadb 0 17px, #e2dec8 17px 18px, #d6d2c2 18px 19px, #cbc7b8 19px 20px) top / 100% 20px no-repeat,
+        #ffffff;
+    border: 1px solid #7f9db9;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-list > .clock-row {
+    position: relative;
+    gap: 0;
+    min-height: 19px;
+    padding: 0;
+    font-size: var(--c-font-size);
+    line-height: 19px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-list > .clock-row > :is(.clock-row-label, .clock-row-meta, .clock-row-time) {
+    box-sizing: border-box;
+    padding: 0 6px;
+    color: #000000;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+    line-height: 19px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-list > .clock-row > .clock-row-meta {
+    position: relative;
+    flex: 0 0 104px;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 5px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-list > .clock-lap > .clock-row-meta {
+    flex-basis: 84px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-list > .clock-row > .clock-row-time {
+    position: relative;
+    flex: 0 0 58px;
+    min-width: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-list > .clock-lap > .clock-row-time {
+    flex-basis: 84px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-row-day {
+    font-style: normal;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-row-delta {
+    min-width: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-list > .clock-row:first-child::before,
+html[data-theme="xp"][data-layout]:not(#_) .clock-list > .clock-row:first-child > :is(.clock-row-meta, .clock-row-time)::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    box-sizing: border-box;
+    height: 20px;
+    padding: 0 6px 3px;
+    overflow: hidden;
+    color: #000000;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+    font-style: normal;
+    line-height: 17px;
+    text-align: left;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Later columns start at the header's etched divider. */
+html[data-theme="xp"][data-layout]:not(#_) .clock-list > .clock-row:first-child > :is(.clock-row-meta, .clock-row-time)::before {
+    text-align: right;
+    background:
+        linear-gradient(#c7c5b2, #c7c5b2) left 0 top 3px / 1px 12px no-repeat,
+        linear-gradient(#ffffff, #ffffff) left 1px top 3px / 1px 12px no-repeat;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-list > .clock-row:first-child > .clock-row-time::before {
+    background:
+        linear-gradient(#c7c5b2, #c7c5b2) left 0 top 3px / 1px 12px no-repeat,
+        linear-gradient(#ffffff, #ffffff) left 1px top 3px / 1px 12px no-repeat,
+        linear-gradient(#c7c5b2, #c7c5b2) right 1px top 3px / 1px 12px no-repeat,
+        linear-gradient(#ffffff, #ffffff) right 0 top 3px / 1px 12px no-repeat;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) ul.clock-list > .clock-row:first-child::before { content: "Location"; }
+html[data-theme="xp"][data-layout]:not(#_) ul.clock-list > .clock-row:first-child > .clock-row-meta::before { content: "Difference"; }
+html[data-theme="xp"][data-layout]:not(#_) ul.clock-list > .clock-row:first-child > .clock-row-time::before { content: "Time"; }
+html[data-theme="xp"][data-layout]:not(#_) ol.clock-list > .clock-row:first-child::before { content: "Lap"; }
+html[data-theme="xp"][data-layout]:not(#_) ol.clock-list > .clock-row:first-child > .clock-row-meta::before { content: "Total"; }
+html[data-theme="xp"][data-layout]:not(#_) ol.clock-list > .clock-row:first-child > .clock-row-time::before { content: "Lap time"; }
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-list .clock-row-remove {
+    width: 17px;
+    height: 17px;
+    margin: 0 2px;
+    font-size: 13px;
+}
+
+/* An empty list view is still a list view, with its one grey line. */
+html[data-theme="xp"][data-layout]:not(#_) .clock-window .clock-empty {
+    flex: 1 1 auto;
+    min-height: 82px;
+    padding: 28px 12px;
+    color: #808080;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+    font-size: var(--c-font-size);
+}
+
+/* Length: spin boxes, each followed by its unit, and the presets as a row of push buttons. */
+html[data-theme="xp"][data-layout]:not(#_) .clock-body > .clock-set {
+    align-items: flex-start;
+    gap: 12px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-set .clock-fields {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-set .clock-field {
+    flex-direction: row;
+    gap: 5px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window .clock-field-input {
+    width: 46px;
+    height: 21px;
+    min-height: 21px;
+    padding: 0 1px 0 4px;
+    font-family: var(--font-ui);
+    font-size: var(--c-font-size);
+    text-align: left;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window .clock-field-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    align-self: stretch;
+    width: 15px;
+    height: auto;
+    margin: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='17'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23dfe8fe'/%3E%3Cstop offset='1' stop-color='%23b4c6f5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='14' height='7' rx='1.5' fill='url(%23g)' stroke='%23b0c2ee'/%3E%3Crect x='.5' y='9.5' width='14' height='7' rx='1.5' fill='url(%23g)' stroke='%23b0c2ee'/%3E%3Cpath d='M4.5 6h6l-3-3zM4.5 11h6l-3 3z' fill='%234d6185'/%3E%3C/svg%3E") center / 15px 17px no-repeat;
+    opacity: 1;
+    cursor: default;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window .clock-field-label {
+    color: #000000;
+    font-size: var(--c-font-size);
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-set .clock-presets {
+    justify-content: flex-start;
+}
+
+/* The command row: the dialog face, buttons of the dialog size at the right. */
+html[data-theme="xp"][data-layout]:not(#_) .clock-window > .window-footer {
+    background: #ece9d8;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-window > .window-footer .clock-footer {
+    gap: 6px;
+    padding: 7px 6px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-footer.clock-controls {
+    justify-content: flex-end;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-footer.clock-controls > .retro-button {
+    margin-left: 0;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-footer .retro-button {
+    min-width: 75px;
+    height: 23px;
+    min-height: 23px;
+}
+
+html[data-theme="xp"][data-layout]:not(#_) .clock-footer .clock-add .retro-button {
+    min-width: 54px;
+}
+
 /*
  * The window frame does not clip. Its corners are round at the top only, and a clip with unequal
  * corners takes Chrome off its fast path: one window-sized GPU mask per window (ten windows: 355 MB

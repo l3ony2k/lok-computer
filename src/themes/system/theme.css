@@ -769,3 +769,209 @@ html[data-theme="system"][data-layout]:not(#_) .window-footer {
 html[data-theme="system"][data-layout]:not(#_) .window-footer > .app-footer-row {
     box-shadow: none;
 }
+
+/* ---------- Clock: the Alarm Clock desk accessory and the Control Panel's time setting ---------- */
+
+/*
+ * Like the General control panel, the readouts are white plates on the light dither. One bit, so
+ * the grey captions turn black and nothing is told by colour: the finished timer flashes inverted,
+ * as the alarm flashed the Apple.
+ */
+html[data-theme="system"][data-layout]:not(#_) .clock-body {
+    gap: 8px;
+    padding: 8px;
+    background: conic-gradient(#000000 25%, #ffffff 0) 0 0 / 2px 2px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-body > :is(section, .clock-list, .clock-empty) {
+    background: #ffffff;
+    border: 1px solid #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window :is(.clock-caption, .clock-local-offset, .clock-local-date, .clock-row-meta, .clock-field-label, .clock-empty) {
+    color: #000000;
+}
+
+/* Chicago at twice its size, never emboldened or tracked off the pixel grid. */
+html[data-theme="system"][data-layout]:not(#_) .clock-window :is(.clock-beats, .clock-big, .clock-local-time) {
+    font-family: var(--font-ui);
+    font-weight: 400;
+    line-height: 32px;
+    letter-spacing: 0;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-caption {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window :is(.clock-internet, .clock-readout) {
+    gap: 2px;
+    padding: 10px 8px 8px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-local {
+    row-gap: 0;
+    padding: 6px 8px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-local-label {
+    font-weight: 400;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-local-offset {
+    font-family: var(--font-small);
+}
+
+/* A list box: no rules between the rows, times in Chicago's fixed-width figures. */
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-list {
+    padding: 2px 0;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-row {
+    min-height: 22px;
+    padding: 0 4px 0 8px;
+    border-bottom: 0;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-lap {
+    padding-right: 8px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-row-time {
+    font-family: var(--font-ui);
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-row-day {
+    font-style: normal;
+}
+
+/* The row's remove mark is plain ink, inverted while pressed like any Mac control. */
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-row-remove,
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-row-remove:hover {
+    width: 22px;
+    height: 18px;
+    font-family: var(--font-small);
+    line-height: 16px;
+    color: #000000;
+    background: transparent;
+    border: 0;
+    opacity: 1;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-row-remove:active {
+    color: #ffffff;
+    background: #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-empty {
+    padding: 6px 8px;
+}
+
+/* The finished timer: the plate inverts and flashes once a second. */
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-readout[data-done] {
+    color: #ffffff;
+    background: #000000;
+    animation: system-clock-alarm 1s step-end infinite;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-readout[data-done] :is(.clock-big, .clock-caption) {
+    color: inherit;
+}
+
+@keyframes system-clock-alarm {
+    50% {
+        color: #000000;
+        background: #ffffff;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-readout[data-done] {
+        animation: none;
+    }
+}
+
+/*
+ * Setting the length, as the Control Panel set the time: bare figures in one box with colons
+ * between, and the one being edited inverted.
+ */
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-set {
+    gap: 10px;
+    padding: 12px 8px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-fields {
+    gap: 12px;
+    padding: 3px 8px 2px;
+    border: 1px solid #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-field {
+    position: relative;
+    gap: 0;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-field-label {
+    font-family: var(--font-small);
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-field + .clock-field::before {
+    content: ":";
+    position: absolute;
+    top: 0;
+    left: -12px;
+    width: 12px;
+    font-family: var(--font-ui);
+    line-height: 20px;
+    text-align: center;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-field-input,
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-field-input:focus-visible {
+    width: 28px;
+    height: 20px;
+    min-height: 0;
+    padding: 0;
+    font-family: var(--font-ui);
+    line-height: 20px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    outline: 0;
+    appearance: textfield;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-field-input:focus {
+    color: #ffffff;
+    background: #000000;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-field-input::-webkit-inner-spin-button,
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-field-input::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+/* The presets are one choice among five: radio buttons. */
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-presets {
+    gap: 2px 12px;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-presets .retro-button,
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-presets .retro-button:hover:not(:disabled),
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-presets .retro-button:active:not(:disabled),
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-presets .retro-button[aria-pressed="true"] {
+    min-height: 18px;
+    margin: 0;
+    padding: 0 2px 0 17px;
+    color: #000000;
+    background: url("./icons/radio.svg") left center / 12px 12px no-repeat;
+    border: 0;
+    border-image: none;
+    box-shadow: none;
+}
+
+html[data-theme="system"][data-layout]:not(#_) .clock-window .clock-presets .retro-button[aria-pressed="true"] {
+    background-image: url("./icons/radio-on.svg");
+}
