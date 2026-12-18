@@ -10,7 +10,7 @@
  * are compiled into kit.css: run `bun run glass:css` after changing them.
  */
 import { SvgDock, dockEngine } from './svgDock';
-import { Glass as SvgGlass } from 'glisse';
+import { LiveGlass } from './liveGlass';
 import './kit.css';
 import { createPortal } from 'react-dom';
 import { getOverlayRoot } from '@/lib/overlayRoot';
@@ -872,20 +872,19 @@ function useMenuCard() {
 }
 
 /**
- * PROTOTYPE (glass-svg-dock): a menu's card. With `?dock=svg` it is glisse's Glass, frosted as the
+ * PROTOTYPE (glass-svg-dock): a menu's card. With `?dock=svg` it sits on LiveGlass, frosted as the
  * kit's menu card is and bent at its rim by the compositor; otherwise the kit's GlassCard.
  */
 const MenuSurface = forwardRef(function MenuSurface(
   { card, className = '', children, ...rest }: { card: ReturnType<typeof useMenuCard>['card'] } & HTMLAttributes<HTMLDivElement>,
   ref: Ref<HTMLDivElement>,
 ) {
-  const { colorScheme } = useTheme();
   if (dockEngine() === 'svg') {
     // The glass is a layer behind the rows, not the card itself: a submenu opens inside its parent's
     // card, and anything inside an element with a backdrop filter can only filter that element.
     return (
       <div ref={ref} {...rest} className={`${className} glass-svg-card`}>
-        <SvgGlass aria-hidden="true" data-theme={colorScheme === 'dark' ? 'dark' : 'light'} className="glass-svg-back" />
+        <LiveGlass aria-hidden="true" className="glass-svg-back" />
         {children}
       </div>
     );
@@ -899,8 +898,7 @@ export const svgSurfaces = () => dockEngine() === 'svg';
 
 /** PROTOTYPE: the SVG glass as a layer behind a panel's content (the panel takes `glass-svg-card`). */
 export function KitGlassBack() {
-  const { colorScheme } = useTheme();
-  return <SvgGlass aria-hidden="true" data-theme={colorScheme === 'dark' ? 'dark' : 'light'} className="glass-svg-back" />;
+  return <LiveGlass aria-hidden="true" className="glass-svg-back" />;
 }
 
 /** A chosen row's mark: a check on the leading edge, as in a Mac's menus (the kit's own mark trails the row). */

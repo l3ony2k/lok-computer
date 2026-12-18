@@ -1,12 +1,12 @@
 /**
- * PROTOTYPE (branch glass-svg-dock): the Dock on glisse's Glass, whose bend is an SVG filter in
+ * PROTOTYPE (branch glass-svg-dock): the Dock on LiveGlass, whose bend is an SVG filter in
  * `backdrop-filter`. Chromium's compositor bends the live page behind it, so nothing is pictured
  * and nothing goes stale; Safari and Firefox get its frost and lit rim. Compared against KitDock,
  * which pictures the page into a WebGL texture. Chosen with `?dock=svg` (kept in localStorage,
  * `?dock=kit` goes back).
  */
 import type { CSSProperties } from 'react';
-import { Glass } from 'glisse';
+import { LiveGlass } from './liveGlass';
 import { CustomIcon } from '@/components/window/CustomIcon';
 import { openLauncher } from '@/lib/launcher';
 import launchpadIcon from '@/assets/icons/launchpad.png';
@@ -24,15 +24,14 @@ export const dockEngine = (): 'svg' | 'kit' => {
   }
 };
 
-export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crowded, scheme }: {
+export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crowded }: {
   windows: readonly { id: string; title: string; iconType?: string; minimized?: boolean }[];
   activeWindow: string | null;
   onSelect: (id: string) => void;
   onMenu: (id: string, x: number, y: number) => void;
   compact: boolean;
   crowded: boolean;
-  /** glisse follows the OS unless told: its `data-theme` on a wrapper names lok's own scheme. */
-  scheme: 'light' | 'dark';
+  scheme?: 'light' | 'dark';
 }) {
   const menuAt = (id: string, item: Element) => {
     const rect = item.getBoundingClientRect();
@@ -42,10 +41,9 @@ export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crow
   // Measurement only: a full-width strip of the same glass over the menu bar's band.
   const bar = typeof window !== 'undefined' && window.localStorage.getItem('lok.glassBarTest') === '1';
   return (
-    <div data-theme={scheme} className="contents">
-    {bar && <Glass variant="clear" aria-hidden="true" style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 28, borderRadius: 0, pointerEvents: 'none' }} />}
-    <Glass
-      variant="clear"
+    <>
+    {bar && <LiveGlass aria-hidden="true" style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 28, borderRadius: 0, pointerEvents: 'none' }} />}
+    <LiveGlass
       role="toolbar"
       aria-label="Dock"
       className="glass-dock glass-dock-svg"
@@ -77,7 +75,7 @@ export function SvgDock({ windows, activeWindow, onSelect, onMenu, compact, crow
           <CustomIcon iconType={window.iconType} className="glass-dock-icon" />
         </button>
       ))}
-    </Glass>
-    </div>
+    </LiveGlass>
+    </>
   );
 }

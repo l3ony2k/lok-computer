@@ -1199,13 +1199,13 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-dock-svg {
     /* Clear glass with a breath of frost and the appearance's tone, as a Mac's Dock has; it floats on a soft shadow. */
     --lg-blur: 2px;
     background-color: rgb(255 255 255 / 0.2);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.12);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.12), inset 0 0 0 0.5px rgb(255 255 255 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.6);
 }
 
 html[data-theme="glass"][data-layout].dark:not(#_) .glass-dock-svg {
     color: #fff;
     background-color: rgb(20 20 24 / 0.28);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.42), 0 1px 3px rgb(0 0 0 / 0.3);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.42), 0 1px 3px rgb(0 0 0 / 0.3), inset 0 0 0 0.5px rgb(255 255 255 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.28);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .glass-dock-svg[data-dock-size="regular"] {
@@ -1265,6 +1265,11 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-svg-card {
     transition: none !important;
 }
 
+/* The card takes focus when the pointer leaves its rows; that is no reason for a ring round the whole menu. */
+html[data-theme="glass"][data-layout]:not(#_) :is(.glass-svg-card, .glass-svg-card [role="menu"]):is(:focus, :focus-visible) {
+    outline: none !important;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-card[data-ending-style] {
     visibility: hidden;
 }
@@ -1278,15 +1283,24 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-svg-back {
     /* The Dock's own glass: clear, a breath of frost, the appearance's tone. */
     --lg-blur: 2px;
     background-color: rgb(255 255 255 / 0.2);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.12);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.12), inset 0 0 0 0.5px rgb(255 255 255 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.6);
 }
 
 html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-back {
     background-color: rgb(20 20 24 / 0.28);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.42), 0 1px 3px rgb(0 0 0 / 0.3);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.42), 0 1px 3px rgb(0 0 0 / 0.3), inset 0 0 0 0.5px rgb(255 255 255 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.28);
 }
 
 /* PROTOTYPE: the launcher on the SVG glass: Spotlight's field over its list, one card. */
+/* The panel itself is clear: its glass is the layer behind its rows (a filter on the panel would be all that layer could see). */
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel.launcher-panel-svg.glass-svg-card {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg {
     width: min(620px, calc(100cqw - 32px));
     padding: 0;
@@ -1473,6 +1487,11 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-svg-alert-actions button {
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-alert-actions button[data-primary] {
     color: #fff;
     background: var(--g-accent);
+}
+
+/* Where the compositor cannot bend the backdrop (Safari, Firefox) the glass is frosted instead. */
+html[data-theme="glass"][data-layout]:not(#_) .live-glass:not([data-bends]) {
+    --lg-blur: 14px;
 }
 
 /* ---------- Desktop ---------- */
