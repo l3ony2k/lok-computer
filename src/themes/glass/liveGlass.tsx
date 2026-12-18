@@ -5,7 +5,8 @@
  * paint), so the bend is there with the glass, not a beat after it. Safari and Firefox do not take
  * an SVG filter there: they get the frost and the lit rim.
  */
-import { forwardRef, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type Ref } from 'react';
+import { useResizeObserver } from '@/hooks/useResizeObserver';
+import { forwardRef, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type Ref } from 'react';
 
 const BENDS = typeof navigator !== 'undefined' && /Chrome\/|Chromium\//.test(navigator.userAgent) && !/Edge\//.test(navigator.userAgent);
 
@@ -47,21 +48,14 @@ export const LiveGlass = forwardRef(function LiveGlass(
   const own = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState<{ width: number; height: number; radius: number } | null>(null);
 
-  useLayoutEffect(() => {
-    const element = own.current;
-    if (!element || !BENDS) return;
-    const read = () => {
-      const width = Math.round(element.offsetWidth);
-      const height = Math.round(element.offsetHeight);
-      if (!width || !height) return;
-      const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, width / 2, height / 2);
-      setBox((was) => (was && was.width === width && was.height === height && was.radius === radius ? was : { width, height, radius }));
-    };
-    read();
-    const sizes = new ResizeObserver(read);
-    sizes.observe(element);
-    return () => sizes.disconnect();
-  }, []);
+  useResizeObserver(own, (element) => {
+    if (!BENDS) return;
+    const width = Math.round(element.offsetWidth);
+    const height = Math.round(element.offsetHeight);
+    if (!width || !height) return;
+    const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, width / 2, height / 2);
+    setBox((was) => (was && was.width === width && was.height === height && was.radius === radius ? was : { width, height, radius }));
+  }, [], { layout: true });
 
   const filter = box ? `blur(var(--lg-blur, 2px)) url(#${id}) saturate(1.5)` : 'blur(var(--lg-blur, 2px)) saturate(1.5)';
   return (
