@@ -953,7 +953,7 @@ html[data-theme="98"][data-layout]:not(#_) .app-footer-row .text-muted-foregroun
 
 /* Weather is a terminal listing at 12px, below the DOS face's one size; the
    system's TrueType console face takes it. */
-html[data-theme="98"][data-layout]:not(#_) .weather-output {
+html[data-theme="98"][data-layout]:not(#_) :is(.weather-output, .links-embed-code) {
     --font-code: "Lucida Console", "Courier New", monospace;
 }
 

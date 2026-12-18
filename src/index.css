@@ -5167,3 +5167,14 @@ a:hover .animate-marquee-if-overflow {
 .about-changelog-entry li + li {
     margin-top: 2px;
 }
+
+/* Links: the embed code reads as code in every theme, and Copy keeps one width as its word changes. */
+/* (Twice the id: a theme's field rule sets its interface face on every field.) */
+html:not(#_):not(#_) .links-embed-code {
+    font-family: var(--font-code, ui-monospace, monospace);
+}
+
+.links-embed-copy {
+    min-width: 4.5em;
+    justify-content: center;
+}

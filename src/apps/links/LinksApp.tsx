@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { WindowLayout } from '@/components/window/WindowLayout';
 import { TabStrip } from '@/components/ui/TabStrip';
+import { RetroButton } from '@/components/ui/RetroButton';
 
 const LINKS_TABS = [
     { id: 'buttons', label: 'Buttons' },
@@ -232,7 +233,7 @@ const MyButtonsTab = () => {
                 {variants.map((variant) => (
                     <div key={variant.id}>
                         <span className="text-xs text-muted-foreground mb-1 block">{variant.label}</span>
-                        <div className="flex gap-2 items-stretch">
+                        <div className="flex gap-2 items-center">
                             {/* Button Preview */}
                             <div className="shrink-0 flex items-center">
                                 <img
@@ -244,20 +245,18 @@ const MyButtonsTab = () => {
                                 />
                             </div>
 
-                            {/* Embed Code */}
-                            <div className="relative flex-1 min-w-0">
-                                <pre className="bg-black/10 dark:bg-white/10 px-2 py-1 text-xs overflow-x-auto border border-border select-text h-full flex items-center [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                                    <code className="whitespace-nowrap">
-                                        {getEmbedCode(variant)}
-                                    </code>
-                                </pre>
-                                <button
-                                    onClick={() => void handleCopyEmbed(variant)}
-                                    className="absolute top-1 right-1 px-1 py-0 text-xs bg-accent hover:bg-accent/50 border border-border transition-colors"
-                                >
-                                    {copiedId === variant.id ? 'copied!' : 'copy'}
-                                </button>
-                            </div>
+                            {/* The code to paste is a field of its own, and Copy a button beside it: each theme draws both as its own. */}
+                            <input
+                                type="text"
+                                readOnly
+                                value={getEmbedCode(variant)}
+                                aria-label={`Embed code, ${variant.label}`}
+                                className="search-input links-embed-code flex-1 min-w-0"
+                                onFocus={(event) => event.currentTarget.select()}
+                            />
+                            <RetroButton size="sm" className="links-embed-copy shrink-0" onClick={() => void handleCopyEmbed(variant)}>
+                                {copiedId === variant.id ? 'Copied' : 'Copy'}
+                            </RetroButton>
                         </div>
                     </div>
                 ))}
