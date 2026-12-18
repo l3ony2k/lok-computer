@@ -253,8 +253,13 @@ export const ROUTES: RouteConfig[] = [
     {
         pattern: 'clock',
         componentType: 'Clock',
-        extractProps: () => ({}),
-        generateUrl: () => '/clock',
+        extractProps: (_, query) => ({
+            initialTab: query.get('tab') || undefined,
+        }),
+        generateUrl: (props) => {
+            if (props.initialTab && props.initialTab !== 'world') return `/clock?tab=${encodeURIComponent(String(props.initialTab))}`;
+            return '/clock';
+        },
         getTitle: () => 'Clock',
     },
 

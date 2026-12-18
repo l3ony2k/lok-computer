@@ -45,11 +45,11 @@ describe('isSupportedZone', () => {
 });
 
 describe('DEFAULT_ZONES', () => {
-  test('lists the seven cities in order with their labels', () => {
+  test('lists the eight cities in order with their labels', () => {
     expect(DEFAULT_ZONES.map((zone) => zone.label)).toEqual([
-      'Hong Kong', 'Tokyo', 'Hà Nội', 'Los Angeles', 'New York', 'London', 'Kyiv',
+      'Hong Kong', 'Tokyo', 'Hà Nội', 'Los Angeles', 'New York', 'London', 'Berlin', 'Kyiv',
     ]);
-    expect(['Europe/Kyiv', 'Europe/Kiev']).toContain(DEFAULT_ZONES[6].id);
+    expect(['Europe/Kyiv', 'Europe/Kiev']).toContain(DEFAULT_ZONES[7].id);
     expect(DEFAULT_ZONES.every((zone) => isSupportedZone(zone.id))).toBe(true);
   });
 });
@@ -146,10 +146,10 @@ describe('normalizeClockState', () => {
   const defaults = DEFAULT_ZONES.map((zone) => ({ ...zone }));
 
   test('falls back to the defaults for anything that is not a zone list', () => {
-    expect(normalizeClockState(undefined)).toEqual({ zones: defaults });
-    expect(normalizeClockState('Asia/Tokyo')).toEqual({ zones: defaults });
-    expect(normalizeClockState({})).toEqual({ zones: defaults });
-    expect(normalizeClockState({ zones: 'Asia/Tokyo' })).toEqual({ zones: defaults });
+    expect(normalizeClockState(undefined)).toEqual({ zones: defaults, seeded: 2 });
+    expect(normalizeClockState('Asia/Tokyo')).toEqual({ zones: defaults, seeded: 2 });
+    expect(normalizeClockState({})).toEqual({ zones: defaults, seeded: 2 });
+    expect(normalizeClockState({ zones: 'Asia/Tokyo' })).toEqual({ zones: defaults, seeded: 2 });
   });
 
   test('keeps supported zones in order and drops junk, duplicates and unknown ids', () => {
@@ -171,16 +171,24 @@ describe('normalizeClockState', () => {
         { id: 'Europe/Paris', label: 'Paris' },
         { id: 'Asia/Hong_Kong', label: 'Hong Kong' },
       ],
+      seeded: 2,
     });
   });
 
   test('honours a stored label', () => {
     expect(normalizeClockState({ zones: [{ id: 'Europe/Paris', label: ' Home ' }] }))
-      .toEqual({ zones: [{ id: 'Europe/Paris', label: 'Home' }] });
+      .toEqual({ zones: [{ id: 'Europe/Paris', label: 'Home' }], seeded: 2 });
   });
 
   test('keeps an emptied list empty', () => {
-    expect(normalizeClockState({ zones: [] })).toEqual({ zones: [] });
+    expect(normalizeClockState({ zones: [] })).toEqual({ zones: [], seeded: 2 });
+  });
+
+  test('offers Berlin once to a saved list that still has London', () => {
+    const before = { zones: [{ id: 'Europe/London', label: 'London' }, { id: 'Asia/Tokyo', label: 'Tokyo' }] };
+    expect(normalizeClockState(before).zones.map((zone) => zone.label)).toEqual(['London', 'Berlin', 'Tokyo']);
+    expect(normalizeClockState({ ...before, seeded: 2 }).zones.map((zone) => zone.label)).toEqual(['London', 'Tokyo']);
+    expect(normalizeClockState({ zones: [{ id: 'Asia/Tokyo' }] }).zones).toHaveLength(1);
   });
 
   test('caps the list', () => {

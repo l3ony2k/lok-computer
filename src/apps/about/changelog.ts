@@ -18,6 +18,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-15',
     title: 'One DOS',
     notes: [
+      'Clock gains Berlin, a stopwatch with laps and a countdown timer, each on its own tab; both keep time through a reload.',
       'Windows in the one-at-a-time themes (TUI, Palm) keep only Close: there is nothing to minimize, zoom or shade.',
       'The console’s rm answers like the real one.',
       'TUI and 386 are one theme now, TUI: Turbo Vision’s blue windows in double-line frames, with 386’s grey dialogs and menus, red hot-key letters and cyan fields.',

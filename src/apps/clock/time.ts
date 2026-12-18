@@ -11,6 +11,8 @@ export interface ClockZone {
 
 export interface ClockState {
   zones: ClockZone[];
+  /** Which set of defaults this list has already been offered (see `SEED`). */
+  seeded: number;
 }
 
 export type DayRelation = 'same' | 'tomorrow' | 'yesterday';
@@ -62,6 +64,7 @@ export const DEFAULT_ZONES: readonly ClockZone[] = [
   { id: 'America/Los_Angeles', label: 'Los Angeles' },
   { id: 'America/New_York', label: 'New York' },
   { id: 'Europe/London', label: 'London' },
+  { id: 'Europe/Berlin', label: 'Berlin' },
   { id: KYIV_ZONE, label: 'Kyiv' },
 ];
 
@@ -74,7 +77,13 @@ const DEFAULT_LABELS = new Map<string, string>([
 /** The default label where one exists (Hà Nội, Kyiv), otherwise the city from the id. */
 export const labelForZone = (id: string): string => DEFAULT_LABELS.get(id) ?? zoneLabel(id);
 
-export const defaultClockState = (): ClockState => ({ zones: DEFAULT_ZONES.map((zone) => ({ ...zone })) });
+/**
+ * The defaults' edition. Berlin joined in the second: a saved list from the first that still has
+ * London (so it was not rebuilt by hand) is given Berlin after it, once.
+ */
+export const SEED = 2;
+
+export const defaultClockState = (): ClockState => ({ zones: DEFAULT_ZONES.map((zone) => ({ ...zone })), seeded: SEED });
 
 /** All zones the browser can format, or the defaults when it cannot enumerate them. */
 export const supportedZones = (): string[] => {
@@ -237,5 +246,10 @@ export const normalizeClockState = (stored: unknown): ClockState => {
     const trimmed = typeof label === 'string' ? label.trim() : '';
     zones.push({ id, label: trimmed && trimmed !== legacyZoneLabel(id) ? trimmed : labelForZone(id) });
   }
-  return { zones };
+  const seeded = (stored as { seeded?: unknown }).seeded;
+  if (seeded !== SEED && zones.length < MAX_ZONES && !seen.has('europe/berlin')) {
+    const london = zones.findIndex((zone) => zone.id === 'Europe/London');
+    if (london !== -1) zones.splice(london + 1, 0, { id: 'Europe/Berlin', label: 'Berlin' });
+  }
+  return { zones, seeded: SEED };
 };
