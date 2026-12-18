@@ -11,8 +11,8 @@ import { forwardRef, useId, useRef, useState, type CSSProperties, type HTMLAttri
 const BENDS = typeof navigator !== 'undefined' && /Chrome\/|Chromium\//.test(navigator.userAgent) && !/Edge\//.test(navigator.userAgent);
 
 /** How far the rim throws what is behind it, and how much further green and blue go than red. */
-const BEND = Number((typeof localStorage !== 'undefined' && localStorage.getItem('lok.glassBend')) || -22);
-const SPREAD = 2;
+const BEND = Number((typeof localStorage !== 'undefined' && localStorage.getItem('lok.glassBend')) || -10);
+const SPREAD = 1;
 
 /**
  * The displacement map of a rounded box: red falls left to right and blue top to bottom, and a

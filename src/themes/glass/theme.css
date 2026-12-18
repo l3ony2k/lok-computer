@@ -1356,14 +1356,14 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg [data-glass-dr
     visibility: visible !important;
     border: 0;
     background: rgb(244 244 246 / 0.66);
-    box-shadow: 0 11px 20px rgb(0 0 0 / 0.066), inset 0 0 0 0.5px rgb(255 255 255 / 0.7);
+    box-shadow: 0 11px 20px rgb(0 0 0 / 0.066), inset 0 0 0 0.5px rgb(255 255 255 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.8);
     -webkit-backdrop-filter: blur(22px) saturate(1.5);
     backdrop-filter: blur(22px) saturate(1.5);
 }
 
 html[data-theme="glass"][data-layout].dark:not(#_) .glass-launcher-svg [data-glass-drop] [data-glass-fallback] {
     background: rgb(38 38 41 / 0.62);
-    box-shadow: 0 11px 20px rgb(0 0 0 / 0.066), inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
+    box-shadow: 0 11px 20px rgb(0 0 0 / 0.066), inset 0 0 0 0.5px rgb(255 255 255 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.26);
 }
 
 /* The kit draws the launcher's placeholder itself; the field's own would show a second copy beside it. */
