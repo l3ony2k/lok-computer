@@ -1328,6 +1328,18 @@ html[data-theme="glass"][data-layout].dark:not(#_) .glass-launcher-svg [data-gla
     color: #fff;
 }
 
+/*
+ * While the droplets stand apart the field's glass stops short of them (each is 48 px with 8 px
+ * between), as the kit's own glass does; it runs the full width again once they have merged.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg [data-glass-host] > .glass-svg-back {
+    transition: right 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg [data-glass-host]:has([data-glass-drop]:not([aria-hidden="true"])) > .glass-svg-back {
+    right: calc(var(--glass-drops, 0) * 56px);
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg [data-glass-drop] [data-glass-fallback] {
     visibility: visible !important;
     border: 0;
@@ -1340,6 +1352,11 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-launcher-svg [data-glass-dr
 html[data-theme="glass"][data-layout].dark:not(#_) .glass-launcher-svg [data-glass-drop] [data-glass-fallback] {
     background: rgb(38 38 41 / 0.62);
     box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.45), inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
+}
+
+/* The kit draws the launcher's placeholder itself; the field's own would show a second copy beside it. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-launcher input::placeholder {
+    color: transparent !important;
 }
 
 /* PROTOTYPE: the launcher on the SVG glass: Spotlight's field over its list, one card. */

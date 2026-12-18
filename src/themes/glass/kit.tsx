@@ -1201,7 +1201,7 @@ export function KitLauncher({ groups, rank, onRun }: {
   return (
     <KitRoot className="contents">
       {/* Spotlight follows the appearance; the field would otherwise take its tone from the page under it. */}
-      <div ref={root} className={svg ? 'glass-launcher glass-launcher-svg' : 'glass-launcher'} style={tint}>
+      <div ref={root} className={svg ? 'glass-launcher glass-launcher-svg' : 'glass-launcher'} style={{ ...tint, '--glass-drops': Math.min(4, layers.length) } as CSSProperties}>
         {host && createPortal(<LiveGlass aria-hidden="true" className="glass-svg-back glass-svg-menu" />, host)}
         <GlassSearch
           label="Search"
