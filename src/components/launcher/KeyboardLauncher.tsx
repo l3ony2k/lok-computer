@@ -155,7 +155,9 @@ export const KeyboardLauncher: React.FC = () => {
 
   if (!isOpen) return null;
 
-  if (kit) {
+  // PROTOTYPE: on the SVG glass the launcher is lok's own panel over a glass layer.
+  const svgGlass = !!kit?.svgSurfaces();
+  if (kit && !svgGlass) {
     const recentItems: LauncherItem[] = recent.slice(0, RECENT_LIMIT).map((entry) => ({
       id: `recent:${entry.componentType}:${JSON.stringify(entry.props ?? {})}`,
       label: entry.title,
@@ -221,7 +223,8 @@ export const KeyboardLauncher: React.FC = () => {
         if (event.target === event.currentTarget) close();
       }}
     >
-      <div className="launcher-panel menu-surface" role="dialog" aria-label="Search" onKeyDown={onKeyDown}>
+      <div className={`launcher-panel menu-surface ${svgGlass ? 'glass-svg-card launcher-panel-svg' : ''}`} role="dialog" aria-label="Search" onKeyDown={onKeyDown}>
+        {svgGlass && kit && <kit.KitGlassBack />}
         <div className="launcher-field flex items-center">
           <Search className="launcher-field-icon w-4 h-4" aria-hidden="true" />
           <input

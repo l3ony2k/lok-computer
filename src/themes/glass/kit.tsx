@@ -12,6 +12,8 @@
 import { SvgDock, dockEngine } from './svgDock';
 import { Glass as SvgGlass } from 'glisse';
 import './kit.css';
+import { createPortal } from 'react-dom';
+import { getOverlayRoot } from '@/lib/overlayRoot';
 import { forwardRef, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { GlassButton } from './liquid-glass/glass-button';
 import { GlassTabs } from './liquid-glass/glass-tabs';
@@ -892,6 +894,15 @@ const MenuSurface = forwardRef(function MenuSurface(
   return <GlassCard {...kit}>{children}</GlassCard>;
 });
 
+/** PROTOTYPE: whether surfaces over the page (menus, the launcher, toasts) are on the SVG glass. */
+export const svgSurfaces = () => dockEngine() === 'svg';
+
+/** PROTOTYPE: the SVG glass as a layer behind a panel's content (the panel takes `glass-svg-card`). */
+export function KitGlassBack() {
+  const { colorScheme } = useTheme();
+  return <SvgGlass aria-hidden="true" data-theme={colorScheme === 'dark' ? 'dark' : 'light'} className="glass-svg-back" />;
+}
+
 /** A chosen row's mark: a check on the leading edge, as in a Mac's menus (the kit's own mark trails the row). */
 const CHECKED_ROW = '[&>.ml-auto]:hidden!';
 function RowCheck({ checked }: { checked: boolean }) {
@@ -1085,6 +1096,7 @@ export function KitAlert({ title, message, cancel, confirm, onConfirm, onCancel 
 }) {
   // Closing after the main action is not a cancel.
   const answered = useRef(false);
+  if (svgSurfaces()) return <SvgAlert title={title} message={message} cancel={cancel} confirm={confirm} onConfirm={onConfirm} onCancel={onCancel} />;
   return (
     <KitRoot className="contents">
       <GlassDialog alert open onOpenChange={(open) => { if (!open && !answered.current) onCancel(); }}>
@@ -1099,6 +1111,28 @@ export function KitAlert({ title, message, cancel, confirm, onConfirm, onCancel 
         </GlassDialogContent>
       </GlassDialog>
     </KitRoot>
+  );
+}
+
+/** PROTOTYPE: the alert on the SVG glass. Cancel is the blue button, has focus, and Escape presses it. */
+function SvgAlert({ title, message, cancel, confirm, onConfirm, onCancel }: {
+  title: ReactNode; message: ReactNode; cancel: ReactNode; confirm: ReactNode; onConfirm: () => void; onCancel: () => void;
+}) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { cancelRef.current?.focus({ preventScroll: true }); }, []);
+  return createPortal(
+    <div className="glass-svg-alert-layer" onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); onCancel(); } }}>
+      <div className="glass-svg-card glass-svg-alert" role="alertdialog" aria-modal="true" aria-labelledby="glass-svg-alert-title">
+        <KitGlassBack />
+        <div id="glass-svg-alert-title" className="glass-svg-alert-title">{title}</div>
+        <div className="glass-svg-alert-message">{message}</div>
+        <div className="glass-svg-alert-actions">
+          <button type="button" onClick={onConfirm}>{confirm}</button>
+          <button type="button" data-primary="" ref={cancelRef} onClick={onCancel}>{cancel}</button>
+        </div>
+      </div>
+    </div>,
+    getOverlayRoot(),
   );
 }
 

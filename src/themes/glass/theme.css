@@ -1253,6 +1253,22 @@ html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-card {
     color: #fff;
 }
 
+/*
+ * No fade and no scale: an element that is fading is its own backdrop to everything in it, so the
+ * glass had nothing to frost until the fade ended (clear first, frosted a moment later). A Mac's
+ * menu is there at once as well. Closing, it goes at once too: its anchor is already gone, and a
+ * fading card showed for a frame at the screen's corner.
+ */
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-card {
+    opacity: 1 !important;
+    scale: 1 !important;
+    transition: none !important;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-card[data-ending-style] {
+    visibility: hidden;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-back {
     position: absolute;
     inset: 0;
@@ -1267,6 +1283,195 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-svg-back {
 html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-back {
     background-color: rgb(40 40 42 / 0.72);
     box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 12px 36px rgb(0 0 0 / 0.5);
+}
+
+/* PROTOTYPE: the launcher on the SVG glass: Spotlight's field over its list, one card. */
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg {
+    width: min(620px, calc(100cqw - 32px));
+    padding: 0;
+    border-radius: 22px;
+    font-family: var(--font-ui);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .launcher-field {
+    gap: 10px;
+    height: 52px;
+    padding: 0 16px;
+    border-bottom: 0.5px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .launcher-field-icon {
+    width: 20px;
+    height: 20px;
+    opacity: 0.55;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .launcher-input {
+    color: inherit;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .launcher-input::placeholder {
+    color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .launcher-results {
+    padding: 6px;
+    scrollbar-width: none;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .launcher-group-title {
+    padding: 8px 10px 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .menu-item-button {
+    height: 32px;
+    gap: 10px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    color: inherit;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .menu-item-button[data-highlighted] {
+    color: #fff;
+    background: var(--g-accent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .launcher-item-group {
+    font-size: 11px;
+    opacity: 0.6;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .launcher-panel-svg .launcher-input {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* PROTOTYPE: a notification on the SVG glass. sonner's own fade would leave the glass nothing to frost. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toaster [data-sonner-toast] {
+    opacity: 1 !important;
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    /* sonner's blur(0) and will-change: opacity each make the toast a backdrop root, which would
+       leave the glass only the toast itself to frost. */
+    filter: none !important;
+    will-change: transform !important;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toaster [data-sonner-toast][data-removed="true"] {
+    visibility: hidden;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border-radius: 18px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-title {
+    font-weight: 600;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-description {
+    color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions {
+    display: flex;
+    flex: none;
+    gap: 6px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions button {
+    height: 26px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 13px;
+    color: inherit;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    font: inherit;
+    font-weight: 500;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions button[data-primary] {
+    color: #fff;
+    background: var(--g-accent);
+}
+
+/* PROTOTYPE: the alert on the SVG glass, centred over a dimmed desktop. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-alert-layer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-system-dialog);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.18);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-alert {
+    width: min(100%, 300px);
+    padding: 20px 16px 16px;
+    border-radius: 22px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-alert-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-alert-message {
+    margin-top: 6px;
+    color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-alert-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-alert-actions button {
+    flex: 1 1 0;
+    height: 32px;
+    border: 0;
+    border-radius: 16px;
+    color: inherit;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    font: inherit;
+    font-weight: 500;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-alert-actions button[data-primary] {
+    color: #fff;
+    background: var(--g-accent);
 }
 
 /* ---------- Desktop ---------- */
