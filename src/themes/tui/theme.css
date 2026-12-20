@@ -1571,3 +1571,8 @@ html[data-theme="tui"][data-layout]:not(#_) .calculator-tape-empty {
         --calculator-key-max: 24px !important;
     }
 }
+
+/* Links: a button with no picture shows its name in black on the grey tile (muted grey was the tile's own colour). */
+html[data-theme="tui"][data-layout]:not(#_):not(#_) .links-button-fallback {
+    color: #000000;
+}

@@ -163,7 +163,7 @@ const LinkButton = ({ url, image, alt }: LinkButtonProps) => {
         >
             {status !== 'loaded' && (
                 <span className={status === 'error'
-                    ? 'absolute inset-x-1 truncate text-center text-[10px] text-muted-foreground'
+                    ? 'links-button-fallback absolute inset-x-1 truncate text-center text-[10px] text-muted-foreground'
                     : 'absolute text-[8px] text-muted-foreground'}>
                     {status === 'error' ? alt : 'loading...'}
                 </span>
