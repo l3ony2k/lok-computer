@@ -199,7 +199,7 @@ const LinkButton88x31 = ({ link }: { link: ProfileLink }) => {
         </>
       ) : (
         <div
-          className="w-full h-full border border-border bg-secondary flex items-center justify-center overflow-hidden hover:outline hover:outline-2 hover:outline-accent"
+          className="links-button-fallback w-full h-full border border-border bg-secondary flex items-center justify-center overflow-hidden hover:outline hover:outline-2 hover:outline-accent"
           style={{ width: 88, height: 31 }}
         >
           <div className="text-xs font-bold whitespace-nowrap animate-marquee-if-overflow">{link.text}</div>

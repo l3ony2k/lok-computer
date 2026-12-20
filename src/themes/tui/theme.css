@@ -1572,7 +1572,23 @@ html[data-theme="tui"][data-layout]:not(#_) .calculator-tape-empty {
     }
 }
 
-/* Links: a button with no picture shows its name in black on the grey tile (muted grey was the tile's own colour). */
-html[data-theme="tui"][data-layout]:not(#_):not(#_) .links-button-fallback {
+/*
+ * An 88x31 button with no picture shows its name. The 16 px screen face fits ten letters across
+ * the tile, so the name is set in the PC's 8x8 BIOS face at its native size, black on the grey
+ * tile (the muted grey and the link cyan both vanished on it).
+ */
+@font-face {
+    font-family: "IBM BIOS 8x8";
+    src: url("./fonts/Web437_IBM_BIOS.woff") format("woff");
+    font-display: block;
+}
+
+html[data-theme="tui"][data-layout]:not(#_):not(#_) .links-button-fallback,
+html[data-theme="tui"][data-layout]:not(#_):not(#_) .links-button-fallback > div {
+    font-family: "IBM BIOS 8x8", var(--font-ui);
+    font-size: 8px;
+    font-weight: 400;
+    line-height: 8px;
     color: #000000;
+    -webkit-font-smoothing: none;
 }

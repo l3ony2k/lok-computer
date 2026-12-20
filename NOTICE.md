@@ -37,6 +37,7 @@ The skins in `src/themes/` adapt styles, glyphs and values from these projects. 
 |---|---|---|
 | `src/themes/98/fonts/ms_sans_serif*.woff2` | Pixelated MS Sans Serif | As distributed with 98.css; a pixel recreation of Microsoft's MS Sans Serif |
 | `src/themes/98/fonts/PerfectDOSVGA437Win.woff2`, `src/themes/tui/fonts/PerfectDOSVGA437Win.woff2` | Perfect DOS VGA 437 | By Zeh Fernando, distributed as a free font |
+| `src/themes/tui/fonts/Web437_IBM_BIOS.woff` | Web437 IBM BIOS, the PC's 8×8 screen font, from [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) by VileR | CC BY-SA 4.0, `src/themes/tui/fonts/Web437_IBM_BIOS.LICENSE.txt` |
 | `src/themes/system/fonts/*.woff2` | ChicagoFLF, ChiKareGo2, FindersKeepers | As distributed with system.css; recreations of Apple's Chicago and Geneva |
 | `src/themes/cs16/fonts/ArialPixel.woff2` | ArialPixel | As distributed with cs16.css |
 | `src/themes/beos/fonts/swis721-*.woff2` | Swis721 BT Coverage | From beos-css, traced from BeOS R5's screen font; Swiss 721 is a typeface of Bitstream (now Monotype) |
