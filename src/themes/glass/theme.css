@@ -1477,17 +1477,38 @@ html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-toast > .glass-svg
     background-color: rgb(38 38 41 / 0.62);
 }
 
+/* One width for every notice, as a Mac's have, however short its words; a phone's is the screen's. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toaster {
+    /* sonner sets its own width inline. */
+    --width: min(344px, calc(100vw - 24px)) !important;
+    width: var(--width) !important;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toaster [data-sonner-toast] {
+    width: 100%;
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     width: 100%;
+    min-height: 60px;
     box-sizing: border-box;
-    padding: 12px 14px;
-    border-radius: 18px;
+    padding: 11px 12px;
+    border-radius: 20px;
     font-family: var(--font-ui);
     font-size: 13px;
-    line-height: 18px;
+    line-height: 17px;
+    cursor: default;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-icon {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-text {
@@ -1496,33 +1517,98 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-text {
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-title {
+    overflow: hidden;
     font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-description {
-    color: color-mix(in srgb, currentColor 62%, transparent);
+    display: -webkit-box;
+    overflow: hidden;
+    color: color-mix(in srgb, currentColor 66%, transparent);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
 }
 
+/* Two actions stack at the right, each the full width of the column, as a Mac's alert-style notice has them. */
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions {
     display: flex;
     flex: none;
-    gap: 6px;
+    flex-direction: column;
+    gap: 4px;
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions button {
-    height: 26px;
+    min-width: 58px;
+    height: 24px;
     padding: 0 10px;
     border: 0;
-    border-radius: 13px;
+    border-radius: 12px;
     color: inherit;
-    background: color-mix(in srgb, currentColor 12%, transparent);
+    background: color-mix(in srgb, currentColor 11%, transparent);
     font: inherit;
+    font-size: 12px;
     font-weight: 500;
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions button:hover {
+    background: color-mix(in srgb, currentColor 17%, transparent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions button:active {
+    background: color-mix(in srgb, currentColor 24%, transparent);
 }
 
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions button[data-primary] {
     color: #fff;
     background: var(--g-accent);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions button[data-primary]:hover {
+    background: color-mix(in srgb, var(--g-accent) 88%, #fff);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-actions button[data-primary]:active {
+    background: color-mix(in srgb, var(--g-accent) 86%, #000);
+}
+
+/* The close mark sits on the card's corner and shows while the pointer is over the card or the keys are on it. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-close {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #3a3a3c;
+    background: rgb(250 250 252 / 0.96);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.18), 0 1px 4px rgb(0 0 0 / 0.22);
+    visibility: hidden;
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-toast-close {
+    color: #e5e5ea;
+    background: rgb(72 72 76 / 0.96);
+    box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.2), 0 1px 4px rgb(0 0 0 / 0.4);
+}
+
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast:hover .glass-svg-toast-close,
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-close:focus-visible {
+    visibility: visible;
+}
+
+/* A finger has no hover and swipes a notice away instead, so the mark is left out. */
+@media (hover: none) {
+    html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast-close {
+        display: none;
+    }
 }
 
 /* the alert on the SVG glass, centred over a dimmed desktop. */
