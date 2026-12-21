@@ -1467,6 +1467,16 @@ html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toaster [data-sonner-to
     visibility: hidden;
 }
 
+/* A notice is read, so it is the menu's thick glass: the icons under it are a wash, not words. */
+html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast > .glass-svg-back {
+    --lg-blur: 22px;
+    background-color: rgb(244 244 246 / 0.66);
+}
+
+html[data-theme="glass"][data-layout].dark:not(#_) .glass-svg-toast > .glass-svg-back {
+    background-color: rgb(38 38 41 / 0.62);
+}
+
 html[data-theme="glass"][data-layout]:not(#_) .glass-svg-toast {
     display: flex;
     align-items: center;
@@ -2382,7 +2392,8 @@ html[data-theme="glass"][data-layout]:not(#_) .calendar-panel .bg-accent {
 
     /* The live glass (the Dock, menus, the launcher, notifications, alerts) is a solid surface. */
     html[data-theme="glass"][data-layout]:not(#_) .live-glass {
-        background: var(--g-surface);
+        /* Important: each surface sets its own translucent tone at a higher weight in dark. */
+        background: var(--g-surface) !important;
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;
     }

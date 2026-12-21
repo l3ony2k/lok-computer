@@ -40,7 +40,7 @@ function GlassToasts({ kit }: { kit: GlassKit }) {
     })
     return () => setToastBackend(null)
   }, [kit])
-  return <Sonner theme={colorScheme} position="top-right" offset={{ top: 40, right: 12 }} className="glass-svg-toaster" />
+  return <Sonner theme={colorScheme} position="top-right" offset={{ top: 40, right: 12 }} className="glass-svg-toaster" expand visibleToasts={4} gap={8} />
 }
 
 /**
