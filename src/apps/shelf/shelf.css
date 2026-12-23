@@ -95,6 +95,9 @@
 
 /* Covers and preview, side by side or stacked: each half scrolls on its own. */
 .shelf-split-pane {
+    /* Positioned, so anything absolute inside (a cover's hidden label, its marks) scrolls and is
+       clipped with the pane. Left to the window body, they made the whole window scroll. */
+    position: relative;
     height: 100%;
     overflow: auto;
 }
