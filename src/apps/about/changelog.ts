@@ -1,5 +1,5 @@
 /**
- * Release notes shown at the end of About › About this.
+ * Release notes shown in About's Changelog tab.
  *
  * Newest first. Versions before 2.0.7 were never numbered, so the early
  * entries carry the era instead of a number. Dates are the commit dates.
@@ -14,14 +14,29 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.0.0',
+    date: '2026-12-23',
+    title: 'Ten systems, each its own',
+    notes: [
+      'Every theme is drawn the way its system drew things, app by app: lists, sidebars, tabs, toolbars, status bars, dialogs and the changelog in 98, XP, 7, System, TUI, CS 1.6, BeOS, Palm and Glass, with a Clock and a Calculator made for each.',
+      'Glass is glass over the live page: the Dock, menus, the launcher, notifications and alerts bend the windows, video and scrolling behind them as they happen, where they used to be photographed. Menus are a Mac’s thick glass, and notifications are a Mac’s cards.',
+      'The Console is a shell: a prompt that follows the output, a home directory and the usual folders to ls, cd and cat, Tab completion, history that survives a reload, fastfetch when it opens, and logs to follow what the system is doing.',
+      'Shelf previews an entry in a pane beside the covers, opens it in its own window on a double-click, and shows lok’s long reviews; its category marks are pixel glyphs, with no font to download.',
+      'Clock gains Berlin, a stopwatch with laps and a countdown timer, each on its own tab; both keep time through a reload.',
+      'Calculator keeps its keys at any window size, and its tape opens beside them.',
+      'Config’s wallpaper page shows the picture in use, the theme’s own included, above every choice, and remembers the ones you added.',
+      'Changelog is its own tab in About, and Links copies a button’s code from a field with a Copy button beside it.',
+      'Restart comes back to an empty desktop, with settings untouched.',
+      'Lighter with many windows open: far fewer graphics layers per window in every theme, which is what made panes blink in XP, BeOS and Glass; the boot screen no longer waits on a font from another site.',
+      'One submenu shows at a time, dialogs keep their frames in XP, and a window pulled near the top keeps its shadow in Glass.',
+    ],
+  },
+  {
     version: '3.6.0',
     date: '2026-12-15',
     title: 'One DOS',
     notes: [
-      'Glass: the Dock, menus, the launcher, notifications and alerts are glass over the live page. Windows, video and scrolling show through as they happen, where they used to be photographed.',
-      'Clock gains Berlin, a stopwatch with laps and a countdown timer, each on its own tab; both keep time through a reload.',
       'Windows in the one-at-a-time themes (TUI, Palm) keep only Close: there is nothing to minimize, zoom or shade.',
-      'The console’s rm answers like the real one.',
       'TUI and 386 are one theme now, TUI: Turbo Vision’s blue windows in double-line frames, with 386’s grey dialogs and menus, red hot-key letters and cyan fields.',
       'It is text mode, so one window fills the screen at a time, between the menu bar on the top row and a status line on the bottom one.',
       'The status line lists Home and the open windows; Alt+1 to Alt+9 switch between them and Alt+0 shows the desktop.',
